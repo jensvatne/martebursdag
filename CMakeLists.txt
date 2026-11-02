@@ -7,6 +7,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(SFML COMPONENTS System Window Graphics Audio CONFIG REQUIRED)
 
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(tmxlite REQUIRED IMPORTED_TARGET tmxlite)
+pkg_check_modules(zstd REQUIRED IMPORTED_TARGET libzstd)
+
 add_executable(martebursdag
     src/main.cpp
     src/pokemon/Pokemon.cpp
@@ -20,6 +24,9 @@ add_executable(martebursdag
     src/battle/DamageCalc.cpp
     src/battle/StatusDamage.cpp
     src/battle/Simulator.cpp
+    src/world/TileMap.cpp
+    src/scene/SceneStack.cpp
+    src/scene/Overworld.cpp
 )
 
 target_include_directories(martebursdag PRIVATE include)
@@ -29,4 +36,6 @@ target_link_libraries(martebursdag PRIVATE
     SFML::Window
     SFML::Graphics
     SFML::Audio
+    PkgConfig::tmxlite
+    PkgConfig::zstd
 )
