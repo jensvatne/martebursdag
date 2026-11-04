@@ -19,7 +19,7 @@ bool TileMap::loadFromFile(const std::string& path) {
 
     const tmx::Tileset& tileset = map.getTilesets()[0];
     
-    const std::string texturePath = map.getWorkingDirectory() + "/" + tileset.getImagePath();
+    const std::string texturePath = tileset.getImagePath();
 
     if (!m_tilesetTexture.loadFromFile(texturePath)) {
         std::cerr << "TileMap: failed to load tileset image " << texturePath << "\n";
