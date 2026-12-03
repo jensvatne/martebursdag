@@ -1,6 +1,9 @@
 #include "scene/Overworld.h"
+#include <optional> //claude: for std::optional, used to hold 'no direction pressed'
 
-Overworld::Overworld(const std::string& filepath) {
+Overworld::Overworld(const std::string& filepath) :
+    m_player{sf::Vector2i(12, 10), DOWN, 16}
+{
     m_tilemap.loadFromFile(filepath);
 }
 
@@ -8,10 +11,55 @@ void Overworld::handleEvent(const sf::Event&) {
 //fyll inn senere når jeg får en gridactor    
 };
 
-SceneTransition Overworld::update(sf::Time) {
+SceneTransition Overworld::update(sf::Time dt) {
+    if (!m_player.isMoving()) {
+        std::optional<direction> held; //claude: which direction is held this frame, empty if none
+        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) held = UP; //claude: up arrow held
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down)) held = DOWN; //claude: down arrow held
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) held = LEFT; //claude: left arrow held
+        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right)) held = RIGHT; //claude: right arrow held
+
+        if (!held) { //claude: case 1: no arrow key held
+            //claude: no key: reset so the next press starts fresh
+            m_turn_timer = 0.f; //claude: reset the hold timer
+            m_turned_this_press = false; //claude: the next press hasn't turned yet
+        } //claude: end of no-key case
+        else if (*held != m_player.getFacing()) { //claude: case 2: key for a direction the player isn't facing
+            //claude: new direction: only turn, walking needs the key held a bit longer
+            m_player.setFacing(*held); //claude: turn the player without moving
+            m_turn_timer = 0.f; //claude: start counting the hold from zero
+            m_turned_this_press = true; //claude: remember this press began with a turn
+        } //claude: end of turn case
+        else { //claude: case 3: key for the direction the player is already facing
+            //claude: already facing: walk now, or after the delay if this press began with a turn
+            m_turn_timer += dt.asSeconds(); //claude: count how long the key has been held
+            if (!m_turned_this_press || m_turn_timer >= m_turn_delay) { //claude: walk if no turn this press, or the turn delay has passed
+                tryMoveActor(m_player, *held); //claude: try to step one tile (collision checked inside)
+                m_turned_this_press = false; //claude: keep walking without pausing between tiles
+            } //claude: end of walk check
+        } //claude: end of facing case
+    }
+
+    m_player.update(dt);
     return {SceneAction::None, nullptr};
 };
 
 void Overworld::draw(sf::RenderTarget& target) const {
     target.draw(m_tilemap);
+    target.draw(m_player);
+};
+
+// the only place actors should start moving from, so collision is never skipped
+void Overworld::tryMoveActor(GridActor& actor, direction dir) {
+    if (actor.isMoving()) return;
+
+    actor.setFacing(dir);
+    sf::Vector2i target = actor.getPosition() + directionToOffset(dir);
+    if (isBlocked(target)) return;
+
+    actor.startMove(dir);
+};
+
+bool Overworld::isBlocked(sf::Vector2i tile) const {
+    return m_tilemap.isSolid(tile); // later: also check NPC positions and target tiles
 };

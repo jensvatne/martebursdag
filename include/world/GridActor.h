@@ -1,0 +1,43 @@
+#pragma once
+#include <SFML/Graphics.hpp>
+
+enum direction {
+    UP,
+    DOWN,
+    LEFT,
+    RIGHT
+};
+
+sf::Vector2i directionToOffset(direction dir); //claude løsning jeg tror funker bra
+
+class GridActor : public sf::Drawable {
+    public:
+        GridActor(sf::Vector2i tile_position,  
+            direction facing,
+            int tilesize);
+
+        void setFacing(direction dir);
+        void startMove(direction dir); // no collision check, call through Overworld::tryMoveActor
+        void update(sf::Time dt);
+        
+        //getters
+        bool isMoving() const;
+        sf::Vector2i getPosition() const;
+        sf::Vector2f getPixelPosition() const;
+        direction getFacing() const;
+        sf::Vector2i getTargetTile() const;
+        
+
+    private:
+        void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
+
+        sf::Vector2i m_tile_position;
+        sf::Vector2f m_pixel_position;
+        direction m_direction;
+        bool m_is_moving = false;
+        float m_move_progression = 0.f;
+        sf::Vector2i m_target_tile;
+        float m_move_speed = 4.f; // tiles per second, kan endre senere tho
+        int m_tilesize;
+        sf::RectangleShape m_placeholder_sprite;
+};

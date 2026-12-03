@@ -11,7 +11,7 @@ class TileMap : public sf::Drawable {
         unsigned int getWidthInTiles() const;
         unsigned int getHeightInTiles() const;
 
-        bool isSolid(int tileX, int tileY) const;
+        bool isSolid(sf::Vector2i tile) const;
 
     private:
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;

@@ -25,6 +25,8 @@ add_executable(martebursdag
     src/battle/StatusDamage.cpp
     src/battle/Simulator.cpp
     src/world/TileMap.cpp
+    src/world/GridActor.cpp
+    src/world/Camera.cpp # claude: build the Camera source file
     src/scene/SceneStack.cpp
     src/scene/Overworld.cpp
 )

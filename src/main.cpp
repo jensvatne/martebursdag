@@ -9,12 +9,16 @@ int main() {
     std::vector<Pokemon> dex = loadPokemon();
     std::vector<Move> movepool = loadMoves();
 
-    sf::RenderWindow window(sf::VideoMode(sf::Vector2u(800,600)), "Martebursdag");
+    sf::RenderWindow window(sf::VideoMode(sf::Vector2u(768,640)), "Martebursdag"); // 2x the 384x320 map
+
+    // placeholder until Camera exists: show the whole 384x320 map, scaled to fill the window
+    sf::View mapView(sf::Vector2f(192.f, 160.f), sf::Vector2f(384.f, 320.f));
+    window.setView(mapView);
 
     sf::Clock dt;
 
     SceneStack sceneStack;
-    sceneStack.seedStack(std::make_unique<Overworld>("maps/demo_map.tmx"));
+    sceneStack.seedStack(std::make_unique<Overworld>("maps/pallet_town.tmx"));
 
     while (window.isOpen() && !sceneStack.shouldQuit()) {
         sf::Time frameTime = dt.restart();

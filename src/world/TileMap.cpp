@@ -91,8 +91,15 @@ bool TileMap::loadFromFile(const std::string& path) {
                 v.texCoords = {left, top + m_tileSize};
                 tileLayersVertices.append(v);
 
-                if (tiles[i].ID == 2 || tiles[i].ID == 8) { //checking whether i can walk thorugh some specific tiles. will be changed later
-                    m_collision[y * m_width + x] = true;
+                const tmx::Tileset::Tile* tileData = tileset.getTile(tiles[i].ID);
+
+                if (tileData != nullptr) {
+                    for (const auto& a : tileData->properties) {
+                        if (a.getName() == "solid" && a.getType() == tmx::Property::Type::Boolean && a.getBoolValue() == true) {
+                            m_collision[y * m_width + x] = true;
+                            break;
+                        }
+                    }
                 }
             }
 
@@ -116,11 +123,11 @@ unsigned int TileMap::getHeightInTiles() const {
     return m_height;
 }
 
-bool TileMap::isSolid(int tileX, int tileY) const {
-    if (tileX < 0 || tileY < 0) return true;
-    if (static_cast<unsigned int>(tileX) >= m_width || static_cast<unsigned int>(tileY) >= m_height) return true; // out of bounds
+bool TileMap::isSolid(sf::Vector2i tile) const {
+    if (tile.x < 0 || tile.y < 0) return true;
+    if (static_cast<unsigned int>(tile.x) >= m_width || static_cast<unsigned int>(tile.y) >= m_height) return true; // out of bounds
 
-    return m_collision[static_cast<std::size_t>(tileY) * m_width + tileX]; // check the specific tile
+    return m_collision[static_cast<std::size_t>(tile.y) * m_width + tile.x]; // check the specific tile
 }
 
 
