@@ -5,12 +5,15 @@ Overworld::Overworld(const std::string& filepath) :
     m_player{sf::Vector2i(12, 10), DOWN, 16}
 {
     m_tilemap.loadFromFile(filepath);
+    updateCamera();
 }
 
 void Overworld::handleEvent(const sf::Event&) {
 //fyll inn senere når jeg får en gridactor    
 };
 
+
+// claude løsning under -----------------------------------------------------------------------
 SceneTransition Overworld::update(sf::Time dt) {
     if (!m_player.isMoving()) {
         std::optional<direction> held; //claude: which direction is held this frame, empty if none
@@ -39,12 +42,15 @@ SceneTransition Overworld::update(sf::Time dt) {
             } //claude: end of walk check
         } //claude: end of facing case
     }
+// claude løsning ferdig ----------------------------------------------------------------------
 
     m_player.update(dt);
+    updateCamera();
     return {SceneAction::None, nullptr};
 };
 
 void Overworld::draw(sf::RenderTarget& target) const {
+    target.setView(m_camera.getView());
     target.draw(m_tilemap);
     target.draw(m_player);
 };
@@ -63,3 +69,12 @@ void Overworld::tryMoveActor(GridActor& actor, direction dir) {
 bool Overworld::isBlocked(sf::Vector2i tile) const {
     return m_tilemap.isSolid(tile); // later: also check NPC positions and target tiles
 };
+
+void Overworld::updateCamera() {
+    float tile_size = static_cast<float>(m_tilemap.getTileSize());
+
+    sf::Vector2f map_size(static_cast<float>(m_tilemap.getWidthInTiles()) * tile_size, 
+        static_cast<float>(m_tilemap.getHeightInTiles()) * tile_size);
+        
+    m_camera.update(m_player.getPixelPosition(), tile_size, map_size);
+}

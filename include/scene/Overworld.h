@@ -3,6 +3,7 @@
 #include "world/TileMap.h"
 #include "world/GridActor.h"
 #include <string>
+#include "world/Camera.h"
 
 class Overworld : public IScene {
 
@@ -16,9 +17,11 @@ class Overworld : public IScene {
     private:
         bool isBlocked(sf::Vector2i tile) const;
         void tryMoveActor(GridActor& actor, direction dir);
+        void updateCamera();
 
         TileMap m_tilemap;
         GridActor m_player;
+        Camera m_camera;
 
         float m_turn_timer = 0.f; //claude: seconds the current direction key has been held after a turn
         float m_turn_delay = 0.05f; //claude: how long to hold after turning before walking starts

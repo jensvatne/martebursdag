@@ -9,11 +9,11 @@ int main() {
     std::vector<Pokemon> dex = loadPokemon();
     std::vector<Move> movepool = loadMoves();
 
-    sf::RenderWindow window(sf::VideoMode(sf::Vector2u(768,640)), "Martebursdag"); // 2x the 384x320 map
+    sf::RenderWindow window(sf::VideoMode(sf::Vector2u(720,480)), "Martebursdag"); //3x the 240x160 camera view, same factor on both axes
 
     // placeholder until Camera exists: show the whole 384x320 map, scaled to fill the window
-    sf::View mapView(sf::Vector2f(192.f, 160.f), sf::Vector2f(384.f, 320.f));
-    window.setView(mapView);
+    // sf::View mapView(sf::Vector2f(192.f, 160.f), sf::Vector2f(384.f, 320.f));
+    // window.setView(mapView);
 
     sf::Clock dt;
 
