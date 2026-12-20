@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-class TileMap : public sf::Drawable {
+class TileMap {
     public:
         bool loadFromFile(const std::string& path);
 
@@ -13,11 +13,13 @@ class TileMap : public sf::Drawable {
 
         bool isSolid(sf::Vector2i tile) const;
 
+        void drawBelow(sf::RenderTarget& target) const; //layer beneath player
+        void drawAbove(sf::RenderTarget& target) const; //draws layer above player
+
     private:
-        void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
-        
         sf::Texture m_tilesetTexture;
-        std::vector<sf::VertexArray> m_layers;
+        std::vector<sf::VertexArray> m_belowLayers; //tile layers with above != true
+        std::vector<sf::VertexArray> m_aboveLayers; //tile layers with above = true
         std::vector<bool> m_collision;
         
         unsigned int m_tileSize = 0;

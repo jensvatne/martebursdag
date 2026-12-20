@@ -32,7 +32,8 @@ bool TileMap::loadFromFile(const std::string& path) {
 
     m_collision.assign(static_cast<std::size_t>(m_width) * m_height, false);
 
-    m_layers.clear();
+    m_belowLayers.clear(); // emtpy below layers
+    m_aboveLayers.clear(); // emtpy above layers
 
     const unsigned int columnCount = tileset.getColumnCount();
 
@@ -40,6 +41,14 @@ bool TileMap::loadFromFile(const std::string& path) {
         if (layer->getType() == tmx::Layer::Type::Tile) { // checking that the layer is of tiletype
 
             const auto& tileLayer = layer->getLayerAs<tmx::TileLayer>(); // fetching the tilelayer
+
+            bool isAboveLayer = false; // sjekke om vi har abovelayer eller ikke under
+            for (const auto& prop : layer->getProperties()) {
+                if (prop.getName() == "above" && prop.getType() == tmx::Property::Type::Boolean && prop.getBoolValue()) {
+                    isAboveLayer = true;
+                    break;
+                }
+            }
 
             sf::VertexArray tileLayersVertices(sf::PrimitiveType::Triangles); // creating an empty VertexArray, where i will save information about the layer
 
@@ -93,7 +102,7 @@ bool TileMap::loadFromFile(const std::string& path) {
 
                 const tmx::Tileset::Tile* tileData = tileset.getTile(tiles[i].ID);
 
-                if (tileData != nullptr) {
+                if (!isAboveLayer && tileData != nullptr) {
                     for (const auto& a : tileData->properties) {
                         if (a.getName() == "solid" && a.getType() == tmx::Property::Type::Boolean && a.getBoolValue() == true) {
                             m_collision[y * m_width + x] = true;
@@ -103,7 +112,11 @@ bool TileMap::loadFromFile(const std::string& path) {
                 }
             }
 
-            m_layers.push_back(tileLayersVertices);
+            if (isAboveLayer) {
+                m_aboveLayers.push_back(tileLayersVertices); // put into correct variable
+            } else {
+                m_belowLayers.push_back(tileLayersVertices);
+            }
 
         }
     }
@@ -131,9 +144,26 @@ bool TileMap::isSolid(sf::Vector2i tile) const {
 }
 
 
-void TileMap::draw(sf::RenderTarget& target, sf::RenderStates states) const {
+/*void TileMap::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     states.texture = &m_tilesetTexture;
     for (const auto& layer : m_layers) {
+        target.draw(layer, states);
+    }
+}*/ // oldie, måtte bytte ut med ny
+
+
+void TileMap::drawBelow(sf::RenderTarget& target) const {
+    sf::RenderStates states;
+    states.texture = &m_tilesetTexture;
+    for (const auto& layer : m_belowLayers) {
+        target.draw(layer, states);
+    }
+}
+
+void TileMap::drawAbove(sf::RenderTarget& target) const {
+    sf::RenderStates states;
+    states.texture = &m_tilesetTexture;
+    for (const auto& layer : m_aboveLayers) {
         target.draw(layer, states);
     }
 }

@@ -49,11 +49,18 @@ SceneTransition Overworld::update(sf::Time dt) {
     return {SceneAction::None, nullptr};
 };
 
-void Overworld::draw(sf::RenderTarget& target) const {
+/*void Overworld::draw(sf::RenderTarget& target) const {
     target.setView(m_camera.getView());
     target.draw(m_tilemap);
     target.draw(m_player);
-};
+};*/ // måtte bytte ut med ny
+
+void Overworld::draw(sf::RenderTarget& target) const {
+    target.setView(m_camera.getView());
+    m_tilemap.drawBelow(target);
+    target.draw(m_player);
+    m_tilemap.drawAbove(target);
+}
 
 // the only place actors should start moving from, so collision is never skipped
 void Overworld::tryMoveActor(GridActor& actor, direction dir) {
