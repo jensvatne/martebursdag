@@ -1,4 +1,5 @@
 #include "world/GridActor.h"
+#include <cmath>
 
 sf::Vector2i directionToOffset(direction dir) {
     switch (dir) {
@@ -10,23 +11,34 @@ sf::Vector2i directionToOffset(direction dir) {
     return sf::Vector2i(0,0); //fallback
 }
 
+static int directionToRow(direction dir) {
+    switch (dir) {
+        case DOWN: return 0;
+        case UP: return 1;
+        case LEFT: return 2;
+        case RIGHT: return 3;
+    }
+    return 0;
+}
+
 GridActor::GridActor(
         sf::Vector2i tile_position,  
         direction facing,
-        int tilesize) :
+        int tilesize,
+        const sf::Texture& texture) :
 
     m_tile_position{tile_position},
     m_direction{facing},
     m_tilesize{tilesize},
-    m_pixel_position{sf::Vector2f(tile_position) * static_cast<float>(tilesize)}
+    m_pixel_position{sf::Vector2f(tile_position) * static_cast<float>(tilesize)},
+    m_sprite{texture}
 {
-    m_placeholder_sprite.setSize(sf::Vector2f(static_cast<float>(m_tilesize),
-    static_cast<float>(m_tilesize)));
-    m_placeholder_sprite.setFillColor(sf::Color::Red);
+    refreshSprite();
 };
 
 void GridActor::setFacing(direction dir) {
     m_direction = dir;
+    refreshSprite();
 };
 
 void GridActor::startMove(direction dir) {
@@ -37,6 +49,8 @@ void GridActor::startMove(direction dir) {
     m_is_moving = true;
 
     m_move_progression = 0;
+    m_step_left_foot = !m_step_left_foot;
+    refreshSprite();
 };
 
 void GridActor::update(sf::Time dt) {
@@ -48,34 +62,35 @@ void GridActor::update(sf::Time dt) {
         m_tile_position = m_target_tile;
         m_pixel_position = sf::Vector2f(m_target_tile) * static_cast<float>(m_tilesize);
         m_is_moving = false;
+        refreshSprite();
         return;
     }
 
     sf::Vector2f start = sf::Vector2f(m_tile_position) * static_cast<float>(m_tilesize);
     sf::Vector2f end = sf::Vector2f(m_target_tile) * static_cast<float>(m_tilesize);
     m_pixel_position = start + (end - start) * m_move_progression;
+    refreshSprite();
 
 };
 
+void GridActor::refreshSprite() {
+    int column = 1; // middle column is the standing frame (feet together)
+    if (m_is_moving && m_move_progression < 0.5f) {
+        column = m_step_left_foot ? 0 : 2; // outer columns are the two step frames
+    }
+    int row = directionToRow(m_direction);
+    m_sprite.setTextureRect(sf::IntRect({column * frame_width, 
+        row * frame_height}, {frame_width, frame_height}));
+    
+    float offset_x = static_cast<float>(m_tilesize - frame_width) / 2.f;
+    float offset_y = static_cast<float>(m_tilesize - frame_height);
+    m_sprite.setPosition({std::round(m_pixel_position.x + offset_x), 
+        std::round(m_pixel_position.y + offset_y)});
+}
+
 // i dont understand draw() so claude did it
 void GridActor::draw(sf::RenderTarget& target, sf::RenderStates states) const {
-    states.transform.translate(m_pixel_position);
-    target.draw(m_placeholder_sprite, states);
-
-    // below is temporary
-
-    //claude: green half shows which way the actor is facing
-    float full = static_cast<float>(m_tilesize); //claude: tile size as float for the rectangle math
-    float half = full / 2.f; //claude: half a tile, the size of the green half
-    sf::RectangleShape facing_half; //claude: shape for the facing half, rebuilt each draw
-    facing_half.setFillColor(sf::Color::Green); //claude: green marks the front of the actor
-    switch (m_direction) { //claude: pick which half to cover based on facing
-        case UP:    facing_half.setSize({full, half}); facing_half.setPosition({0.f, 0.f}); break; //claude: facing up: top half
-        case DOWN:  facing_half.setSize({full, half}); facing_half.setPosition({0.f, half}); break; //claude: facing down: bottom half
-        case LEFT:  facing_half.setSize({half, full}); facing_half.setPosition({0.f, 0.f}); break; //claude: facing left: left half
-        case RIGHT: facing_half.setSize({half, full}); facing_half.setPosition({half, 0.f}); break; //claude: facing right: right half
-    } //claude: end of facing switch
-    target.draw(facing_half, states); //claude: draw the green half on top of the red square, at the actor's position
+    target.draw(m_sprite, states);
 };
 
 // getters

@@ -2,7 +2,8 @@
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
 
 Overworld::Overworld(const std::string& filepath) :
-    m_player{sf::Vector2i(12, 10), DOWN, 16}
+    m_player_texture{"assets/sprites/players/leaf/walk.png"},
+    m_player{sf::Vector2i(12, 10), DOWN, 16, m_player_texture}
 {
     m_tilemap.loadFromFile(filepath);
     updateCamera();

@@ -20,6 +20,7 @@ class Overworld : public IScene {
         void updateCamera();
 
         TileMap m_tilemap;
+        sf::Texture m_player_texture;
         GridActor m_player;
         Camera m_camera;
 

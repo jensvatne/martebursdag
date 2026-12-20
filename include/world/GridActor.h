@@ -14,7 +14,8 @@ class GridActor : public sf::Drawable {
     public:
         GridActor(sf::Vector2i tile_position,  
             direction facing,
-            int tilesize);
+            int tilesize,
+            const sf::Texture& texture);
 
         void setFacing(direction dir);
         void startMove(direction dir); // no collision check, call through Overworld::tryMoveActor
@@ -31,6 +32,8 @@ class GridActor : public sf::Drawable {
     private:
         void draw(sf::RenderTarget& target, sf::RenderStates states) const override;
 
+        void refreshSprite();
+
         sf::Vector2i m_tile_position;
         sf::Vector2f m_pixel_position;
         direction m_direction;
@@ -39,5 +42,8 @@ class GridActor : public sf::Drawable {
         sf::Vector2i m_target_tile;
         float m_move_speed = 4.f; // tiles per second, kan endre senere tho
         int m_tilesize;
-        sf::RectangleShape m_placeholder_sprite;
+        sf::Sprite m_sprite;
+        bool m_step_left_foot = false; //flipped every step
+        static constexpr int frame_width = 16; // width og one frame in the walk sheet
+        static constexpr int frame_height = 32; // height of one frame in the walk sheet
 };
