@@ -2,21 +2,52 @@
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
 
 Overworld::Overworld(const std::string& filepath) :
-    m_player_texture{"assets/sprites/players/leaf/walk.png"},
+    m_player_texture{"assets/sprites/players/marte/walk.png"}, //claude to toggle outfits
+    m_player_winter_texture{"assets/sprites/players/marte/walk_winter.png"}, //claude to toggle outfits
     m_player{sf::Vector2i(12, 10), DOWN, 16, m_player_texture}
 {
     m_tilemap.loadFromFile(filepath);
     updateCamera();
 }
 
-void Overworld::handleEvent(const sf::Event&) {
-//fyll inn senere når jeg får en gridactor    
+void Overworld::handleEvent(const sf::Event& event) { //claude to toggle outfits
+    const auto* key = event.getIf<sf::Event::KeyPressed>(); //claude to toggle outfits
+    if (!key || key->code != sf::Keyboard::Key::Tab) return; //claude to toggle outfits
+    if (m_player.isMoving() || m_changing_outfit) return; //claude to toggle outfits
+    m_changing_outfit = true; //claude to toggle outfits
+    m_outfit_swapped = false; //claude to toggle outfits
+    m_outfit_timer = 0.f; //claude to toggle outfits
+    m_facing_before_change = m_player.getFacing(); //claude to toggle outfits
 };
+
+// spins the player in place and swaps the outfit halfway through //claude to toggle outfits
+void Overworld::updateOutfitChange(sf::Time dt) { //claude to toggle outfits
+    static constexpr direction spin_order[4] = {DOWN, LEFT, UP, RIGHT}; //claude to toggle outfits
+    m_outfit_timer += dt.asSeconds(); //claude to toggle outfits
+    int step = static_cast<int>(m_outfit_timer / outfit_spin_step); //claude to toggle outfits
+
+    if (!m_outfit_swapped && step >= outfit_spin_steps / 2) { //claude to toggle outfits
+        m_wearing_winter = !m_wearing_winter; //claude to toggle outfits
+        m_player.setTexture(m_wearing_winter ? m_player_winter_texture : m_player_texture); //claude to toggle outfits
+        m_outfit_swapped = true; //claude to toggle outfits
+    } //claude to toggle outfits
+
+    if (step >= outfit_spin_steps) { //claude to toggle outfits
+        m_player.setFacing(m_facing_before_change); //claude to toggle outfits
+        m_changing_outfit = false; //claude to toggle outfits
+        m_turn_timer = 0.f; //claude to toggle outfits
+        m_turned_this_press = false; //claude to toggle outfits
+        return; //claude to toggle outfits
+    } //claude to toggle outfits
+
+    m_player.setFacing(spin_order[step % 4]); //claude to toggle outfits
+} //claude to toggle outfits
 
 
 // claude løsning under -----------------------------------------------------------------------
 SceneTransition Overworld::update(sf::Time dt) {
-    if (!m_player.isMoving()) {
+    if (m_changing_outfit) updateOutfitChange(dt); //claude to toggle outfits
+    else if (!m_player.isMoving()) { //claude to toggle outfits
         std::optional<direction> held; //claude: which direction is held this frame, empty if none
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) held = UP; //claude: up arrow held
         else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down)) held = DOWN; //claude: down arrow held

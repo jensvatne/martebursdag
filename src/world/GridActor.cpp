@@ -73,6 +73,11 @@ void GridActor::update(sf::Time dt) {
 
 };
 
+void GridActor::setTexture(const sf::Texture& texture) { //claude to toggle outfits
+    m_sprite.setTexture(texture); //claude to toggle outfits
+    refreshSprite(); //claude to toggle outfits
+} //claude to toggle outfits
+
 void GridActor::refreshSprite() {
     int column = 1; // middle column is the standing frame (feet together)
     if (m_is_moving && m_move_progression < 0.5f) {
