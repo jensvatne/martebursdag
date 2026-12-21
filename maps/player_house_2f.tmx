@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="12" height="9" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="2">
+ <tileset firstgid="1" source="interiors_tiles.tsx"/>
+ <layer id="1" name="Ground" width="12" height="9">
+  <data encoding="csv">
+1,55,2,2,56,57,2,2,2,2,2,58,
+1,59,60,61,62,63,12,12,64,12,12,65,
+1,66,67,68,69,70,22,22,71,72,24,22,
+1,22,27,27,27,27,73,27,74,75,76,27,
+1,77,78,79,28,29,13,29,30,27,27,27,
+1,80,81,82,34,83,84,83,39,27,27,27,
+1,85,86,87,34,83,88,83,39,27,27,27,
+1,22,27,27,43,44,44,44,45,27,27,27,
+1,22,27,27,27,27,27,27,27,27,27,27
+</data>
+ </layer>
+ <objectgroup id="2" name="Warps">
+  <object id="1" name="stairs_down" type="warp" x="144" y="32" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="target_map" value="maps/player_house_1f.tmx"/>
+    <property name="target_x" type="int" value="10"/>
+    <property name="target_y" type="int" value="2"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

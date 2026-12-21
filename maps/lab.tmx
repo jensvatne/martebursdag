@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="13" height="14" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="2">
+ <tileset firstgid="1" source="interiors_tiles.tsx"/>
+ <layer id="1" name="Ground" width="13" height="14">
+  <data encoding="csv">
+91,92,92,93,92,92,94,94,95,96,97,96,97,
+98,99,100,101,102,60,103,103,104,105,106,105,106,
+107,108,109,110,109,110,111,111,111,112,113,112,113,
+114,115,116,117,117,117,117,117,117,117,117,117,117,
+114,118,119,117,117,117,117,117,120,121,122,117,117,
+123,124,125,117,117,117,117,117,126,127,128,117,117,
+123,117,117,117,117,117,117,117,117,117,117,117,117,
+129,130,131,130,131,117,117,117,130,131,130,131,131,
+105,105,106,105,106,117,117,117,105,106,105,106,106,
+132,112,113,112,113,117,117,117,112,113,112,113,113,
+123,117,117,117,117,117,117,117,117,117,117,117,117,
+133,117,117,117,117,117,117,117,117,117,117,117,134,
+135,117,117,117,117,136,137,138,117,117,117,117,139,
+1,1,1,1,1,52,53,54,1,1,1,1,1
+</data>
+ </layer>
+ <objectgroup id="2" name="Warps">
+  <object id="1" name="exit_mat" type="warp" x="96" y="192" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="target_map" value="maps/pallet_town.tmx"/>
+    <property name="target_x" type="int" value="16"/>
+    <property name="target_y" type="int" value="14"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>
