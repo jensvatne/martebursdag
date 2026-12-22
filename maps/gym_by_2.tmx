@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="13" height="16" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="2">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="13" height="16" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="5">
  <tileset firstgid="1" source="interiors_tiles.tsx"/>
  <layer id="1" name="Ground" width="13" height="16">
   <data encoding="csv">
@@ -29,6 +29,29 @@
     <property name="target_map" value="maps/by_2.tmx"/>
     <property name="target_x" type="int" value="15"/>
     <property name="target_y" type="int" value="16"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="NPCs">
+  <object id="2" name="gym_by_2_leader" type="npc" x="96" y="64" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="gym_by_2_leader"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="3" name="gym_by_2_trainer" type="npc" x="96" y="144" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="gym_by_2_trainer"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="4" name="gym_by_2_guide" type="npc" x="128" y="208" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="gym_by_2_guide"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
    </properties>
   </object>
  </objectgroup>

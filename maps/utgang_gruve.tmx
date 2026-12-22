@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="24" height="32" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="6">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="24" height="32" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="8">
  <tileset firstgid="1" source="overworld_tiles.tsx"/>
  <layer id="1" name="Ground" width="24" height="32">
   <data encoding="csv">
@@ -77,6 +77,22 @@
     <property name="target_map" value="maps/pokemon_center_utgang_gruve.tmx"/>
     <property name="target_x" type="int" value="7"/>
     <property name="target_y" type="int" value="8"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="NPCs">
+  <object id="6" name="utgang_gruve_hiker" type="npc" x="128" y="160" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="utgang_gruve_hiker"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="7" name="utgang_gruve_pokemaniac" type="npc" x="192" y="384" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="id" value="utgang_gruve_pokemaniac"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
    </properties>
   </object>
  </objectgroup>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="20" height="24" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="2">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="20" height="24" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="7">
  <tileset firstgid="1" source="interiors_tiles.tsx"/>
  <layer id="1" name="Ground" width="20" height="24">
   <data encoding="csv">
@@ -37,6 +37,43 @@
     <property name="target_map" value="maps/by_1.tmx"/>
     <property name="target_x" type="int" value="36"/>
     <property name="target_y" type="int" value="10"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="NPCs">
+  <object id="2" name="gym_by_1_leader" type="npc" x="32" y="64" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="gym_by_1_leader"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="3" name="gym_by_1_trainer_1" type="npc" x="192" y="80" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="id" value="gym_by_1_trainer_1"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="4" name="gym_by_1_trainer_2" type="npc" x="144" y="160" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="gym_by_1_trainer_2"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="5" name="gym_by_1_trainer_3" type="npc" x="80" y="272" width="16" height="16">
+   <properties>
+    <property name="facing" value="right"/>
+    <property name="id" value="gym_by_1_trainer_3"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="6" name="gym_by_1_guide" type="npc" x="240" y="336" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="gym_by_1_guide"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
    </properties>
   </object>
  </objectgroup>

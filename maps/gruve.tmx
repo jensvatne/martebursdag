@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="85" height="80" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="3">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="85" height="80" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="4">
  <tileset firstgid="1" source="overworld_tiles.tsx"/>
  <layer id="1" name="Ground" width="85" height="80">
   <data encoding="csv">
@@ -102,6 +102,15 @@
     <property name="target_map" value="maps/utgang_gruve.tmx"/>
     <property name="target_x" type="int" value="8"/>
     <property name="target_y" type="int" value="19"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="NPCs">
+  <object id="3" name="gruve_hiker" type="npc" x="752" y="624" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="gruve_hiker"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
    </properties>
   </object>
  </objectgroup>

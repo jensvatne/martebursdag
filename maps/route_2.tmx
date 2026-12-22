@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="80" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="15">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="16" height="80" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="18">
  <tileset firstgid="1" source="overworld_tiles.tsx"/>
  <layer id="1" name="Ground" width="16" height="80">
   <data encoding="csv">
@@ -201,6 +201,29 @@
     <property name="target_map" value="maps/skogen.tmx"/>
     <property name="target_x" type="int" value="6"/>
     <property name="target_y" type="int" value="9"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="NPCs">
+  <object id="15" name="route_2_man" type="npc" x="80" y="112" width="16" height="16">
+   <properties>
+    <property name="facing" value="right"/>
+    <property name="id" value="route_2_man"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="16" name="route_2_youngster" type="npc" x="128" y="928" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="route_2_youngster"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="17" name="route_2_girl" type="npc" x="80" y="1168" width="16" height="16">
+   <properties>
+    <property name="facing" value="right"/>
+    <property name="id" value="route_2_girl"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
    </properties>
   </object>
  </objectgroup>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="28" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="5">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="28" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="8">
  <tileset firstgid="1" source="interiors_tiles.tsx"/>
  <layer id="1" name="Ground" width="28" height="11">
   <data encoding="csv">
@@ -49,6 +49,29 @@
     <property name="target_map" value="maps/museum_2f.tmx"/>
     <property name="target_x" type="int" value="11"/>
     <property name="target_y" type="int" value="8"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="NPCs">
+  <object id="5" name="museum_1f_receptionist" type="npc" x="256" y="64" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="id" value="museum_1f_receptionist"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="6" name="museum_1f_scientist" type="npc" x="400" y="64" width="16" height="16">
+   <properties>
+    <property name="facing" value="right"/>
+    <property name="id" value="museum_1f_scientist"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="7" name="museum_1f_old_man" type="npc" x="112" y="80" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="id" value="museum_1f_old_man"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
    </properties>
   </object>
  </objectgroup>

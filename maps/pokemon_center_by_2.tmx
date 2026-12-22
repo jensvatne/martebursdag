@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="15" height="10" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="2">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="15" height="10" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="4">
  <tileset firstgid="1" source="interiors_tiles.tsx"/>
  <layer id="1" name="Ground" width="15" height="10">
   <data encoding="csv">
@@ -23,6 +23,22 @@
     <property name="target_map" value="maps/by_2.tmx"/>
     <property name="target_x" type="int" value="17"/>
     <property name="target_y" type="int" value="25"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="NPCs">
+  <object id="2" name="pokemon_center_by_2_nurse" type="npc" x="112" y="32" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="pokemon_center_by_2_nurse"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="3" name="pokemon_center_by_2_guest" type="npc" x="48" y="96" width="16" height="16">
+   <properties>
+    <property name="facing" value="right"/>
+    <property name="id" value="pokemon_center_by_2_guest"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
    </properties>
   </object>
  </objectgroup>

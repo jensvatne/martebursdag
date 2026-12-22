@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="19">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="24">
  <tileset firstgid="1" source="overworld_tiles.tsx"/>
  <layer id="1" name="Ground" width="48" height="40">
   <data encoding="csv">
@@ -188,6 +188,43 @@
     <property name="target_map" value="maps/pokemon_center_by_1.tmx"/>
     <property name="target_x" type="int" value="7"/>
     <property name="target_y" type="int" value="8"/>
+   </properties>
+  </object>
+ </objectgroup>
+ <objectgroup id="3" name="NPCs">
+  <object id="19" name="by_1_old_man" type="npc" x="352" y="144" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="by_1_old_man"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="20" name="by_1_girl" type="npc" x="320" y="160" width="16" height="16">
+   <properties>
+    <property name="facing" value="right"/>
+    <property name="id" value="by_1_girl"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="21" name="by_1_youngster" type="npc" x="528" y="208" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="id" value="by_1_youngster"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="22" name="by_1_man" type="npc" x="560" y="400" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="id" value="by_1_man"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+   </properties>
+  </object>
+  <object id="23" name="by_1_boy" type="npc" x="144" y="432" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="id" value="by_1_boy"/>
+    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
    </properties>
   </object>
  </objectgroup>
