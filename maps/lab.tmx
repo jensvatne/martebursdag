@@ -25,7 +25,8 @@
     <property name="facing" value="down"/>
     <property name="target_map" value="maps/pallet_town.tmx"/>
     <property name="target_x" type="int" value="16"/>
-    <property name="target_y" type="int" value="14"/>
+    <property name="target_y" type="int" value="13"/>
+    <property name="step_out" type="bool" value="true"/>
    </properties>
   </object>
  </objectgroup>

@@ -53,6 +53,17 @@ void GridActor::startMove(direction dir) {
     refreshSprite();
 };
 
+void GridActor::setTilePosition(sf::Vector2i tile) {
+    m_tile_position = tile;
+    m_target_tile = tile;
+    m_pixel_position = sf::Vector2f(tile) * static_cast<float>(m_tilesize);
+
+    m_is_moving = false;
+    m_move_progression = 0.f;
+
+    refreshSprite();
+};
+
 void GridActor::update(sf::Time dt) {
     if (!m_is_moving) return;
 

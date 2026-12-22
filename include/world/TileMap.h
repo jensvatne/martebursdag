@@ -2,6 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <vector>
+#include "world/Warp.h"
 
 class TileMap {
     public:
@@ -14,13 +15,20 @@ class TileMap {
         bool isSolid(sf::Vector2i tile) const;
 
         void drawBelow(sf::RenderTarget& target) const; //layer beneath player
-        void drawAbove(sf::RenderTarget& target) const; //draws layer above player
+        //claude solution for above-layer rows
+        void drawAboveRows(sf::RenderTarget& target, int firstRow, int lastRow) const; // above-layer rows [firstRow, lastRow)
+        //claude solution for above-layer rows done
+
+        const Warp* findWarpAt(sf::Vector2i tile) const; // find the warp
 
     private:
         sf::Texture m_tilesetTexture;
         std::vector<sf::VertexArray> m_belowLayers; //tile layers with above != true
-        std::vector<sf::VertexArray> m_aboveLayers; //tile layers with above = true
+        //claude solution for above-layer rows
+        std::vector<sf::VertexArray> m_aboveRows; // above-layer tiles, one array per map row
+        //claude solution for above-layer rows done
         std::vector<bool> m_collision;
+        std::vector<Warp> m_warps;
         
         unsigned int m_tileSize = 0;
         unsigned int m_width = 0;

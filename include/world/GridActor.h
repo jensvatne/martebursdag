@@ -19,6 +19,7 @@ class GridActor : public sf::Drawable {
 
         void setFacing(direction dir);
         void startMove(direction dir); // no collision check, call through Overworld::tryMoveActor
+        void setTilePosition(sf::Vector2i tile); //teleport, no collision check, canclels any move
         void update(sf::Time dt);
         void setTexture(const sf::Texture& texture); //claude to toggle outfits
 

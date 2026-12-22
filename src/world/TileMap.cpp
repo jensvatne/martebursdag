@@ -3,8 +3,22 @@
 #include "tmxlite/Map.hpp"
 #include "tmxlite/TileLayer.hpp"
 #include "tmxlite/Tileset.hpp"
+#include "tmxlite/ObjectGroup.hpp"
 
 #include <iostream>
+//claude solution for above-layer rows
+#include <algorithm>
+//claude solution for above-layer rows done
+
+static direction stringToDirection(const std::string& s) {
+    if (s == "up") return UP;
+    if (s == "down") return DOWN;
+    if (s == "left") return LEFT;
+    if (s == "right") return RIGHT;
+
+    std::cerr << "TileMap: unknown warp facing '" << s << "', using down\n";
+    return DOWN;
+}
 
 bool TileMap::loadFromFile(const std::string& path) {
     tmx::Map map;
@@ -33,7 +47,10 @@ bool TileMap::loadFromFile(const std::string& path) {
     m_collision.assign(static_cast<std::size_t>(m_width) * m_height, false);
 
     m_belowLayers.clear(); // emtpy below layers
-    m_aboveLayers.clear(); // emtpy above layers
+    //claude solution for above-layer rows
+    m_aboveRows.assign(m_height, sf::VertexArray(sf::PrimitiveType::Triangles)); // one empty array per row
+    //claude solution for above-layer rows done
+    m_warps.clear(); // emtpy warps
 
     const unsigned int columnCount = tileset.getColumnCount();
 
@@ -74,31 +91,36 @@ bool TileMap::loadFromFile(const std::string& path) {
                 const float destLeft = static_cast<float>(x * m_tileSize);
                 const float destTop = static_cast<float>(y * m_tileSize);
 
+                //claude solution for above-layer rows
+                // above tiles go into their row's array, below tiles into this layer's array
+                sf::VertexArray& dest = isAboveLayer ? m_aboveRows[y] : tileLayersVertices;
+                //claude solution for above-layer rows done
+
                 sf::Vertex v; // want to append 6 vertices that makes one tile
 
                 v.position  = {destLeft, destTop};
                 v.texCoords = {left, top};
-                tileLayersVertices.append(v);
+                dest.append(v); //claude: above-layer rows (was tileLayersVertices.append)
 
                 v.position  = {destLeft + m_tileSize, destTop};
                 v.texCoords = {left + m_tileSize, top};
-                tileLayersVertices.append(v);
+                dest.append(v); //claude: above-layer rows (was tileLayersVertices.append)
 
                 v.position  = {destLeft, destTop + m_tileSize};
                 v.texCoords = {left, top + m_tileSize};
-                tileLayersVertices.append(v);
+                dest.append(v); //claude: above-layer rows (was tileLayersVertices.append)
 
                 v.position  = {destLeft + m_tileSize, destTop};
                 v.texCoords = {left + m_tileSize, top};
-                tileLayersVertices.append(v);
+                dest.append(v); //claude: above-layer rows (was tileLayersVertices.append)
 
                 v.position  = {destLeft + m_tileSize, destTop + m_tileSize};
                 v.texCoords = {left + m_tileSize, top + m_tileSize};
-                tileLayersVertices.append(v);
+                dest.append(v); //claude: above-layer rows (was tileLayersVertices.append)
 
                 v.position  = {destLeft, destTop + m_tileSize};
                 v.texCoords = {left, top + m_tileSize};
-                tileLayersVertices.append(v);
+                dest.append(v); //claude: above-layer rows (was tileLayersVertices.append)
 
                 const tmx::Tileset::Tile* tileData = tileset.getTile(tiles[i].ID);
 
@@ -112,10 +134,37 @@ bool TileMap::loadFromFile(const std::string& path) {
                 }
             }
 
-            if (isAboveLayer) {
-                m_aboveLayers.push_back(tileLayersVertices); // put into correct variable
-            } else {
-                m_belowLayers.push_back(tileLayersVertices);
+            if (!isAboveLayer) { //claude: above-layer rows (was an if/else that also pushed above layers)
+                m_belowLayers.push_back(tileLayersVertices); // above tiles already went into m_aboveRows //claude: above-layer rows (comment only)
+            }
+
+        } else if (layer->getType() == tmx::Layer::Type::Object){
+            if (layer->getName() != "Warps") continue;
+
+            for (const auto& object : layer->getLayerAs<tmx::ObjectGroup>().getObjects()) {
+                Warp warp;
+
+                //pix. posit. of the top left corner is the tiles coordinates
+                const tmx::Vector2f pos = object.getPosition();
+                warp.tile.x = static_cast<int>(pos.x / m_tileSize);
+                warp.tile.y = static_cast<int>(pos.y / m_tileSize);
+
+                for (const auto& prop : object.getProperties()) {
+                    if (prop.getName() == "target_map") warp.target_map = prop.getStringValue();
+                    else if (prop.getName() == "target_x") warp.target_tile.x = prop.getIntValue();
+                    else if (prop.getName() == "target_y") warp.target_tile.y = prop.getIntValue();
+                    else if (prop.getName() == "facing") warp.facing = stringToDirection(prop.getStringValue());
+                    //claude solution for fade to black
+                    else if (prop.getName() == "step_out") warp.step_out = prop.getBoolValue();
+                    //claude solution for fade to black done
+                }
+
+                if (warp.target_map.empty()) {
+                    std::cerr << "TileMap: warp '" << object.getName() << "has no target_map, skipping \n";
+                    continue;
+                }
+
+                m_warps.push_back(warp);
             }
 
         }
@@ -143,6 +192,15 @@ bool TileMap::isSolid(sf::Vector2i tile) const {
     return m_collision[static_cast<std::size_t>(tile.y) * m_width + tile.x]; // check the specific tile
 }
 
+const Warp* TileMap::findWarpAt(sf::Vector2i tile) const {
+    for (const auto& warp : m_warps) {
+        if (warp.tile == tile) {
+            return &warp;
+        }
+    }
+    return nullptr;
+}
+
 
 /*void TileMap::draw(sf::RenderTarget& target, sf::RenderStates states) const {
     states.texture = &m_tilesetTexture;
@@ -160,10 +218,18 @@ void TileMap::drawBelow(sf::RenderTarget& target) const {
     }
 }
 
-void TileMap::drawAbove(sf::RenderTarget& target) const {
+//claude solution for above-layer rows
+// draws the above-layer rows [firstRow, lastRow), clamped to the map
+void TileMap::drawAboveRows(sf::RenderTarget& target, int firstRow, int lastRow) const {
+    firstRow = std::max(firstRow, 0);
+    lastRow = std::min(lastRow, static_cast<int>(m_aboveRows.size()));
+    //claude solution for above-layer rows done
+
     sf::RenderStates states;
     states.texture = &m_tilesetTexture;
-    for (const auto& layer : m_aboveLayers) {
-        target.draw(layer, states);
+    //claude solution for above-layer rows
+    for (int row = firstRow; row < lastRow; ++row) {
+        target.draw(m_aboveRows[row], states);
     }
+    //claude solution for above-layer rows done
 }

@@ -1,5 +1,11 @@
 #include "scene/Overworld.h"
+#include <utility>
+#include <iostream>
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
+//claude solution for fade to black
+#include <algorithm>
+#include <cstdint>
+//claude solution for fade to black done
 
 Overworld::Overworld(const std::string& filepath) :
     m_player_texture{"assets/sprites/players/marte/walk.png"}, //claude to toggle outfits
@@ -13,7 +19,7 @@ Overworld::Overworld(const std::string& filepath) :
 void Overworld::handleEvent(const sf::Event& event) { //claude to toggle outfits
     const auto* key = event.getIf<sf::Event::KeyPressed>(); //claude to toggle outfits
     if (!key || key->code != sf::Keyboard::Key::Tab) return; //claude to toggle outfits
-    if (m_player.isMoving() || m_changing_outfit) return; //claude to toggle outfits
+    if (m_player.isMoving() || m_changing_outfit || m_fade_phase != FadePhase::None) return; //claude to toggle outfits //claude: fade to black (added the fade check)
     m_changing_outfit = true; //claude to toggle outfits
     m_outfit_swapped = false; //claude to toggle outfits
     m_outfit_timer = 0.f; //claude to toggle outfits
@@ -46,7 +52,8 @@ void Overworld::updateOutfitChange(sf::Time dt) { //claude to toggle outfits
 
 // claude løsning under -----------------------------------------------------------------------
 SceneTransition Overworld::update(sf::Time dt) {
-    if (m_changing_outfit) updateOutfitChange(dt); //claude to toggle outfits
+    if (m_fade_phase != FadePhase::None) updateFade(dt); //claude: fade to black
+    else if (m_changing_outfit) updateOutfitChange(dt); //claude to toggle outfits //claude: fade to black (added 'else')
     else if (!m_player.isMoving()) { //claude to toggle outfits
         std::optional<direction> held; //claude: which direction is held this frame, empty if none
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) held = UP; //claude: up arrow held
@@ -76,7 +83,10 @@ SceneTransition Overworld::update(sf::Time dt) {
     }
 // claude løsning ferdig ----------------------------------------------------------------------
 
+    bool was_moving = m_player.isMoving();
     m_player.update(dt);
+    if (was_moving && !m_player.isMoving()) checkForWrap();
+
     updateCamera();
     return {SceneAction::None, nullptr};
 };
@@ -89,9 +99,34 @@ SceneTransition Overworld::update(sf::Time dt) {
 
 void Overworld::draw(sf::RenderTarget& target) const {
     target.setView(m_camera.getView());
+
+    //claude solution for above-layer rows
+    // the player's row; while walking, the smaller of current and target row,
+    // so walking into a bed or chair is covered during the step, not just on arrival
+    int playerRow = m_player.getPosition().y;
+    if (m_player.isMoving()) {
+        playerRow = std::min(playerRow, m_player.getTargetTile().y);
+    }
+    const int mapRows = static_cast<int>(m_tilemap.getHeightInTiles());
+    //claude solution for above-layer rows done
+
     m_tilemap.drawBelow(target);
+    m_tilemap.drawAboveRows(target, 0, playerRow);        // above tiles north of the player: behind them //claude: above-layer rows
     target.draw(m_player);
-    m_tilemap.drawAbove(target);
+    m_tilemap.drawAboveRows(target, playerRow, mapRows);  // same row or further south: over them //claude: above-layer rows (replaced drawAbove)
+
+    //claude solution for fade to black
+    if (m_fade_phase != FadePhase::None) {
+        float progress = std::min(m_fade_timer / fade_duration, 1.f);
+        float darkness = (m_fade_phase == FadePhase::FadingOut) ? progress : 1.f - progress;
+
+        const sf::View view = m_camera.getView();
+        sf::RectangleShape black(view.getSize());
+        black.setPosition(view.getCenter() - view.getSize() / 2.f);
+        black.setFillColor(sf::Color(0, 0, 0, static_cast<std::uint8_t>(darkness * 255.f)));
+        target.draw(black);
+    }
+    //claude solution for fade to black done
 }
 
 // the only place actors should start moving from, so collision is never skipped
@@ -117,3 +152,63 @@ void Overworld::updateCamera() {
         
     m_camera.update(m_player.getPixelPosition(), tile_size, map_size);
 }
+
+// only starts the fade; the actual warp happens in performWarp once the screen is black //claude: fade to black
+void Overworld::checkForWrap() {
+    const Warp* found = m_tilemap.findWarpAt(m_player.getPosition());
+    if (found == nullptr) return;
+
+    //claude solution for fade to black
+    m_pending_warp = *found;   // copy: 'found' points into the map we're about to replace
+    m_fade_phase = FadePhase::FadingOut;
+    m_fade_timer = 0.f;
+    //claude solution for fade to black done
+}
+
+// the rest of your old checkForWrap moved here; only the marked lines are new
+//claude solution for fade to black
+void Overworld::performWarp() {
+    if (!m_pending_warp) return;
+    const Warp warp = *m_pending_warp;
+    m_pending_warp.reset();
+    //claude solution for fade to black done
+
+    TileMap new_map;
+    if (!new_map.loadFromFile(warp.target_map)) {
+        std::cerr << "Overworld: warp target failed to load: " << warp.target_map << "\n";
+        return; // fade back in on the old map //claude: fade to black (comment only)
+    }
+    m_tilemap = std::move(new_map);
+
+    m_player.setTilePosition(warp.target_tile);
+    m_player.setFacing(warp.facing);
+
+    m_turn_timer = 0.f;
+    m_turned_this_press = false;
+    m_step_out_after_fade = warp.step_out; //claude: fade to black
+
+    updateCamera();
+}
+
+//claude solution for fade to black
+void Overworld::updateFade(sf::Time dt) {
+    // cap dt so the frame that loaded the map doesn't skip most of the fade-in
+    m_fade_timer += std::min(dt.asSeconds(), 1.f / 30.f);
+    if (m_fade_timer < fade_duration) return;
+
+    if (m_fade_phase == FadePhase::FadingOut) {
+        performWarp();
+        m_fade_phase = FadePhase::FadingIn;
+        m_fade_timer = 0.f;
+        return;
+    }
+
+    // fade-in finished
+    m_fade_phase = FadePhase::None;
+    m_fade_timer = 0.f;
+    if (m_step_out_after_fade) {
+        m_step_out_after_fade = false;
+        tryMoveActor(m_player, m_player.getFacing());
+    }
+}
+//claude solution for fade to black done
