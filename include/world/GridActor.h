@@ -42,7 +42,7 @@ class GridActor : public sf::Drawable {
         bool m_is_moving = false;
         float m_move_progression = 0.f;
         sf::Vector2i m_target_tile;
-        float m_move_speed = 4.f; // tiles per second, kan endre senere tho
+        float m_move_speed = 12.f; // tiles per second, kan endre senere tho (TEMP: 12 for testing, normal is 4)
         int m_tilesize;
         sf::Sprite m_sprite;
         bool m_step_left_foot = false; //flipped every step

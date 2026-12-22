@@ -6,6 +6,7 @@
 #include "world/Camera.h"
 //claude solution for fade to black
 #include <optional>
+#include <vector>
 //claude solution for fade to black done
 
 class Overworld : public IScene {
@@ -27,6 +28,7 @@ class Overworld : public IScene {
         void updateFade(sf::Time dt);
         //claude solution for fade to black done
         void updateOutfitChange(sf::Time dt); //claude to toggle outfits
+        void updateHeldDirections();
 
         TileMap m_tilemap;
         sf::Texture m_player_texture;
@@ -37,6 +39,7 @@ class Overworld : public IScene {
         float m_turn_timer = 0.f; //claude: seconds the current direction key has been held after a turn
         float m_turn_delay = 0.05f; //claude: how long to hold after turning before walking starts
         bool m_turned_this_press = false; //claude: true if the current key press started with a turn
+        std::vector<direction> m_held_directions; // held direction keys, oldest press first; the last one wins
 
         //claude solution for fade to black
         enum class FadePhase { None, FadingOut, FadingIn };

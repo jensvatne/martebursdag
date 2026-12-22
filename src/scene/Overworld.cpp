@@ -50,16 +50,37 @@ void Overworld::updateOutfitChange(sf::Time dt) { //claude to toggle outfits
 } //claude to toggle outfits
 
 
+// true if the arrow key or the WASD key for this direction is held
+static bool isDirectionKeyHeld(direction dir) {
+    using Key = sf::Keyboard::Key;
+    switch (dir) {
+        case UP:    return sf::Keyboard::isKeyPressed(Key::Up)    || sf::Keyboard::isKeyPressed(Key::W);
+        case DOWN:  return sf::Keyboard::isKeyPressed(Key::Down)  || sf::Keyboard::isKeyPressed(Key::S);
+        case LEFT:  return sf::Keyboard::isKeyPressed(Key::Left)  || sf::Keyboard::isKeyPressed(Key::A);
+        case RIGHT: return sf::Keyboard::isKeyPressed(Key::Right) || sf::Keyboard::isKeyPressed(Key::D);
+    }
+    return false;
+}
+
+// adds newly pressed directions to the back, removes released ones
+void Overworld::updateHeldDirections() {
+    static constexpr direction all_directions[4] = {UP, DOWN, LEFT, RIGHT};
+    for (direction dir : all_directions) {
+        auto it = std::find(m_held_directions.begin(), m_held_directions.end(), dir);
+        bool held = isDirectionKeyHeld(dir);
+        if (held && it == m_held_directions.end()) m_held_directions.push_back(dir);
+        else if (!held && it != m_held_directions.end()) m_held_directions.erase(it);
+    }
+}
+
 // claude løsning under -----------------------------------------------------------------------
 SceneTransition Overworld::update(sf::Time dt) {
+    updateHeldDirections(); // every frame, so presses during a step are tracked in order
     if (m_fade_phase != FadePhase::None) updateFade(dt); //claude: fade to black
     else if (m_changing_outfit) updateOutfitChange(dt); //claude to toggle outfits //claude: fade to black (added 'else')
     else if (!m_player.isMoving()) { //claude to toggle outfits
         std::optional<direction> held; //claude: which direction is held this frame, empty if none
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up)) held = UP; //claude: up arrow held
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down)) held = DOWN; //claude: down arrow held
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) held = LEFT; //claude: left arrow held
-        else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right)) held = RIGHT; //claude: right arrow held
+        if (!m_held_directions.empty()) held = m_held_directions.back(); // the most recently pressed key wins
 
         if (!held) { //claude: case 1: no arrow key held
             //claude: no key: reset so the next press starts fresh
