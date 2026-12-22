@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="28" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="5">
+ <tileset firstgid="1" source="interiors_tiles.tsx"/>
+ <layer id="1" name="Ground" width="28" height="11">
+  <data encoding="csv">
+440,441,442,443,442,441,442,443,442,441,442,444,442,444,442,442,442,445,446,445,446,442,442,442,445,446,445,446,
+447,448,449,450,449,448,449,450,449,448,449,451,449,451,449,452,449,105,106,105,106,449,449,449,105,106,105,106,
+453,454,455,455,455,454,455,455,455,454,455,455,455,455,455,456,455,457,458,457,458,455,455,455,457,458,457,458,
+455,459,459,460,461,462,463,459,459,459,459,459,459,459,459,456,464,459,459,459,459,459,465,459,459,459,459,466,
+455,459,459,467,468,469,470,471,459,459,459,459,459,459,459,456,471,459,459,459,459,459,472,459,459,459,473,474,
+455,459,459,475,476,477,478,471,459,459,459,479,459,459,459,456,464,459,459,459,459,459,459,459,459,459,459,480,
+455,459,459,460,461,462,463,459,459,459,481,456,455,459,459,482,483,484,459,459,459,459,459,459,459,459,459,466,
+455,459,459,467,468,469,470,471,459,485,486,487,455,459,459,488,489,490,491,459,459,459,459,459,459,459,473,474,
+492,459,459,475,476,477,478,471,459,493,494,495,455,459,459,459,496,456,471,459,459,459,459,459,496,496,459,480,
+497,459,459,459,459,459,459,459,459,498,499,500,455,501,502,503,504,505,471,459,501,502,503,459,504,504,459,459,
+1,1,1,1,1,1,1,1,1,1,1,1,1,52,53,54,1,1,1,1,52,53,54,1,1,1,1,1
+</data>
+ </layer>
+ <objectgroup id="2" name="Warps">
+  <object id="1" name="exit_mat" type="warp" x="224" y="144" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="step_out" type="bool" value="true"/>
+    <property name="target_map" value="maps/by_2.tmx"/>
+    <property name="target_x" type="int" value="17"/>
+    <property name="target_y" type="int" value="6"/>
+   </properties>
+  </object>
+  <object id="2" name="exit_mat" type="warp" x="336" y="144" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="step_out" type="bool" value="true"/>
+    <property name="target_map" value="maps/by_2.tmx"/>
+    <property name="target_x" type="int" value="25"/>
+    <property name="target_y" type="int" value="4"/>
+   </properties>
+  </object>
+  <object id="3" name="stairs_up" type="warp" x="144" y="128" width="16" height="16">
+   <properties>
+    <property name="facing" value="right"/>
+    <property name="target_map" value="maps/museum_2f.tmx"/>
+    <property name="target_x" type="int" value="11"/>
+    <property name="target_y" type="int" value="8"/>
+   </properties>
+  </object>
+  <object id="4" name="stairs_up" type="warp" x="144" y="144" width="16" height="16">
+   <properties>
+    <property name="facing" value="right"/>
+    <property name="target_map" value="maps/museum_2f.tmx"/>
+    <property name="target_x" type="int" value="11"/>
+    <property name="target_y" type="int" value="8"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="19">
+ <tileset firstgid="1" source="overworld_tiles.tsx"/>
+ <layer id="1" name="Ground" width="48" height="40">
+  <data encoding="csv">
+1,1,2,3,4,1,1,5,6,7,8,7,8,7,8,7,8,9,10,11,12,11,12,13,14,15,16,15,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,
+1,1,1,1,2,4,1,5,14,15,16,15,16,15,16,15,16,17,10,18,19,18,19,20,6,7,8,7,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,
+21,3,3,4,1,22,1,5,6,7,8,7,8,7,8,7,8,9,10,12,23,24,25,18,14,15,16,15,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,
+26,1,1,2,4,2,4,5,27,28,29,28,29,28,29,28,29,30,10,19,31,32,33,12,6,7,8,7,29,28,29,28,29,28,29,28,29,28,29,28,29,28,16,15,16,15,16,15,
+26,1,1,1,22,1,22,5,34,34,34,34,34,34,34,34,34,34,35,11,31,32,33,19,27,28,29,30,13,23,24,24,24,24,24,24,24,24,24,24,24,25,6,7,8,7,8,7,
+26,1,1,1,22,1,22,5,11,13,36,37,36,37,36,37,36,37,13,18,31,32,33,18,11,12,11,12,11,31,32,32,32,32,32,32,32,32,32,32,32,33,14,15,16,15,16,15,
+26,1,1,1,22,1,22,5,13,38,6,9,6,9,6,9,6,9,39,12,31,32,40,24,24,24,24,24,24,41,32,42,43,44,45,45,45,45,46,47,32,33,6,7,8,7,8,7,
+26,1,1,1,22,1,22,5,12,48,14,15,16,15,16,15,16,17,10,49,31,32,32,32,32,32,32,32,32,32,32,33,13,50,51,51,51,51,52,31,32,33,14,15,16,15,16,15,
+26,1,1,1,22,1,22,5,12,48,6,7,8,7,8,7,8,9,10,11,31,32,42,43,53,54,54,55,56,43,43,57,13,58,59,59,59,59,60,31,32,33,6,7,8,7,8,7,
+26,1,1,61,62,1,22,5,11,48,14,15,16,15,16,15,16,17,10,49,31,32,33,63,64,65,66,67,68,11,12,11,69,70,71,72,73,74,75,31,32,33,14,15,16,15,16,15,
+26,1,1,22,1,1,22,5,12,48,6,7,8,7,8,7,8,9,10,12,31,32,33,76,77,78,79,80,81,18,19,18,82,83,84,85,86,87,88,31,32,33,6,7,8,7,8,7,
+89,90,90,62,1,61,62,5,19,48,14,15,16,15,16,15,16,17,10,49,31,32,33,91,92,93,94,95,96,11,12,11,11,12,11,12,11,12,13,97,43,57,14,15,16,15,16,15,
+1,1,1,1,61,62,1,5,18,48,6,7,8,7,8,7,8,9,10,11,31,32,33,98,99,99,99,100,101,102,103,103,103,103,103,103,103,103,103,103,103,104,6,7,8,7,8,7,
+90,90,90,90,62,1,1,5,12,48,14,15,16,15,16,15,16,17,10,49,31,32,33,18,11,12,11,12,11,18,11,18,18,11,18,12,18,12,18,105,18,105,14,15,16,15,16,15,
+1,1,1,1,1,61,106,107,18,48,6,7,8,7,8,7,8,9,10,12,31,32,33,12,18,19,18,19,18,11,18,11,12,18,18,12,12,18,105,12,105,12,6,7,8,7,8,7,
+106,106,106,106,106,107,11,12,12,48,27,28,29,28,29,28,29,30,10,49,31,32,33,11,108,109,110,111,112,34,34,34,34,34,34,34,34,34,34,34,34,34,14,15,16,15,16,15,
+11,12,11,12,11,12,11,12,11,113,34,34,34,34,34,34,34,34,35,11,114,32,33,63,64,65,66,67,68,11,11,12,11,11,115,116,117,118,11,11,12,11,6,7,8,7,8,7,
+119,119,119,119,119,119,119,119,120,19,18,19,18,23,24,24,24,24,24,24,41,32,33,76,77,78,79,80,81,19,23,24,25,19,121,122,123,124,19,23,24,25,14,15,16,15,16,15,
+125,125,125,125,125,125,125,125,126,12,11,12,11,31,32,32,32,32,32,32,32,32,33,91,127,93,128,129,130,12,31,32,33,12,131,132,133,134,12,31,32,33,6,7,8,7,8,7,
+135,135,135,135,135,135,135,135,136,19,18,18,11,97,43,43,43,43,43,43,47,32,33,98,137,99,138,139,140,11,31,32,33,11,141,142,143,144,11,31,32,33,14,15,16,15,16,15,
+145,145,145,145,145,145,146,11,13,12,11,12,18,11,11,12,11,12,11,12,31,32,40,24,24,24,24,24,24,24,41,32,40,24,24,24,32,24,24,41,32,33,6,7,8,7,8,7,
+1,21,3,3,4,1,5,18,19,18,19,11,12,18,147,148,148,149,12,19,31,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,33,14,15,16,15,16,15,
+21,150,1,1,22,1,5,36,37,36,37,18,19,11,98,151,152,153,19,12,31,32,42,43,154,155,156,157,158,43,47,32,42,43,43,43,43,43,43,47,32,33,6,7,8,7,8,7,
+26,1,1,1,2,4,5,6,9,6,9,19,36,37,18,76,152,159,149,11,31,32,33,11,160,161,162,163,164,11,31,32,33,19,105,12,105,12,12,31,32,33,14,15,16,15,16,15,
+26,1,1,1,1,22,5,27,28,29,30,12,6,9,19,98,99,99,165,18,31,32,33,13,166,167,168,169,170,13,31,32,33,12,12,105,19,105,19,31,32,33,6,7,8,7,8,7,
+26,1,1,1,1,22,5,171,119,119,120,19,27,30,12,11,12,11,12,11,31,32,33,11,172,173,174,175,176,11,31,32,33,11,105,12,105,12,12,31,32,33,14,15,16,15,16,15,
+26,1,1,1,1,22,5,177,125,125,126,178,179,179,179,179,180,18,19,18,31,32,33,13,181,182,143,183,184,13,31,32,33,19,11,105,19,105,11,31,32,33,6,7,8,7,8,7,
+26,1,1,1,1,22,5,185,186,125,126,187,188,188,188,188,189,11,12,11,31,32,40,24,24,24,32,24,24,24,41,32,40,24,24,24,24,24,24,41,32,33,14,15,16,15,16,15,
+150,1,1,1,1,22,5,13,185,135,136,187,188,188,188,188,189,18,19,18,31,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,33,6,7,8,7,8,7,
+1,1,1,1,1,22,5,11,13,11,12,187,188,188,188,188,189,11,12,11,97,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,43,57,14,15,16,15,16,15,
+1,1,1,1,1,22,190,103,103,191,104,187,188,188,188,188,189,102,191,104,18,18,19,102,103,103,103,103,103,103,103,103,103,103,103,103,103,103,103,103,103,104,6,7,8,7,8,7,
+1,1,1,1,61,62,5,11,12,11,12,192,192,192,192,192,192,19,12,11,20,18,18,11,12,18,11,12,105,12,105,12,105,11,12,18,105,11,105,18,105,19,14,15,16,15,16,15,
+1,1,1,1,22,1,5,18,19,18,19,18,11,19,171,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,119,120,11,13,6,7,8,7,8,7,
+1,1,1,1,22,61,193,37,36,37,36,37,36,37,177,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,125,126,18,11,14,15,16,15,16,15,
+1,1,1,1,5,5,6,9,6,9,6,9,6,9,185,135,135,135,135,135,135,135,186,125,125,194,135,135,135,135,135,135,135,135,135,135,135,135,135,136,11,13,6,7,8,7,8,7,
+1,1,1,1,5,5,14,15,16,15,16,15,16,17,36,37,36,37,36,37,36,37,177,125,125,126,36,37,36,37,36,37,36,37,36,37,36,37,36,37,36,37,14,15,16,15,16,15,
+1,1,1,1,5,5,6,7,8,7,8,7,8,9,6,9,6,9,6,9,6,9,177,125,125,126,6,9,6,9,6,9,6,9,6,9,6,9,6,9,6,9,6,7,8,7,8,7,
+1,1,1,1,5,5,14,15,16,15,16,15,16,15,16,15,16,15,16,15,16,17,177,125,125,126,14,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,
+1,1,1,1,5,5,6,7,8,7,8,7,8,7,8,7,8,7,8,7,8,9,177,125,125,126,6,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,
+1,1,1,1,5,5,14,15,16,15,16,15,16,15,16,15,16,15,16,15,16,17,177,125,125,126,14,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15
+</data>
+ </layer>
+ <objectgroup id="2" name="Warps">
+  <object id="1" name="to_route_1" type="warp" x="352" y="624" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="target_map" value="maps/route_1.tmx"/>
+    <property name="target_x" type="int" value="10"/>
+    <property name="target_y" type="int" value="1"/>
+   </properties>
+  </object>
+  <object id="2" name="to_route_1" type="warp" x="368" y="624" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="target_map" value="maps/route_1.tmx"/>
+    <property name="target_x" type="int" value="11"/>
+    <property name="target_y" type="int" value="1"/>
+   </properties>
+  </object>
+  <object id="3" name="to_route_1" type="warp" x="384" y="624" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="target_map" value="maps/route_1.tmx"/>
+    <property name="target_x" type="int" value="12"/>
+    <property name="target_y" type="int" value="1"/>
+   </properties>
+  </object>
+  <object id="4" name="to_route_1" type="warp" x="400" y="624" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="target_map" value="maps/route_1.tmx"/>
+    <property name="target_x" type="int" value="13"/>
+    <property name="target_y" type="int" value="1"/>
+   </properties>
+  </object>
+  <object id="5" name="to_route_2" type="warp" x="304" y="0" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/route_2.tmx"/>
+    <property name="target_x" type="int" value="7"/>
+    <property name="target_y" type="int" value="78"/>
+   </properties>
+  </object>
+  <object id="6" name="to_route_2" type="warp" x="320" y="0" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/route_2.tmx"/>
+    <property name="target_x" type="int" value="8"/>
+    <property name="target_y" type="int" value="78"/>
+   </properties>
+  </object>
+  <object id="7" name="to_route_2" type="warp" x="336" y="0" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/route_2.tmx"/>
+    <property name="target_x" type="int" value="9"/>
+    <property name="target_y" type="int" value="78"/>
+   </properties>
+  </object>
+  <object id="8" name="to_route_2" type="warp" x="352" y="0" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/route_2.tmx"/>
+    <property name="target_x" type="int" value="10"/>
+    <property name="target_y" type="int" value="78"/>
+   </properties>
+  </object>
+  <object id="9" name="to_route_2" type="warp" x="368" y="0" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/route_2.tmx"/>
+    <property name="target_x" type="int" value="11"/>
+    <property name="target_y" type="int" value="78"/>
+   </properties>
+  </object>
+  <object id="10" name="to_venstre_by_1" type="warp" x="0" y="256" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="target_map" value="maps/venstre_by_1.tmx"/>
+    <property name="target_x" type="int" value="70"/>
+    <property name="target_y" type="int" value="6"/>
+   </properties>
+  </object>
+  <object id="11" name="to_venstre_by_1" type="warp" x="0" y="272" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="target_map" value="maps/venstre_by_1.tmx"/>
+    <property name="target_x" type="int" value="70"/>
+    <property name="target_y" type="int" value="7"/>
+   </properties>
+  </object>
+  <object id="12" name="to_venstre_by_1" type="warp" x="0" y="288" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="target_map" value="maps/venstre_by_1.tmx"/>
+    <property name="target_x" type="int" value="70"/>
+    <property name="target_y" type="int" value="8"/>
+   </properties>
+  </object>
+  <object id="13" name="to_venstre_by_1" type="warp" x="0" y="304" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="target_map" value="maps/venstre_by_1.tmx"/>
+    <property name="target_x" type="int" value="70"/>
+    <property name="target_y" type="int" value="9"/>
+   </properties>
+  </object>
+  <object id="14" name="to_gym_by_1" type="warp" x="576" y="160" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/gym_by_1.tmx"/>
+    <property name="target_x" type="int" value="17"/>
+    <property name="target_y" type="int" value="22"/>
+   </properties>
+  </object>
+  <object id="15" name="to_npc_house_by_1" type="warp" x="400" y="176" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/npc_house_by_1.tmx"/>
+    <property name="target_x" type="int" value="4"/>
+    <property name="target_y" type="int" value="7"/>
+   </properties>
+  </object>
+  <object id="16" name="to_academy_by_1" type="warp" x="400" y="288" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/academy_by_1.tmx"/>
+    <property name="target_x" type="int" value="4"/>
+    <property name="target_y" type="int" value="7"/>
+   </properties>
+  </object>
+  <object id="17" name="to_mart_by_1" type="warp" x="576" y="304" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/mart_by_1.tmx"/>
+    <property name="target_x" type="int" value="4"/>
+    <property name="target_y" type="int" value="7"/>
+   </properties>
+  </object>
+  <object id="18" name="to_pokemon_center_by_1" type="warp" x="416" y="416" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/pokemon_center_by_1.tmx"/>
+    <property name="target_x" type="int" value="7"/>
+    <property name="target_y" type="int" value="8"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

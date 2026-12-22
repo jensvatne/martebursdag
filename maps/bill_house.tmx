@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="15" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="2">
+ <tileset firstgid="1" source="interiors_tiles.tsx"/>
+ <layer id="1" name="Ground" width="15" height="11">
+  <data encoding="csv">
+533,534,535,535,535,535,535,535,535,535,535,535,534,536,533,
+537,98,538,539,540,541,541,541,541,542,539,543,98,544,537,
+545,546,547,548,549,550,550,550,550,551,548,552,546,553,554,
+555,545,556,557,558,545,545,555,559,556,557,558,560,561,562,
+553,560,560,560,560,563,560,560,560,560,560,560,560,560,545,
+553,560,560,560,564,565,560,560,560,560,560,566,567,560,561,
+553,560,566,567,568,569,560,560,560,560,560,570,571,560,554,
+555,560,570,571,560,560,560,560,560,560,560,560,560,560,562,
+554,572,572,560,560,560,560,560,560,560,560,560,560,572,572,
+573,574,574,560,560,560,575,576,577,560,560,560,560,574,574,
+1,1,1,1,1,1,52,53,54,1,1,1,1,1,1
+</data>
+ </layer>
+ <objectgroup id="2" name="Warps">
+  <object id="1" name="exit_mat" type="warp" x="112" y="144" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="step_out" type="bool" value="true"/>
+    <property name="target_map" value="maps/venstre_by_1.tmx"/>
+    <property name="target_x" type="int" value="20"/>
+    <property name="target_y" type="int" value="4"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

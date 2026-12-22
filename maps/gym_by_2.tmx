@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="13" height="16" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="2">
+ <tileset firstgid="1" source="interiors_tiles.tsx"/>
+ <layer id="1" name="Ground" width="13" height="16">
+  <data encoding="csv">
+383,384,385,385,385,385,386,385,385,385,385,387,388,
+389,390,391,391,392,392,393,392,392,391,391,394,395,
+389,396,397,397,397,397,397,397,397,397,397,398,395,
+389,399,400,401,401,402,401,402,401,401,403,404,395,
+389,405,406,407,407,407,408,407,407,407,406,409,395,
+389,410,407,407,411,412,413,414,411,407,407,406,395,
+389,415,407,407,416,417,418,419,420,407,407,407,395,
+389,415,407,411,406,421,408,421,406,411,407,407,395,
+389,422,407,409,423,423,423,423,423,424,407,411,395,
+389,415,407,406,421,406,425,406,421,406,407,407,395,
+389,422,407,407,409,423,423,423,424,407,407,411,395,
+389,415,407,407,426,406,425,406,426,407,407,407,395,
+427,428,423,423,429,428,423,423,429,428,423,423,430,
+431,428,423,423,432,433,423,423,432,433,423,423,434,
+435,428,423,423,423,436,437,438,423,423,423,423,439,
+1,1,1,1,1,380,381,382,1,1,1,1,1
+</data>
+ </layer>
+ <objectgroup id="2" name="Warps">
+  <object id="1" name="exit_mat" type="warp" x="96" y="224" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="step_out" type="bool" value="true"/>
+    <property name="target_map" value="maps/by_2.tmx"/>
+    <property name="target_x" type="int" value="15"/>
+    <property name="target_y" type="int" value="16"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

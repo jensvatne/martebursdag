@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="24" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="4">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="24" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="6">
  <tileset firstgid="1" source="pallet_town_tiles.tsx"/>
  <layer id="1" name="Ground" width="24" height="20">
   <data encoding="csv">
@@ -75,6 +75,22 @@
     <property name="target_map" value="maps/lab.tmx"/>
     <property name="target_x" type="int" value="6"/>
     <property name="target_y" type="int" value="12"/>
+   </properties>
+  </object>
+  <object id="4" name="to_route_1" type="warp" x="192" y="0" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/route_1.tmx"/>
+    <property name="target_x" type="int" value="12"/>
+    <property name="target_y" type="int" value="38"/>
+   </properties>
+  </object>
+  <object id="5" name="to_route_1" type="warp" x="208" y="0" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="target_map" value="maps/route_1.tmx"/>
+    <property name="target_x" type="int" value="13"/>
+    <property name="target_y" type="int" value="38"/>
    </properties>
   </object>
  </objectgroup>

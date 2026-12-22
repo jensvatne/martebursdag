@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="19" height="10" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="2">
+ <tileset firstgid="1" source="interiors_tiles.tsx"/>
+ <layer id="1" name="Ground" width="19" height="10">
+  <data encoding="csv">
+440,441,442,443,442,441,442,443,442,441,442,443,442,441,442,443,442,441,440,
+447,448,449,450,449,448,449,450,449,448,449,450,449,448,449,450,449,448,447,
+453,454,455,455,455,454,455,455,455,454,455,455,455,454,455,455,455,454,453,
+455,459,459,459,459,459,459,459,459,459,459,459,459,459,459,459,459,459,459,
+455,459,506,507,508,509,459,459,459,459,459,459,459,459,510,511,512,491,459,
+455,459,513,514,515,516,471,459,479,459,459,459,459,459,517,518,519,471,459,
+455,459,520,521,522,523,471,459,456,455,459,459,459,459,524,524,524,525,459,
+455,459,475,476,477,478,471,459,487,526,527,528,459,459,459,459,459,459,459,
+492,496,459,459,459,459,459,459,495,529,530,459,459,459,459,459,459,496,496,
+497,504,459,459,459,459,459,459,500,531,532,528,459,459,459,459,459,504,504
+</data>
+ </layer>
+ <objectgroup id="2" name="Warps">
+  <object id="1" name="stairs_down" type="warp" x="160" y="128" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="target_map" value="maps/museum_1f.tmx"/>
+    <property name="target_x" type="int" value="8"/>
+    <property name="target_y" type="int" value="8"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="11" height="9" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="2">
+ <tileset firstgid="1" source="interiors_tiles.tsx"/>
+ <layer id="1" name="Ground" width="11" height="9">
+  <data encoding="csv">
+221,222,223,222,224,224,224,225,226,227,228,
+229,230,231,232,233,233,233,234,235,236,237,
+238,239,240,241,242,240,240,243,244,245,246,
+247,248,249,250,251,252,252,253,254,252,253,
+255,256,257,258,251,252,252,259,260,251,259,
+261,262,263,240,264,252,252,265,266,251,265,
+261,255,257,251,252,252,252,267,268,251,267,
+269,270,240,271,272,273,252,270,240,264,274,
+1,1,1,52,53,54,1,1,1,1,1
+</data>
+ </layer>
+ <objectgroup id="2" name="Warps">
+  <object id="1" name="exit_mat" type="warp" x="64" y="112" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="step_out" type="bool" value="true"/>
+    <property name="target_map" value="maps/by_2.tmx"/>
+    <property name="target_x" type="int" value="28"/>
+    <property name="target_y" type="int" value="18"/>
+   </properties>
+  </object>
+ </objectgroup>
+</map>

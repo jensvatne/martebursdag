@@ -78,6 +78,25 @@ The complete set of maps the game will use. Source rips (Fire Red map sheets) ar
 
 **All rips needed are in place (2026-12-21).** Every enterable building has an interior on some sheet; ordinary houses reuse an NPC House interior.
 
+**Outdoor maps built and connected (2026-12-22).** `maps/route_1.tmx` has its own tileset (`route_1_tiles.tsx`). All other outdoor maps (`by_1`, `venstre_by_1`, `route_2`, `skogen`, `by_2`, `route_3`, `inngang_gruve`, `gruve`, `utgang_gruve`, `route_4`, `gullskogen`) share `maps/overworld_tiles.tsx` → `assets/tilesets/overworld_tiles.png` (650 tiles, same grow-downward rule). Crops are as in the table. Route 2 is cols 0–13 plus the original right tree border (cols 22–23), so it is 16 wide. Every connection in the route list is a warp; the user wants edge warps to fade like doors (no `edge` property).
+- **Map edges:** one warp per walkable edge tile. The player arrives one tile inside the next map, never on a warp.
+- **Gates, caves, ladders and the forest entrance:** the player arrives on the door tile with `step_out`.
+- **Gruve:** only the brown tunnel is walkable.
+- **Venstre by 1 ↔ By 1 seam (2026-12-22):** Venstre's right end (cols 62–71) was redrawn to continue By 1's left edge.
+  - By 1's cols 0–7, rows 10–21, were mirrored in.
+  - The path is built from By 1's own sand tiles, with By 1's rounded left end.
+  - The ledge and the tall-grass stub were removed. The hedge was extended to touch the mountain, with an end cap.
+  - Added only overworld tile 650 (the mirrored hedge end).
+  - The edge now pairs 4 rows: Venstre rows 6–9 ↔ By 1 rows 16–19.
+- **Ledges** are solid (no jump code yet), so a few ledge-only pockets can't be reached.
+- **Interiors (built 2026-12-22):** every enterable building now has its own room map, and they all share `interiors_tiles.tsx` (grown to 592 slots; ids 0–143 unchanged).
+  - Room maps: `pokemon_center_{by_1,by_2,inngang_gruve,utgang_gruve}`, `mart_{by_1,by_2}`, `npc_house_by_1`, `academy_by_1`, `npc_house_by_2_{a,b}`, `gym_{by_1,by_2}`, `museum_1f`/`museum_2f` and `bill_house`.
+  - Shared rooms are separate copies, because an exit warp names one fixed map.
+  - Doors work like Pallet: the door tile is the warp, you arrive on the exit mat facing up, and leaving puts you on the door with `step_out`.
+  - Museum 1F has two mats (main door → (14,9), side door → (21,9)). The counter splits the room in two.
+  - Museum stairs: 1F (9,8)/(9,9) ↔ 2F (10,8).
+  - Gym arrow tiles are plain floor for now. Route 2 gate interiors are not used.
+
 **Map edges vs warps:** walking off a map edge into the next map (Pallet→Route 1 etc.) is a different mechanic from door warps. It can still be done with warp objects: a strip of warp tiles along the edge, arriving one tile inside the next map. Fire Red instead shows the neighbouring map seamlessly; that's a possible later upgrade, not needed now.
 
 ## Task order
