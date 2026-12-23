@@ -2,6 +2,7 @@
 #include "scene/EvolutionScene.h"
 #include "pokemon/Learnset.h"
 #include "pokemon/Species.h"
+#include "scene/MoveLearnScene.h" //claude: forget move
 #include "ui/PokemonPreview.h"
 #include <filesystem>
 #include <iostream>
@@ -61,7 +62,7 @@ void EvolutionScene::finish(bool cancelled) {
         m_evolved = true;
         lines.push_back("Gratulerer! " + old_name + " utviklet seg til " + species->name + "!");
         // like Fire Red, the new species learns its moves for the level it is at now
-        for (const std::string& line : learnLevelUpMoves(pokemon, pokemon.getLevel())) lines.push_back(line);
+        for (const std::string& line : learnLevelUpMoves(pokemon, pokemon.getLevel(), &m_waiting_moves)) lines.push_back(line); //claude: forget move (moves that don't fit wait for MoveLearnScene)
     }
 
     m_phase = Phase::Outro;
@@ -103,6 +104,13 @@ SceneTransition EvolutionScene::update(sf::Time dt) {
         m_timer += dt.asSeconds();
         if (m_timer >= morph_duration) finish(false);
     } else if (m_phase == Phase::Outro && m_textbox.isFinished()) {
+        //claude: forget move
+        if (!m_waiting_moves.empty()) {
+            std::vector<std::string> moves = std::move(m_waiting_moves);
+            m_waiting_moves.clear();
+            return {SceneAction::Push, std::make_unique<MoveLearnScene>(m_party.get(m_index), moves)};
+        }
+        //claude: forget move done
         m_leave = true;
     }
 

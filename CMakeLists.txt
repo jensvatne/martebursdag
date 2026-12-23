@@ -48,6 +48,7 @@ add_executable(martebursdag
     src/pokemon/Evolution.cpp # claude: evolutions
     src/pokemon/Leveling.cpp # claude: exp
     src/scene/EvolutionScene.cpp # claude: evolutions
+    src/scene/MoveLearnScene.cpp # claude: forget move
 )
 
 target_include_directories(martebursdag PRIVATE include)

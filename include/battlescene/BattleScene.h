@@ -111,6 +111,11 @@ class BattleScene : public IScene {
         float m_shown_exp = 0.f;                    // EXP bar fill, 0-1; slides towards the real value
         std::unique_ptr<IScene> m_next_scene;       // the evolution scene that replaces this one when the battle ends
         //claude: exp done
+        //claude: forget move
+        // a queued message with empty text marks where the next of these moves gets the forget-a-move flow
+        std::deque<std::string> m_learn_moves;      // moves that didn't fit, in order
+        std::unique_ptr<IScene> m_learn_scene;      // MoveLearnScene to push on the next update
+        //claude: forget move done
 };
 
 //claude: party

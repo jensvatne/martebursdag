@@ -5,6 +5,7 @@
 #include "game/Party.h"
 #include <cstddef>
 #include <string>
+#include <vector> //claude: forget move
 
 // Fire Red-style evolution screen, shown after a battle in which a party member reached its evolution level.
 // "Hva? X utvikler seg!", then the old and new sprites flicker faster and faster and it becomes the new species,
@@ -44,5 +45,6 @@ class EvolutionScene : public IScene {
         float m_timer = 0.f;        // time into the flicker
         bool m_evolved = false;
         bool m_leave = false;
+        std::vector<std::string> m_waiting_moves; // moves that didn't fit; MoveLearnScene opens after the text //claude: forget move
 };
 //claude: evolutions done

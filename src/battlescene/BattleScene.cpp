@@ -14,6 +14,7 @@
 #include "pokemon/Species.h"
 #include "scene/EvolutionScene.h"
 //claude: exp done
+#include "scene/MoveLearnScene.h" //claude: forget move
 #include <random>
 #include <string>
 
@@ -198,6 +199,17 @@ void BattleScene::showNextMessage() {
     const BattleMessage message = m_queue.front();
     m_queue.pop_front();
 
+    //claude: forget move
+    // the marker for a move that didn't fit: the forget-a-move flow opens on top, then the queue goes on
+    if (message.text.empty() && !m_learn_moves.empty()) {
+        m_learn_scene = std::make_unique<MoveLearnScene>(m_player, std::vector<std::string>{m_learn_moves.front()});
+        m_learn_moves.pop_front();
+        m_phase = Phase::Messages;
+        m_textbox.setText({});
+        return;
+    }
+    //claude: forget move done
+
     // the bars slide to the HP at the next message (what this message's events led to),
     // or to the real HP after the last one
     if (!m_queue.empty()) {
@@ -317,7 +329,14 @@ bool BattleScene::awardExp() {
     for (int level : gainExp(m_player, exp)) {
         m_leveled_up = true;
         queueText(m_player.getName() + " steg til nivå " + std::to_string(level) + "!");
-        for (const std::string& line : learnLevelUpMoves(m_player, level)) queueText(line);
+        std::vector<std::string> waiting; //claude: forget move
+        for (const std::string& line : learnLevelUpMoves(m_player, level, &waiting)) queueText(line); //claude: forget move (moves that don't fit go to waiting)
+        //claude: forget move
+        for (const std::string& move : waiting) {
+            m_learn_moves.push_back(move);
+            queueText(""); // marker, see showNextMessage
+        }
+        //claude: forget move done
     }
     return true;
 }
@@ -419,6 +438,7 @@ void BattleScene::handleEvent(const sf::Event& event) {
 }
 
 SceneTransition BattleScene::update(sf::Time dt) {
+    if (m_learn_scene) return {SceneAction::Push, std::move(m_learn_scene)}; //claude: forget move
     if (m_leave && m_next_scene) return {SceneAction::Replace, std::move(m_next_scene)}; //claude: exp (evolution)
     if (m_leave) return {SceneAction::Pop, nullptr};
 
