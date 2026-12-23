@@ -12,6 +12,7 @@
 #include "pokemon/Learnset.h"
 #include "pokemon/Leveling.h"
 #include "pokemon/Species.h"
+#include "pokemon/PokemonFactory.h" //claude: more moves
 #include "scene/EvolutionScene.h"
 //claude: exp done
 #include <random>
@@ -155,6 +156,7 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
 {
     m_font.setSmooth(false);
     m_shadow_font.setSmooth(false);
+    m_simulator.setWildBattle(m_trainer_name.empty() && !m_on_end); //claude: more moves (Teleport/Roar end only ordinary wild battles)
 
     // Fire Red's battle text: white with a purple-grey shadow on the dark blue box
     TextBoxStyle style;
@@ -214,7 +216,7 @@ void BattleScene::showNextMessage() {
 
 void BattleScene::afterMessages() {
     if (m_simulator.isOver()) {
-        if (!m_end_queued) {
+        if (!m_end_queued && !m_simulator.hasFled()) { //claude: more moves (fled: its message was shown, leave right away)
             //claude: exp (the enemy fainted: first EXP, level-ups and new moves, then the rest as before)
             if (m_simulator.getWinner() == 1 && !m_exp_given) {
                 m_exp_given = true;
@@ -246,6 +248,14 @@ void BattleScene::afterMessages() {
         }
         return;
     }
+
+    //claude: more moves
+    // recharging after Hyper Beam, or in the middle of Thrash / a two-turn move: no menu, the Simulator picks the move
+    if (m_simulator.hasForcedMove(m_player)) {
+        playTurn(0);
+        return;
+    }
+    //claude: more moves done
 
     //claude: action menu (the Struggle check moved to chooseAction)
     // an out-of-PP pick goes back to the move menu, everything else to the action menu
@@ -292,6 +302,7 @@ bool BattleScene::sendOutNextEnemy() {
 
     ++m_enemy_index;
     m_enemy = m_enemy_team[m_enemy_index]; // same object, so the Simulator's reference stays valid
+    m_simulator.switchedIn(m_enemy); //claude: more moves (clears Leech Seed, Disable, ... from the last one)
     m_exp_given = false; //claude: exp (the next one gives EXP too)
     m_pokemon_front_texture = loadPokemonTexture(m_enemy.getSpecies(), "front", "assets/sprites/intro/pokemon.png"); //claude: nickname (species, not the shown name)
     m_shown_hp_enemy = static_cast<float>(m_enemy.getCurrHP());
@@ -334,7 +345,7 @@ int BattleScene::pickEnemyMove() {
     const std::vector<Move> moves = m_enemy.getMoves();
     std::vector<int> usable;
     for (int i = 1; i < static_cast<int>(moves.size()); i++) {
-        if (moves[i].getCurrPP() > 0) usable.push_back(i);
+        if (m_simulator.canSelectMove(m_enemy, i)) usable.push_back(i); //claude: more moves (was: has PP; now also not disabled)
     }
     if (usable.empty()) return 0; // Struggle
 
@@ -347,6 +358,7 @@ int BattleScene::pickEnemyMove() {
 void BattleScene::saveToParty() {
     // stat stages, confusion, flinch, protect and the toxic count only last for one battle;
     // HP, PP and status (burn, poison, sleep, ...) stay, like in Fire Red
+    m_simulator.undoTransform(m_player); //claude: more moves (a Ditto that used Transform turns back)
     m_player.resetBattleStage();
     m_player.setIsConfused(false);
     m_player.setConfuisionCounter(0);
@@ -566,23 +578,17 @@ void BattleScene::drawMoveMenu(sf::RenderTarget& target) const {
 //claude: party
 std::unique_ptr<BattleScene> makeTestBattle(Party& party) {
     static const std::vector<Pokemon> dex = loadPokemon();
-    static const std::vector<Move> movepool = loadMoves();
     static std::mt19937 generator{std::random_device{}()};
     std::uniform_int_distribution<std::size_t> pick(0, dex.size() - 1);
 
-    // same fixed moves as the old console harness, so types and effects show up
-    auto withPresetMoves = [&](Pokemon pokemon) {
-        const std::vector<std::string> preset_moves = {"Tackle", "Flamethrower", "Thunderbolt", "Shadow Ball"};
-        for (const std::string& name : preset_moves) {
-            for (const Move& move : movepool) {
-                if (move.getName() == name) pokemon.addMove(move);
-            }
-        }
-        return pokemon;
-    };
+    //claude: more moves (real learnset moves for their level, instead of Tackle/Flamethrower/Thunderbolt/Shadow Ball)
+    constexpr int stand_in_level = 10;
 
     // stand-in until the starter can be picked in the lab
-    if (party.isEmpty()) party.add(withPresetMoves(dex[pick(generator)]));
+    if (party.isEmpty()) {
+        if (std::optional<Pokemon> pokemon = makePokemon(dex[pick(generator)].getName(), stand_in_level)) party.add(*pokemon);
+    }
+    //claude: more moves done
 
     const int lead = party.firstAbleIndex();
     if (lead < 0) {
@@ -593,9 +599,13 @@ std::unique_ptr<BattleScene> makeTestBattle(Party& party) {
 
     // a different species than yours, if there is one
     std::size_t enemy_species = pick(generator);
-    while (dex.size() > 1 && dex[enemy_species].getName() == party.get(player_index).getName()) enemy_species = pick(generator);
+    while (dex.size() > 1 && dex[enemy_species].getName() == party.get(player_index).getSpecies()) enemy_species = pick(generator); //claude: more moves (getSpecies, so a nickname doesn't matter)
 
-    return std::make_unique<BattleScene>(party, player_index, withPresetMoves(dex[enemy_species]));
+    //claude: more moves (the enemy is at your level, with its own moves for that level)
+    std::optional<Pokemon> enemy = makePokemon(dex[enemy_species].getName(), party.get(player_index).getLevel());
+    if (!enemy) return nullptr;
+    return std::make_unique<BattleScene>(party, player_index, *enemy);
+    //claude: more moves done
 }
 //claude: party done
 //claude: battle scene done
