@@ -3,6 +3,7 @@
 #include "scene/IScene.h"
 #include "game/Party.h"
 #include "game/Inventory.h" //claude: bag
+#include <functional> //claude: save game
 #include <string>
 #include <vector>
 
@@ -12,7 +13,7 @@
 // Up/down (W/S) moves, A (Space/Enter) picks, B (Shift), Escape or X closes.
 class StartMenuScene : public IScene {
     public:
-        StartMenuScene(Party& party, Inventory& inventory); //claude: bag
+        StartMenuScene(Party& party, Inventory& inventory, std::function<void()> on_save = {}); //claude: bag //claude: save game (LAGRE calls on_save and closes the menu; no LAGRE without it)
 
         void handleEvent(const sf::Event& event) override;
         SceneTransition update(sf::Time dt) override;
@@ -31,5 +32,6 @@ class StartMenuScene : public IScene {
         bool m_open_bag = false; //claude: bag
         bool m_open_controls = false; //claude: controls
         bool m_close = false;
+        std::function<void()> m_on_save; //claude: save game
 };
 //claude: start menu done

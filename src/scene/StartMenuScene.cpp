@@ -18,6 +18,7 @@ namespace {
     //claude: bag
     const char* const option_bag = "SEKK";
     const char* const option_controls = "KONTROLLER";
+    const char* const option_save = "LAGRE"; //claude: save game
     const sf::Vector2f money_position{2.f, 2.f};
     const sf::Vector2f money_size{84.f, 44.f};
     const sf::Color box_text{96, 96, 96};
@@ -82,16 +83,18 @@ namespace {
     //claude: controls done
 }
 
-StartMenuScene::StartMenuScene(Party& party, Inventory& inventory) : //claude: bag
+StartMenuScene::StartMenuScene(Party& party, Inventory& inventory, std::function<void()> on_save) : //claude: bag //claude: save game (on_save)
     m_party{party},
     m_inventory{inventory}, //claude: bag
     m_font{"assets/fonts/text.ttf"},
-    m_shadow_font{"assets/fonts/text_shadow.ttf"}
+    m_shadow_font{"assets/fonts/text_shadow.ttf"},
+    m_on_save{std::move(on_save)} //claude: save game
 {
     m_font.setSmooth(false);
     m_shadow_font.setSmooth(false);
     if (!m_party.isEmpty()) m_options.push_back(option_pokemon);
     m_options.push_back(option_bag); //claude: bag
+    if (m_on_save) m_options.push_back(option_save); //claude: save game
     m_options.push_back(option_controls); //claude: controls
     m_options.push_back(option_exit);
 }
@@ -110,6 +113,7 @@ void StartMenuScene::handleEvent(const sf::Event& event) {
         if (option == option_pokemon) m_open_party = true; //claude: bag
         else if (option == option_bag) m_open_bag = true; //claude: bag
         else if (option == option_controls) m_open_controls = true; //claude: controls
+        else if (option == option_save) { m_on_save(); m_close = true; } //claude: save game
         else m_close = true;
     }
 }

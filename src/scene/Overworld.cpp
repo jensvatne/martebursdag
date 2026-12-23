@@ -10,6 +10,7 @@
 #include "scene/MartScene.h" //claude: mart
 #include "scene/DebugMenuScene.h" //claude: debug menu
 #include "scene/CreditsScene.h" //claude: credits
+#include "scene/PCScene.h" //claude: pc
 #include "world/Trainers.h" //claude: debug menu (beatenFlag)
 #include <utility>
 #include <iostream>
@@ -22,10 +23,11 @@
 #include <cstdint>
 //claude solution for fade to black done
 
-Overworld::Overworld(GameFlags& flags, Party& party, Inventory& inventory, const std::string& filepath, sf::Vector2i start_tile, direction start_facing) : //claude: intro (added start tile and facing), game flags (added flags), party (added party) //claude: inventory (added inventory)
+Overworld::Overworld(GameFlags& flags, Party& party, Inventory& inventory, PCStorage& storage, const std::string& filepath, sf::Vector2i start_tile, direction start_facing) : //claude: pc (added storage) //claude: intro (added start tile and facing), game flags (added flags), party (added party) //claude: inventory (added inventory)
     m_flags{flags}, //claude: game flags
     m_party{party}, //claude: party
     m_inventory{inventory}, //claude: inventory
+    m_storage{storage}, //claude: pc
     m_player_texture{"assets/sprites/players/marte/walk.png"}, //claude to toggle outfits
     m_player_winter_texture{"assets/sprites/players/marte/walk_winter.png"}, //claude to toggle outfits
     m_player_run_texture{"assets/sprites/players/marte/run.png"}, //claude: running
@@ -66,7 +68,7 @@ void Overworld::handleEvent(const sf::Event& event) {
 
 
     //claude: debug menu
-    if (key->code == sf::Keyboard::Key::F1) {
+    if (key->code == sf::Keyboard::Key::F1 && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M)) { //claude: debug menu (M + F1)
         m_debug_menu_to_open = 0;
         return;
     }
@@ -233,6 +235,11 @@ void Overworld::interact() {
             return;
         }
     }
+
+    //claude: pc
+    // a PC tile (tile property "pc") straight ahead: switch it on
+    if (m_tilemap.isPC(m_player.getPosition() + directionToOffset(m_player.getFacing()))) m_open_pc = true;
+    //claude: pc done
 };
 
 //claude: game flags
@@ -276,34 +283,26 @@ void Overworld::onResume() {
 // claude løsning under -----------------------------------------------------------------------
 SceneTransition Overworld::update(sf::Time dt) {
     //claude: intro
-    // debug: holding 1, 2 and 3 together plays the intro
+    // debug: the debug menu's "Spill introen" plays the intro (was: holding 1, 2 and 3) //claude: debug menu
     using Key = sf::Keyboard::Key;
-    if (sf::Keyboard::isKeyPressed(Key::Num1) && sf::Keyboard::isKeyPressed(Key::Num2) && sf::Keyboard::isKeyPressed(Key::Num3)) {
-        return {SceneAction::Replace, std::make_unique<IntroScene>(m_flags, m_party, m_inventory)}; //claude: game flags (passes the flags on), party (passes the party on) //claude: inventory (passes the inventory on)
+    if (m_debug_play_intro) { //claude: debug menu (was: the 1+2+3 keys)
+        m_debug_play_intro = false; //claude: debug menu
+        return {SceneAction::Replace, std::make_unique<IntroScene>(m_flags, m_party, m_inventory, m_storage)}; //claude: game flags (passes the flags on), party (passes the party on) //claude: inventory (passes the inventory on) //claude: pc (and the storage)
     }
     //claude: intro done
 
     //claude: battle scene
     // debug: holding 4, 5 and 6 together starts a test battle (once per press, not again while still held)
-    const bool battle_keys = sf::Keyboard::isKeyPressed(Key::Num4) && sf::Keyboard::isKeyPressed(Key::Num5) && sf::Keyboard::isKeyPressed(Key::Num6);
-    const bool start_battle = battle_keys && !m_battle_keys_down && !m_script && m_fade_phase == FadePhase::None && !m_player.isMoving();
-    m_battle_keys_down = battle_keys;
+    const bool start_battle = m_debug_test_battle && !m_script && m_fade_phase == FadePhase::None && !m_player.isMoving(); //claude: debug menu (was: the 4+5+6 keys)
+    m_debug_test_battle = false; //claude: debug menu
     if (start_battle) {
         std::unique_ptr<BattleScene> battle = makeTestBattle(m_party); //claude: party
         if (battle) battle->setInventory(&m_inventory); //claude: catching
+        if (battle) battle->setStorage(&m_storage); //claude: pc
         if (battle) return {SceneAction::Push, std::make_unique<BattleTransitionScene>(std::move(battle))}; //claude: party (nullptr: nobody can fight) //claude: battle transition
     }
     //claude: battle scene done
 
-    //claude: bike
-    // debug: holding 7, 8 and 9 together gives Marte the bike (has_bike), once per press
-    const bool bike_keys = sf::Keyboard::isKeyPressed(Key::Num7) && sf::Keyboard::isKeyPressed(Key::Num8) && sf::Keyboard::isKeyPressed(Key::Num9);
-    if (bike_keys && !m_bike_keys_down) {
-        m_flags.set("has_bike");
-        std::cerr << "Debug: has_bike satt (C = sykkel)\n";
-    }
-    m_bike_keys_down = bike_keys;
-    //claude: bike done
 
     //claude: encounters (a wild Pokémon jumped out of the grass on the last step)
     //claude: wild whiteout
@@ -323,6 +322,7 @@ SceneTransition Overworld::update(sf::Time dt) {
             auto battle = std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead), std::vector<Pokemon>{wild}, "", //claude: wild whiteout (the constructor that takes on_end; "" = wild)
                 [this](bool won) { if (!won) m_wild_lost = true; }); //claude: wild whiteout
             battle->setInventory(&m_inventory);
+            battle->setStorage(&m_storage); //claude: pc
             return {SceneAction::Push, std::make_unique<BattleTransitionScene>(std::move(battle))}; //claude: battle transition
             //claude: catching done
         }
@@ -332,7 +332,7 @@ SceneTransition Overworld::update(sf::Time dt) {
     //claude: trainers (the battle command of a running script started a trainer battle)
     if (m_pending_battle) {
         setRunning(false);
-        if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get())) battle->setInventory(&m_inventory); //claude: catching
+        if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get())) { battle->setInventory(&m_inventory); battle->setStorage(&m_storage); } //claude: catching //claude: pc (and the storage)
         return {SceneAction::Push, std::make_unique<BattleTransitionScene>(std::move(m_pending_battle))}; //claude: battle transition
     }
     //claude: trainers done
@@ -356,9 +356,22 @@ SceneTransition Overworld::update(sf::Time dt) {
         m_open_start_menu = false;
         if (!m_script && !m_pending_dialogue && m_fade_phase == FadePhase::None && !m_player.isMoving()) {
             setRunning(false);
-            return {SceneAction::Push, std::make_unique<StartMenuScene>(m_party, m_inventory)}; //claude: bag (start menu gets the inventory)
+            return {SceneAction::Push, std::make_unique<StartMenuScene>(m_party, m_inventory, [this] { m_pending_save = true; })}; //claude: bag (start menu gets the inventory) //claude: save game (LAGRE)
         }
     }
+    //claude: pc
+    if (m_open_pc) {
+        m_open_pc = false;
+        setRunning(false);
+        return {SceneAction::Push, std::make_unique<PCScene>(m_party, m_storage)};
+    }
+    //claude: pc done
+    //claude: save game
+    if (m_pending_save) {
+        m_pending_save = false;
+        m_pending_dialogue = std::vector<std::string>{saveGame() ? "Marte lagret spillet!" : "Spillet kunne ikke lagres."};
+    }
+    //claude: save game done
     //claude: start menu done
 
     //claude: dialogue (open the text box asked for by interact)
@@ -773,7 +786,20 @@ void Overworld::performWarp() {
     m_step_out_after_fade = warp.step_out; //claude: fade to black
 
     updateCamera();
+    if (!m_script) saveGame(); //claude: save game (autosave on every map change Marte walks into herself, not in the middle of a cutscene)
 }
+
+//claude: save game
+bool Overworld::saveGame() {
+    return writeSaveGame(m_flags, m_party, m_inventory, m_storage, {m_map_path, m_player.getPosition(), m_player.getFacing(), m_wearing_winter, m_respawn}); //claude: pc (saves the PC boxes too)
+}
+
+void Overworld::restoreSaved(const SaveLocation& location) {
+    m_respawn = location.respawn;
+    m_wearing_winter = location.winter;
+    refreshPlayerTexture();
+}
+//claude: save game done
 
 //claude solution for fade to black
 void Overworld::updateFade(sf::Time dt) {
@@ -1425,7 +1451,7 @@ std::unique_ptr<IScene> Overworld::makeDebugMenu(int menu) {
         title = "REIS TIL KART";
         for (const DebugPlace& place : debug_places) options.push_back(place.label);
     } else {
-        title = "DEBUG (F1)";
+        title = "DEBUG (M + F1)";
         options = {
             "Hopp til historiesteg...",
             "Reis til kart...",
@@ -1437,6 +1463,9 @@ std::unique_ptr<IScene> Overworld::makeDebugMenu(int menu) {
             "Gå gjennom vegger: " + onOff(m_debug_noclip),
             "Slå alle trenere på kartet",
             "Vis rulleteksten",
+            "Testkamp",
+            "Spill introen",
+            "Åpne PC", //claude: pc
         };
     }
     return std::make_unique<DebugMenuScene>(title, options, [this, menu](int index) { m_debug_pick = std::make_pair(menu, index); });
@@ -1482,6 +1511,9 @@ void Overworld::applyDebugPick(int menu, int index) {
             }
             break;
         case 9: m_pending_credits = true; break;
+        case 10: m_debug_test_battle = true; break;
+        case 11: m_debug_play_intro = true; break;
+        case 12: m_open_pc = true; break; //claude: pc
         default: break;
     }
 }

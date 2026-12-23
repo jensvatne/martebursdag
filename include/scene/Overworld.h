@@ -14,6 +14,8 @@
 #include "game/GameFlags.h" //claude: game flags
 #include "game/Party.h" //claude: party
 #include "game/Inventory.h" //claude: inventory
+#include "game/PCStorage.h" //claude: pc
+#include "game/SaveGame.h" //claude: save game
 #include "world/Encounters.h" //claude: encounters
 #include "world/Trainers.h" //claude: trainers
 #include <memory> //claude: trainers
@@ -33,12 +35,13 @@ struct Npc {
 class Overworld : public IScene {
 
     public:
-        Overworld(GameFlags& flags, Party& party, Inventory& inventory, const std::string& filepath, sf::Vector2i start_tile = {12, 10}, direction start_facing = DOWN); //claude: intro (added start tile and facing), game flags (added flags), party (added party) //claude: inventory (added inventory)
+        Overworld(GameFlags& flags, Party& party, Inventory& inventory, PCStorage& storage, const std::string& filepath, sf::Vector2i start_tile = {12, 10}, direction start_facing = DOWN); //claude: intro (added start tile and facing), game flags (added flags), party (added party) //claude: inventory (added inventory) //claude: pc (added storage)
 
         void handleEvent(const sf::Event&) override;
         SceneTransition update(sf::Time) override;
         void draw(sf::RenderTarget&) const override;
         void onResume() override; //claude: game flags (runs when a dialogue closes)
+        void restoreSaved(const SaveLocation& location); //claude: save game (outfit and respawn point from a save; map, tile and facing go to the constructor)
 
     private:
         bool isBlocked(sf::Vector2i tile) const;
@@ -84,6 +87,7 @@ class Overworld : public IScene {
         GameFlags& m_flags; //claude: game flags (owned by main.cpp, shared by every scene)
         Party& m_party; //claude: party (owned by main.cpp, shared by every scene)
         Inventory& m_inventory; //claude: inventory (owned by main.cpp, shared by every scene)
+        PCStorage& m_storage; //claude: pc (owned by main.cpp, shared by every scene)
         TileMap m_tilemap;
         sf::Texture m_player_texture;
         sf::Texture m_player_winter_texture; //claude to toggle outfits
@@ -135,7 +139,8 @@ class Overworld : public IScene {
         bool m_mart_open = false;    //claude: mart (pushed; false again once Overworld updates)
         std::optional<std::size_t> m_pending_naming;        // name_pokemon: party index to open the naming screen for on the next update
         //claude: pokemon preview done
-        bool m_battle_keys_down = false; //claude: battle scene (the 4+5+6 debug keys were held last frame)
+        bool m_debug_test_battle = false; //claude: debug menu ("Testkamp" picked: start the test battle on the next update)
+        bool m_debug_play_intro = false;  //claude: debug menu ("Spill introen" picked: play the intro on the next update)
         //claude: debug menu (F1)
         int m_debug_menu_to_open = -1;                          // 0 main, 1 story steps, 2 maps; pushed on the next update
         std::optional<std::pair<int, int>> m_debug_pick;        // (menu, option) picked; done on the next update
@@ -147,7 +152,12 @@ class Overworld : public IScene {
         void debugRaiseParty(int level);                        // no party: a Charmander; everyone below the level is remade at it
         void debugWarp(const std::string& map, sf::Vector2i tile, direction facing);
         //claude: debug menu done
+        bool m_open_pc = false; //claude: pc (A on a PC tile or the debug menu; PCScene is pushed on the next update)
         bool m_open_start_menu = false; //claude: start menu (Escape/X was pressed; the menu is pushed on the next update)
+        //claude: save game
+        bool saveGame();                    // writes the save file from where Marte stands now
+        bool m_pending_save = false;        // LAGRE was picked in the start menu: save on the next update
+        //claude: save game done
         //claude: trainers
         TrainerTable m_trainers = loadTrainers("data/trainers.txt");
         std::vector<ScriptCommand> m_trainer_script;        // built on the fly when a trainer challenges the player
@@ -183,7 +193,6 @@ class Overworld : public IScene {
         bool m_running = false; //claude: running (the player is running: run sheet + double speed)
         //claude: bike
         bool m_biking = false;              // on the bike: bike sheet + speed factor 2.5, Shift doesn't run
-        bool m_bike_keys_down = false;      // the 7+8+9 debug keys were held last frame
         static constexpr float bike_speed_factor = 2.5f;
         //claude: bike done
         bool m_changing_outfit = false; //claude to toggle outfits

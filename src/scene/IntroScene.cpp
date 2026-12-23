@@ -32,10 +32,11 @@ namespace {
     }
 }
 
-IntroScene::IntroScene(GameFlags& flags, Party& party, Inventory& inventory) : //claude: game flags, party (added party) //claude: inventory (added inventory)
+IntroScene::IntroScene(GameFlags& flags, Party& party, Inventory& inventory, PCStorage& storage) : //claude: game flags, party (added party) //claude: inventory (added inventory) //claude: pc (added storage)
     m_flags{flags}, //claude: game flags
     m_party{party}, //claude: party
     m_inventory{inventory}, //claude: inventory
+    m_storage{storage}, //claude: pc
     m_font{"assets/fonts/text.ttf"},
     m_shadow_font{"assets/fonts/text_shadow.ttf"},
     m_professor_texture{"assets/sprites/intro/professor.png"},
@@ -116,6 +117,12 @@ float IntroScene::beatProgress() const {
 void IntroScene::handleEvent(const sf::Event& event) {
     const auto* key = event.getIf<sf::Event::KeyPressed>();
     if (!key || m_done) return;
+    //claude: intro on launch (M + F2 skips the intro: straight to the game start)
+    if (key->code == sf::Keyboard::Key::F2 && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M)) {
+        m_done = true;
+        return;
+    }
+    //claude: intro on launch done
     //claude: b button
     const bool a_button = key->code == sf::Keyboard::Key::Space || key->code == sf::Keyboard::Key::Enter;
     const bool b_button = key->code == sf::Keyboard::Key::LShift || key->code == sf::Keyboard::Key::RShift;
@@ -133,7 +140,7 @@ void IntroScene::handleEvent(const sf::Event& event) {
 
 SceneTransition IntroScene::update(sf::Time dt) {
     if (m_done) {
-        return {SceneAction::Replace, std::make_unique<Overworld>(m_flags, m_party, m_inventory, start_map, start_tile, start_facing)}; //claude: game flags (passes the flags on), party (passes the party on) //claude: inventory (passes the inventory on)
+        return {SceneAction::Replace, std::make_unique<Overworld>(m_flags, m_party, m_inventory, m_storage, start_map, start_tile, start_facing)}; //claude: game flags (passes the flags on), party (passes the party on) //claude: inventory (passes the inventory on) //claude: pc (passes the storage on)
     }
 
     // cap dt so a slow frame doesn't skip an animation

@@ -27,6 +27,22 @@ const Pokemon& Party::get(std::size_t index) const {
     return m_pokemon.at(index);
 }
 
+//claude: pc
+Pokemon Party::remove(std::size_t index) {
+    Pokemon removed = m_pokemon.at(index);
+    m_pokemon.erase(m_pokemon.begin() + static_cast<std::ptrdiff_t>(index));
+    return removed;
+}
+
+int Party::ableCount() const {
+    int count = 0;
+    for (const Pokemon& pokemon : m_pokemon) {
+        if (!pokemon.hasFainted()) count++;
+    }
+    return count;
+}
+//claude: pc done
+
 //claude: trainers
 void Party::healAll() {
     for (Pokemon& pokemon : m_pokemon) pokemon.fullRestore();

@@ -68,3 +68,6 @@ vcpkg_installed/
 Testing/
 .cache/
 .DS_Store
+
+# save file (claude: save game)
+save/

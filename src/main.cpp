@@ -2,10 +2,14 @@
 #include "move/Move_loader.h"
 #include "scene/SceneStack.h"
 #include "scene/Overworld.h"
+#include "scene/IntroScene.h" //claude: intro on launch
 #include "scene/GameStart.h" //claude: intro
 #include "game/GameFlags.h" //claude: game flags
 #include "game/Party.h" //claude: party
 #include "game/Inventory.h" //claude: inventory
+#include "game/PCStorage.h" //claude: pc
+#include "game/SaveGame.h" //claude: save game
+#include "scene/ContinueScene.h" //claude: save game
 #include <utility>
 #include <SFML/Graphics.hpp>
 #ifdef __EMSCRIPTEN__ //claude: web port
@@ -28,8 +32,11 @@ int main() {
     GameFlags flags; //claude: game flags (declared before the scene stack, so it outlives every scene)
     Party party; //claude: party (declared before the scene stack, so it outlives every scene)
     Inventory inventory; //claude: inventory (declared before the scene stack, so it outlives every scene)
+    PCStorage storage; //claude: pc (declared before the scene stack, so it outlives every scene)
     SceneStack sceneStack;
-    sceneStack.seedStack(std::make_unique<Overworld>(flags, party, inventory, start_map, start_tile, start_facing)); //claude: intro (start on 2F in front of the TV), game flags (passes the flags), party (passes the party) //claude: inventory (passes the inventory)
+    if (hasSaveGame()) sceneStack.seedStack(std::make_unique<ContinueScene>(flags, party, inventory, storage)); //claude: save game (a save: FORTSETT / NYTT SPILL first) //claude: pc (passes the storage)
+    else sceneStack.seedStack(std::make_unique<IntroScene>(flags, party, inventory, storage)); //claude: intro on launch (every launch starts with the intro; M+F2 skips it) //claude: save game (only without a save) //claude: pc (passes the storage)
+    //sceneStack.seedStack(std::make_unique<Overworld>(flags, party, inventory, start_map, start_tile, start_facing)); //claude: intro (start on 2F in front of the TV), game flags (passes the flags), party (passes the party) //claude: inventory (passes the inventory)
 
 #ifdef __EMSCRIPTEN__ //claude: web port
     // the browser can't run an endless loop: it calls this once per frame instead

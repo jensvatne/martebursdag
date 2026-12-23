@@ -13,6 +13,7 @@ class GameFlags {
         // A condition is "flag" (must be set), "!flag" (must not be set), or several of these
         // separated by commas, which must all hold. An empty condition is always true.
         bool check(const std::string& condition) const;
+        const std::unordered_set<std::string>& all() const { return m_flags; } //claude: save game (every flag that is set)
 
     private:
         std::unordered_set<std::string> m_flags;

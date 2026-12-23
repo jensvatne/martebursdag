@@ -26,6 +26,7 @@
 #   has_pokeballs          Jens has given Marte 10 Pokéballs (until there is a bag)
 #   snorlax_gone           Marte has woken and beaten Snorlax in By 1 (road north to Route 2 open)
 #   has_gym_key            Marte has found the key to By 2's gym deep in Gullskogen (opens the gym door)
+#   has_bike               the old woman by the gym in By 2 (by_2_gym_watcher) has lent Marte her bike (C rides)
 #   has_guitar             Marte has beaten Lise Lotte and got Jens's guitar back
 #   seen_credits           Marte has brought the guitar back to Jens and seen the credits (script jens_thanks)
 #   beat_<trainer_id>      Marte has beaten that trainer (data/trainers.txt); set by the battle
@@ -435,10 +436,20 @@ En Pokémon som er sliten, bør hvile på Pokémon-senteret. Det koster ingentin
 [by_2_gym_watcher]
 ? has_gym_key
 Har du funnet nøkkelen?! Da kan du låse deg inn i gymmen og stoppe ranerne!
+? !has_bike
+> set has_bike
+Ranerne har låst seg inne i gymmen! Ingen kommer seg inn.
+Nøkkelen? Jeg hørte at de mistet den da de flyktet gjennom Gullskogen.
+Du må østover, gjennom grotta, og dypt inn i Gullskogen for å finne den.
+Det er en lang vei å gå. Her, du kan låne den gamle sykkelen min!
+Marte fikk en sykkel!
+Trykk C for å sykle. Men husk: du kan ikke sykle innendørs!
+For å gå av sykkelen trykker du C igjen.
 ?
 Ranerne har låst seg inne i gymmen! Ingen kommer seg inn.
 Nøkkelen? Jeg hørte at de mistet den da de flyktet gjennom Gullskogen.
 Du må østover, gjennom grotta, og dypt inn i Gullskogen for å finne den.
+Husk: trykk C for å sykle, og C igjen for å gå av. Innendørs kan du ikke sykle.
 
 [gym_by_2_locked]
 Døra er låst. Ranerne har låst seg inne!

@@ -441,7 +441,7 @@ std::vector<std::string> BattleScene::bagItems() const {
     //claude: medicine (Pokéballs + every medicine except Revive, which only works on fainted Pokémon)
     if (m_inventory->count(pokeball_item) > 0) items.push_back(pokeball_item);
     for (const std::string& item : medicineItems()) {
-        if (!isReviveItem(item) && m_inventory->count(item) > 0) items.push_back(item);
+        if (m_inventory->count(item) > 0) items.push_back(item); //claude: revive (Revive too, on a fainted benched Pokémon)
     }
     //claude: medicine done
     return items;
@@ -457,6 +457,45 @@ void BattleScene::openBag() {
     m_item_cursor = std::min(m_item_cursor, static_cast<int>(items.size()) - 1);
     m_phase = Phase::ChooseItem;
 }
+
+//claude: revive
+// a Revive goes to a fainted Pokémon on the bench (the active one can't be fainted while you pick from the bag)
+void BattleScene::openReviveScreen(const std::string& item) {
+    m_party.get(m_player_index) = m_player; // so the screen shows its HP now; saveToParty cleans it up later
+    m_revive_item = item;
+    auto scene = std::make_unique<PartyScene>(m_party, PartyMode::Choose, [this](int picked) { m_switch_pick = picked; });
+    scene->setPrompt("Bruk på hvilken Pokémon?");
+    scene->setPickCheck([this](int index) -> std::string {
+        if (static_cast<std::size_t>(index) == m_player_index) return no_effect_text;
+        if (!itemHasEffect(m_revive_item, m_party.get(static_cast<std::size_t>(index)))) return no_effect_text;
+        return "";
+    });
+    m_party_scene = std::move(scene);
+    m_phase = Phase::Messages;
+    m_textbox.setText({});
+}
+
+void BattleScene::useRevive(int index) {
+    const std::string item = m_revive_item;
+    m_revive_item.clear();
+    if (index < 0) {
+        m_phase = Phase::ChooseItem;
+        return;
+    }
+    // only the benched member changes; m_player (the active one, which the Simulator holds) is left alone
+    const std::optional<std::string> result = applyItem(item, m_party.get(static_cast<std::size_t>(index)));
+    if (!result) { // the pick check should have stopped this
+        m_phase = Phase::ChooseItem;
+        return;
+    }
+    m_inventory->remove(item);
+    queueText("Marte brukte " + item + "!");
+    queueText(*result);
+    m_simulator.runEnemyOnlyTurn(pickEnemyMove());
+    queueMessages(m_simulator.takeBattleMessages());
+    showNextMessage();
+}
+//claude: revive done
 
 //claude: medicine
 // a medicine on your active Pokémon (game/Items.h decides what it does); using it takes your turn, so the enemy gets a free one
@@ -543,7 +582,17 @@ void BattleScene::finishThrow() {
     caught.setIsProtected(false);
     caught.resetConsecutiveProtect();
     caught.setToxicCounter(0);
-    if (!m_party.add(caught)) queueText("Det er ikke plass til flere Pokémon!"); // no PC yet: it is lost
+    //claude: pc (a full party: it goes to the PC, like Fire Red)
+    if (!m_party.add(caught)) {
+        const int box = m_storage ? m_storage->deposit(caught, m_storage->currentBox()) : -1;
+        if (box >= 0) {
+            queueText(caught.getName() + " ble sendt til PC-en!");
+            queueText("Den ble lagt i " + m_storage->boxName(box) + ".");
+        } else {
+            queueText("PC-en er full! " + caught.getName() + " ble sluppet fri.");
+        }
+    }
+    //claude: pc done
     showNextMessage();
 }
 
@@ -848,7 +897,9 @@ void BattleScene::handleEvent(const sf::Event& event) {
         //claude: medicine
         else if (a_button && m_item_cursor < count) {
             const std::string& item = items[static_cast<std::size_t>(m_item_cursor)];
-            if (itemNeedsMove(item)) {
+            if (isReviveItem(item)) { //claude: revive
+                openReviveScreen(item); //claude: revive
+            } else if (itemNeedsMove(item)) { //claude: revive (was: if)
                 m_ether_item = item;
                 m_cursor = 0;
                 m_phase = Phase::ChooseMove;
@@ -930,7 +981,8 @@ SceneTransition BattleScene::update(sf::Time dt) {
     if (m_switch_pick) {
         const int picked = *m_switch_pick;
         m_switch_pick.reset();
-        handleSwitchPick(picked);
+        if (!m_revive_item.empty()) useRevive(picked); //claude: revive
+        else handleSwitchPick(picked); //claude: revive (was without else)
     }
     //claude: switching done
     if (m_leave && m_next_scene) return {SceneAction::Replace, std::move(m_next_scene)}; //claude: exp (evolution)

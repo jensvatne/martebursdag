@@ -632,7 +632,7 @@ Keyboard::Key keyFromName(const std::string& name) {
         {"Space", Keyboard::Key::Space}, {"Enter", Keyboard::Key::Enter}, {"Up", Keyboard::Key::Up}, {"Down", Keyboard::Key::Down},
         {"Left", Keyboard::Key::Left}, {"Right", Keyboard::Key::Right}, {"LShift", Keyboard::Key::LShift}, {"Escape", Keyboard::Key::Escape},
         {"Tab", Keyboard::Key::Tab}, {"X", Keyboard::Key::X}, {"Num1", Keyboard::Key::Num1}, {"Num2", Keyboard::Key::Num2},
-        {"Num3", Keyboard::Key::Num3}, {"Num4", Keyboard::Key::Num4}, {"Num5", Keyboard::Key::Num5}, {"Num6", Keyboard::Key::Num6}};
+        {"Num3", Keyboard::Key::Num3}, {"M", Keyboard::Key::M}, {"F1", Keyboard::Key::F1}, {"F2", Keyboard::Key::F2}, {"C", Keyboard::Key::C}, {"Num4", Keyboard::Key::Num4}, {"Num5", Keyboard::Key::Num5}, {"Num6", Keyboard::Key::Num6}};
     auto it = names.find(name);
     return it == names.end() ? Keyboard::Key::Unknown : it->second;
 }

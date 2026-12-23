@@ -18,6 +18,7 @@ class Pokemon {
 
         // moveset
         void addMove(Move move);
+        void setMoves(std::vector<Move> moves); //claude: save game (replaces the whole moveset, Struggle at index 0 included)
         Move& getMove(int index);
 
         // battle

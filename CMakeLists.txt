@@ -46,6 +46,10 @@ add_executable(martebursdag
     src/game/GameFlags.cpp # claude: game flags
     src/game/Party.cpp # claude: party
     src/game/Inventory.cpp # claude: inventory
+    src/game/PCStorage.cpp # claude: pc
+    src/scene/PCScene.cpp # claude: pc
+    src/game/SaveGame.cpp # claude: save game
+    src/scene/ContinueScene.cpp # claude: save game
     src/game/Items.cpp # claude: medicine
     src/ui/YesNoBox.cpp # claude: yes no box
     src/ui/PokemonPreview.cpp # claude: pokemon preview
@@ -105,6 +109,8 @@ else()
         target_link_options(martebursdag PRIVATE
             -sUSE_SDL=2 -sUSE_FREETYPE=1
             -sALLOW_MEMORY_GROWTH=1
+            -lidbfs.js
+            "SHELL:--pre-js ${CMAKE_SOURCE_DIR}/web/pre.js"
             -sSTACK_SIZE=1048576
             "SHELL:--shell-file ${CMAKE_SOURCE_DIR}/web/shell.html"
             "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/assets/sprites@/assets/sprites"
@@ -113,7 +119,7 @@ else()
             "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/data@/data"
             "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/maps@/maps"
             "SHELL:--exclude-file *.DS_Store")
-        set_property(TARGET martebursdag APPEND PROPERTY LINK_DEPENDS ${CMAKE_SOURCE_DIR}/web/shell.html)
+        set_property(TARGET martebursdag APPEND PROPERTY LINK_DEPENDS ${CMAKE_SOURCE_DIR}/web/shell.html ${CMAKE_SOURCE_DIR}/web/pre.js)
     else()
         # native test build of the stand-in (needs SDL2 + FreeType from Homebrew)
         find_package(PkgConfig REQUIRED)

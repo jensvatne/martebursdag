@@ -12,6 +12,7 @@
 #include <string> //claude: trainers
 #include <vector> //claude: trainers
 #include "game/Inventory.h" //claude: catching
+#include "game/PCStorage.h" //claude: pc
 #include <optional> //claude: level-up display
 
 // Fire Red-style battle screen for one 1v1 battle, pushed on top of the overworld.
@@ -34,6 +35,8 @@ class BattleScene : public IScene {
         //claude: catching
         // the items Marte carries (owned by main.cpp); without it the bag is empty
         void setInventory(Inventory* inventory);
+        // the PC boxes (owned by main.cpp): a Pokémon caught with a full party goes there; without them it is lost //claude: pc
+        void setStorage(PCStorage* storage) { m_storage = storage; } //claude: pc
         //claude: run from script battles
         // called instead of on_end when the battle ends with nobody winning: you ran away, or Teleport/Roar/Whirlwind
         void setOnRun(std::function<void()> on_run) { m_on_run = std::move(on_run); }
@@ -84,6 +87,10 @@ class BattleScene : public IScene {
         std::vector<std::string> bagItems() const;  // items with a count that can be used in battle (for now only Pokéballs)
         void openBag();
         void throwBall();                           // uses one Pokéball on the wild Pokémon
+        //claude: revive
+        void openReviveScreen(const std::string& item); // PartyScene in Choose mode: which fainted, benched Pokémon gets the Revive
+        void useRevive(int index);                      // what that screen picked (-1 = cancelled: back to the bag)
+        //claude: revive done
         void useMedicine(const std::string& item, int move_index); //claude: medicine (on the active Pokémon, then the enemy's free turn; replaces usePotion)
         void finishThrow();                         // the ball animation is over: caught, or it broke free and the enemy acts
         bool updateBall(float dt);                  // runs the ball animation; true while it holds up the messages
@@ -162,6 +169,7 @@ class BattleScene : public IScene {
             Caught,     // the ball stays closed until the battle ends
         };
         Inventory* m_inventory = nullptr;
+        PCStorage* m_storage = nullptr; //claude: pc
         sf::Texture m_ball_texture{"assets/sprites/intro/pokeball.png"};
         int m_item_cursor = 0;
         std::string m_ether_item; //claude: medicine (Ether/Max Ether: the move menu picks the move; "" = normal move menu)
@@ -179,6 +187,7 @@ class BattleScene : public IScene {
         //claude: switching
         std::unique_ptr<IScene> m_party_scene;      // PartyScene to push on the next update
         std::optional<int> m_switch_pick;           // set by the party screen when it closes (-1 = cancelled)
+        std::string m_revive_item;                  // the open party screen picks who gets this Revive ("" = it's for switching) //claude: revive
         bool m_forced_switch = false;               // the open party screen is after a faint
         std::optional<std::size_t> m_pending_switch; // "Kom tilbake, X!" is showing; this one comes out after it
         std::vector<std::size_t> m_participants;    // party indexes that fought the current enemy (share its EXP)

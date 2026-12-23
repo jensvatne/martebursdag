@@ -158,6 +158,7 @@ void Pokemon::evolveInto(const std::string& species, Type type_1, Type type_2, c
 
 //moveset
 void Pokemon::addMove (Move move) {if (m_moves.size() < 5){m_moves.push_back(move);};} //legger til trekk i m_moves-vector
+void Pokemon::setMoves(std::vector<Move> moves) { m_moves = std::move(moves); } //claude: save game
 Move& Pokemon::getMove(int index) {
     if (index < 0 || index >= (int)m_moves.size()) {
         throw std::out_of_range(m_name + " har ikke trekk på index " + std::to_string(index));

@@ -5,6 +5,7 @@
 #include "game/GameFlags.h" //claude: game flags
 #include "game/Party.h" //claude: party
 #include "game/Inventory.h" //claude: inventory
+#include "game/PCStorage.h" //claude: pc
 #include <string>
 #include <vector>
 
@@ -13,7 +14,7 @@
 class IntroScene : public IScene {
 
     public:
-        IntroScene(GameFlags& flags, Party& party, Inventory& inventory); //claude: game flags (takes the flags to hand on to the Overworld), party (and the party) //claude: inventory (and the inventory)
+        IntroScene(GameFlags& flags, Party& party, Inventory& inventory, PCStorage& storage); //claude: game flags (takes the flags to hand on to the Overworld), party (and the party) //claude: inventory (and the inventory) //claude: pc (and the storage)
 
         void handleEvent(const sf::Event&) override;
         SceneTransition update(sf::Time) override;
@@ -23,6 +24,7 @@ class IntroScene : public IScene {
         GameFlags& m_flags; //claude: game flags (owned by main.cpp)
         Party& m_party; //claude: party (owned by main.cpp)
         Inventory& m_inventory; //claude: inventory (owned by main.cpp)
+        PCStorage& m_storage; //claude: pc (owned by main.cpp)
 
         enum class BeatKind {
             FadeIn,         // black -> picture

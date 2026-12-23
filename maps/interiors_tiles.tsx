@@ -188,6 +188,7 @@
  </tile>
  <tile id="54">
   <properties>
+   <property name="pc" type="bool" value="true"/>
    <property name="solid" type="bool" value="true"/>
   </properties>
  </tile>
@@ -208,6 +209,7 @@
  </tile>
  <tile id="58">
   <properties>
+   <property name="pc" type="bool" value="true"/>
    <property name="solid" type="bool" value="true"/>
   </properties>
  </tile>
@@ -618,6 +620,7 @@
  </tile>
  <tile id="164">
   <properties>
+   <property name="pc" type="bool" value="true"/>
    <property name="solid" type="bool" value="true"/>
   </properties>
  </tile>
@@ -693,6 +696,7 @@
  </tile>
  <tile id="179">
   <properties>
+   <property name="pc" type="bool" value="true"/>
    <property name="solid" type="bool" value="true"/>
   </properties>
  </tile>

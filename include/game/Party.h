@@ -20,6 +20,8 @@ class Party {
         const Pokemon& get(std::size_t index) const;
 
         int firstAbleIndex() const;             // first Pokémon that hasn't fainted; -1 if there is none
+        Pokemon remove(std::size_t index);      // takes it out of the party (the ones after it move up); throws if out of range //claude: pc
+        int ableCount() const;                  // how many haven't fainted //claude: pc
         void healAll();                         // full HP and PP, no status (after a lost battle; later the Pokémon Center) //claude: trainers
 
     private:
