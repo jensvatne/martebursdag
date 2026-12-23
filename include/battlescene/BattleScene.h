@@ -65,6 +65,14 @@ class BattleScene : public IScene {
         bool sendOutNextEnemy();                    // trainer battles: the next team member comes out; false if there is none //claude: trainers
         bool tryToRun();                            // Fire Red's escape roll; true = got away //claude: run away
         bool awardExp();                            // EVs and EXP for the fainted enemy, level-ups and new moves; false if no message was queued //claude: exp
+        //claude: switching
+        bool awardActiveExp(int exp);               // the fighting Pokémon's share, with the box display and forget-a-move flow
+        bool awardBenchedExp(std::size_t index, int exp); // a switched-out participant's share, straight into the party
+        bool hasOtherAblePokemon() const;           // someone besides the fighting Pokémon can fight
+        void openPartyScreen(bool forced);          // PartyScene in Choose mode; forced = after a faint, can't cancel
+        void handleSwitchPick(int index);           // what the party screen picked (-1 = cancelled)
+        void sendInPlayer(std::size_t index);       // the party member comes out in m_player's place
+        //claude: switching done
 
         void drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const;
         void drawMoveMenu(sf::RenderTarget& target) const;
@@ -159,6 +167,14 @@ class BattleScene : public IScene {
         std::deque<std::string> m_learn_moves;      // moves that didn't fit, in order
         std::unique_ptr<IScene> m_learn_scene;      // MoveLearnScene to push on the next update
         //claude: forget move done
+
+        //claude: switching
+        std::unique_ptr<IScene> m_party_scene;      // PartyScene to push on the next update
+        std::optional<int> m_switch_pick;           // set by the party screen when it closes (-1 = cancelled)
+        bool m_forced_switch = false;               // the open party screen is after a faint
+        std::optional<std::size_t> m_pending_switch; // "Kom tilbake, X!" is showing; this one comes out after it
+        std::vector<std::size_t> m_participants;    // party indexes that fought the current enemy (share its EXP)
+        //claude: switching done
 
         //claude: level-up display
         // What the player's box shows. The real Pokémon gets all its EXP and levels at once, but the box
