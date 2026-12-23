@@ -74,16 +74,19 @@
  <tile id="29">
   <properties>
    <property name="solid" type="bool" value="true"/>
+   <property name="ledge" value="down"/>
   </properties>
  </tile>
  <tile id="30">
   <properties>
    <property name="solid" type="bool" value="true"/>
+   <property name="ledge" value="down"/>
   </properties>
  </tile>
  <tile id="31">
   <properties>
    <property name="solid" type="bool" value="true"/>
+   <property name="ledge" value="down"/>
   </properties>
  </tile>
  <tile id="33">
@@ -94,16 +97,19 @@
  <tile id="37">
   <properties>
    <property name="solid" type="bool" value="true"/>
+   <property name="ledge" value="down"/>
   </properties>
  </tile>
  <tile id="38">
   <properties>
    <property name="solid" type="bool" value="true"/>
+   <property name="ledge" value="down"/>
   </properties>
  </tile>
  <tile id="39">
   <properties>
    <property name="solid" type="bool" value="true"/>
+   <property name="ledge" value="down"/>
   </properties>
  </tile>
  <tile id="40">
@@ -114,11 +120,13 @@
  <tile id="41">
   <properties>
    <property name="solid" type="bool" value="true"/>
+   <property name="ledge" value="down"/>
   </properties>
  </tile>
  <tile id="42">
   <properties>
    <property name="solid" type="bool" value="true"/>
+   <property name="ledge" value="down"/>
   </properties>
  </tile>
  <tile id="43">

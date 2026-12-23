@@ -21,6 +21,7 @@ class GridActor : public sf::Drawable {
 
         void setFacing(direction dir);
         void startMove(direction dir); // no collision check, call through Overworld::tryMoveActor
+        void startJump(direction dir); //claude: ledges (hop two tiles, over a ledge; no collision check, call through Overworld::tryMoveActor)
         void setTilePosition(sf::Vector2i tile); //teleport, no collision check, canclels any move
         void update(sf::Time dt);
         void setTexture(const sf::Texture& texture); //claude to toggle outfits
@@ -28,6 +29,7 @@ class GridActor : public sf::Drawable {
 
         //getters
         bool isMoving() const;
+        bool isJumping() const; //claude: ledges
         sf::Vector2i getPosition() const;
         sf::Vector2f getPixelPosition() const;
         direction getFacing() const;
@@ -50,6 +52,10 @@ class GridActor : public sf::Drawable {
         int m_tilesize;
         sf::Sprite m_sprite;
         bool m_step_left_foot = false; //flipped every step
+        //claude: ledges
+        bool m_is_jumping = false;          // the current move is a two-tile hop over a ledge
+        static constexpr float jump_height = 10.f; // pixels the sprite rises at the top of the hop
+        //claude: ledges done
         static constexpr int frame_width = 16; // width og one frame in the walk sheet
         static constexpr int frame_height = 32; // height of one frame in the walk sheet
 };

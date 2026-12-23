@@ -63,12 +63,29 @@ void GridActor::startMove(direction dir) {
     refreshSprite();
 };
 
+//claude: ledges
+// like startMove, but the target is two tiles away and the sprite hops (see refreshSprite)
+void GridActor::startJump(direction dir) {
+    if (m_is_moving) return;
+
+    m_direction = dir;
+    m_target_tile = m_tile_position + directionToOffset(dir) * 2;
+    m_is_moving = true;
+    m_is_jumping = true;
+
+    m_move_progression = 0.f;
+    m_step_left_foot = !m_step_left_foot;
+    refreshSprite();
+}
+//claude: ledges done
+
 void GridActor::setTilePosition(sf::Vector2i tile) {
     m_tile_position = tile;
     m_target_tile = tile;
     m_pixel_position = sf::Vector2f(tile) * static_cast<float>(m_tilesize);
 
     m_is_moving = false;
+    m_is_jumping = false; //claude: ledges
     m_move_progression = 0.f;
 
     refreshSprite();
@@ -77,12 +94,15 @@ void GridActor::setTilePosition(sf::Vector2i tile) {
 void GridActor::update(sf::Time dt) {
     if (!m_is_moving) return;
 
-    m_move_progression += m_move_speed * m_speed_factor * dt.asSeconds(); //claude: scripts (added the speed factor)
+    float progress_step = m_move_speed * m_speed_factor * dt.asSeconds(); //claude: ledges (was added straight to m_move_progression)
+    if (m_is_jumping) progress_step /= 2.f; //claude: ledges (a hop covers two tiles, so it takes as long as two steps)
+    m_move_progression += progress_step; //claude: ledges
 
     if (m_move_progression >= 1) {
         m_tile_position = m_target_tile;
         m_pixel_position = sf::Vector2f(m_target_tile) * static_cast<float>(m_tilesize);
         m_is_moving = false;
+        m_is_jumping = false; //claude: ledges
         refreshSprite();
         return;
     }
@@ -116,6 +136,12 @@ void GridActor::refreshSprite() {
     
     float offset_x = static_cast<float>(m_tilesize - frame_width) / 2.f;
     float offset_y = static_cast<float>(m_tilesize - frame_height);
+    //claude: ledges
+    // the hop only lifts the sprite: the pixel position (camera, y-sorting) stays on the ground
+    if (m_is_jumping) {
+        offset_y -= std::sin(m_move_progression * 3.14159265f) * jump_height;
+    }
+    //claude: ledges done
     m_sprite.setPosition({std::round(m_pixel_position.x + offset_x), 
         std::round(m_pixel_position.y + offset_y)});
 }
@@ -129,6 +155,12 @@ void GridActor::draw(sf::RenderTarget& target, sf::RenderStates states) const {
 bool GridActor::isMoving() const {
     return m_is_moving;
 };
+
+//claude: ledges
+bool GridActor::isJumping() const {
+    return m_is_jumping;
+}
+//claude: ledges done
 
 sf::Vector2i GridActor::getPosition() const {
     return m_tile_position;

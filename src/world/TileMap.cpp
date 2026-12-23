@@ -47,6 +47,7 @@ bool TileMap::loadFromFile(const std::string& path) {
     m_collision.assign(static_cast<std::size_t>(m_width) * m_height, false);
     //claude: encounters
     m_grass.assign(static_cast<std::size_t>(m_width) * m_height, false);
+    m_ledges.assign(static_cast<std::size_t>(m_width) * m_height, std::nullopt); //claude: ledges
     m_encounterTable.clear();
     for (const auto& prop : map.getProperties()) {
         if (prop.getName() == "encounters") m_encounterTable = prop.getStringValue();
@@ -67,9 +68,17 @@ bool TileMap::loadFromFile(const std::string& path) {
     // one pass over the tileset: which local tile ids are solid / tall grass, so the tile loop only looks them up
     std::vector<bool> solidIds(tileset.getTileCount(), false);
     std::vector<bool> grassIds(tileset.getTileCount(), false);
+    std::vector<std::optional<direction>> ledgeIds(tileset.getTileCount()); //claude: ledges
     for (const auto& tile : tileset.getTiles()) {
         if (tile.ID >= tileset.getTileCount()) continue;
         for (const auto& prop : tile.properties) {
+            //claude: ledges
+            // string property "ledge" = the direction you jump over the tile (down/left/right/up)
+            if (prop.getName() == "ledge" && prop.getType() == tmx::Property::Type::String) {
+                ledgeIds[tile.ID] = stringToDirection(prop.getStringValue());
+                continue;
+            }
+            //claude: ledges done
             if (prop.getType() != tmx::Property::Type::Boolean || !prop.getBoolValue()) continue;
             if (prop.getName() == "solid") solidIds[tile.ID] = true;
             else if (prop.getName() == "grass") grassIds[tile.ID] = true;
@@ -150,6 +159,7 @@ bool TileMap::loadFromFile(const std::string& path) {
                 if (!isAboveLayer && localId < solidIds.size()) {
                     if (solidIds[localId]) m_collision[y * m_width + x] = true;
                     if (grassIds[localId]) m_grass[y * m_width + x] = true;
+                    if (ledgeIds[localId]) m_ledges[y * m_width + x] = ledgeIds[localId]; //claude: ledges
                 }
                 //claude: encounters done
             }
@@ -289,6 +299,15 @@ const std::string& TileMap::getEncounterTable() const {
     return m_encounterTable;
 }
 //claude: encounters done
+
+//claude: ledges
+std::optional<direction> TileMap::getLedge(sf::Vector2i tile) const {
+    if (tile.x < 0 || tile.y < 0) return std::nullopt;
+    if (static_cast<unsigned int>(tile.x) >= m_width || static_cast<unsigned int>(tile.y) >= m_height) return std::nullopt;
+
+    return m_ledges[static_cast<std::size_t>(tile.y) * m_width + tile.x];
+}
+//claude: ledges done
 
 const Warp* TileMap::findWarpAt(sf::Vector2i tile) const {
     for (const auto& warp : m_warps) {

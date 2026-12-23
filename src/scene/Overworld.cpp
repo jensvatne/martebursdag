@@ -361,6 +361,18 @@ void Overworld::tryMoveActor(GridActor& actor, direction dir) {
 
     actor.setFacing(dir);
     sf::Vector2i target = actor.getPosition() + directionToOffset(dir);
+    //claude: ledges
+    // a ledge that faces the way we're going is hopped over, if the tile behind it is free.
+    // from any other side the ledge is just a solid tile, so isBlocked below stops the move
+    const std::optional<direction> ledge = m_tilemap.getLedge(target);
+    if (ledge && *ledge == dir) {
+        const sf::Vector2i landing = target + directionToOffset(dir);
+        if (isBlocked(landing)) return;
+        if (&actor == &m_player) setRunning(false); // hops are never run (walk sheet, normal speed)
+        actor.startJump(dir);
+        return;
+    }
+    //claude: ledges done
     if (isBlocked(target)) return;
 
     //claude: game flags (a locked door blocks the player and says why, once per key press)

@@ -98,7 +98,7 @@ The complete set of maps the game will use. Source rips (Fire Red map sheets) ar
   - The ledge and the tall-grass stub were removed. The hedge was extended to touch the mountain, with an end cap.
   - Added only overworld tile 650 (the mirrored hedge end).
   - The edge now pairs 4 rows: Venstre rows 6–9 ↔ By 1 rows 16–19.
-- **Ledges** are solid (no jump code yet), so a few ledge-only pockets can't be reached. *Tagged 2026-12-23:* every ledge tile also has a string tile property `ledge` (= the direction you jump: `down` or `right`), found by matching the ledge tiles of the Fire Red tileset rip `assets/tilesets/Game Boy Advance - … Tileset 2 (2).png`. `route_1_tiles`: 29–31, 37–39, 41, 42 (down). `overworld_tiles`: 101–103, 190, 621–625, 633, 634, 636 (down; By 1, By 2, Route 2, Route 3, Inngang gruve, Utgang gruve, Route 4, Gullskogen) and 572 (right; Route 4 (69,10)–(69,11)). Ledge corners (e.g. 583) are not jumpable. Code doesn't read `ledge` yet.
+- **Ledges** can be jumped down (done 2026-12-23, Claude-written, marked `//claude: ledges`). `TileMap::getLedge(tile)` returns the ledge's jump direction (empty = none / off the map; read in the one-pass tile-id lookup into `m_ledges`). `Overworld::tryMoveActor`: if the target tile is a ledge facing the move direction and the landing tile behind it isn't blocked, the player stops running and `GridActor::startJump(dir)` hops two tiles (progress at half rate, so it lasts as long as two steps; `refreshSprite` lifts only the sprite by sin(progress·π)·10 px, so camera/y-sorting stay on the ground; `isJumping()`). From any other side a ledge is a plain solid tile. Warp/trigger/encounter checks run on landing. No shadow under the hop yet. Verified headless (every ledge cell is solid; Route 1 (2,4) → (2,6)). *Tagged 2026-12-23:* every ledge tile also has a string tile property `ledge` (= the direction you jump: `down` or `right`), found by matching the ledge tiles of the Fire Red tileset rip `assets/tilesets/Game Boy Advance - … Tileset 2 (2).png`. `route_1_tiles`: 29–31, 37–39, 41, 42 (down). `overworld_tiles`: 101–103, 190, 621–625, 633, 634, 636 (down; By 1, By 2, Route 2, Route 3, Inngang gruve, Utgang gruve, Route 4, Gullskogen) and 572 (right; Route 4 (69,10)–(69,11)). Ledge corners (e.g. 583) are not jumpable.
 - **Interiors (built 2026-12-22):** every enterable building now has its own room map, and they all share `interiors_tiles.tsx` (grown to 592 slots; ids 0–143 unchanged).
   - Room maps: `pokemon_center_{by_1,by_2,inngang_gruve,utgang_gruve}`, `mart_{by_1,by_2}`, `npc_house_by_1`, `academy_by_1`, `npc_house_by_2_{a,b}`, `gym_{by_1,by_2}`, `museum_1f`/`museum_2f` and `bill_house`.
   - Shared rooms are separate copies, because an exit warp names one fixed map.
@@ -135,7 +135,7 @@ Agreed order of work (2026-12-19), most immediate first. This is the step-by-ste
 19. **EXP + leveling.**
 20. **Running shoes.** Holding Shift runs (2× speed) since 2026-12-23; still to do: gating by a flag if wanted.
 21. **Bike.**
-22. ~~**Real maps**~~ — routes and towns. Done 2026-12-22 (all maps in the World layout table are built and connected). Left for later: ledge jumping (ledges are solid for now), gym arrow tiles, `grass` tags on the new maps' tall grass for encounters.
+22. ~~**Real maps**~~ — routes and towns. Done 2026-12-22 (all maps in the World layout table are built and connected). Left for later: gym arrow tiles, `grass` tags on the new maps' tall grass for encounters.
 23. **Story and dialogue.**
 24. **Custom Pokemon and moves.**
 25. **Real sprites** everywhere.

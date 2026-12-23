@@ -2,6 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include <string>
 #include <vector>
+#include <optional> //claude: ledges
 #include "world/Warp.h"
 #include "world/NPC.h"
 #include "world/Trigger.h" //claude: game flags
@@ -19,6 +20,7 @@ class TileMap {
         bool isGrass(sf::Vector2i tile) const;                  // tall grass (bool tile property "grass"); false outside the map
         const std::string& getEncounterTable() const;           // the map's "encounters" property, empty = no wild Pokémon
         //claude: encounters done
+        std::optional<direction> getLedge(sf::Vector2i tile) const; //claude: ledges (the jump direction of a ledge tile, empty = no ledge or outside the map)
 
         void drawBelow(sf::RenderTarget& target) const; //layer beneath player
         //claude solution for above-layer rows
@@ -41,6 +43,7 @@ class TileMap {
         std::vector<bool> m_grass;          // same layout as m_collision
         std::string m_encounterTable;
         //claude: encounters done
+        std::vector<std::optional<direction>> m_ledges; //claude: ledges (same layout as m_collision)
         std::vector<Warp> m_warps;
         std::vector<NpcSpawn> m_npcSpawns;
         std::vector<Trigger> m_triggers; //claude: game flags
