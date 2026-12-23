@@ -170,7 +170,7 @@ Build in this order, each phase playable/testable before the next:
 
 Deferred by design (stub interfaces now, build later): bag/items, PC/box storage, catching, save/load, Pokemon Centers/Mart (needs currency), abilities, evolution, held items, weather, mid-battle switching, Pokedex UI, sound/music, pause menu, rival/gym structure.
 
-Known rough edges in the ported battle engine, worth revisiting: crit chance uses Fire Red's per-stage table since 2026-12-23 (`isCritAtStage`); stat-stage changes and inflicted statuses are not announced in the battle log (`Pokemon::applyAndClamp` still prints English to `cout`); speed ties resolve via coin flip instead of a speed sub-stat; the type chart has no Fairy type.
+Known rough edges in the ported battle engine, worth revisiting: crit chance uses Fire Red's per-stage table since 2026-12-23 (`isCritAtStage`); stat-stage changes and inflicted statuses are announced since 2026-12-23 (`Simulator::changeStat`/`logStatusInflicted`, marked `//claude: battle text`: "Angrepet til X steg (kraftig)!"/"sank (kraftig)!"/"kan ikke bli høyere!", "X ble brent/lammet/forgiftet/kraftig forgiftet!", "X frøs til is!", "X sovnet!", plus "Men det mislyktes!"/"X er allerede forvirret!"/"beskyttet av Safeguard/Mist" when a status move fails; all Simulator stat changes go through `changeStat`, which skips `Pokemon::applyStatChange` at ±6, so its English `cout` no longer fires in battle; no status or stat change is put on a fainted Pokémon). Secondary-effect immunities still log "X kan ikke bli brent!" etc. (`isImmuneToStatus`), which Fire Red doesn't show; speed ties resolve via coin flip instead of a speed sub-stat; the type chart has no Fairy type.
 
 ## Conventions
 

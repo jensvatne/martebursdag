@@ -114,6 +114,10 @@ class Simulator {
         void finishMove(const Move& move, int move_index, Pokemon& attacker, const MoveResult& result, bool continuing);
         void applyEndOfTurnEffects(Pokemon& pokemon);
         void hurt(Pokemon& pokemon, int amount, const std::string& message);
+        //claude: battle text
+        void changeStat(Pokemon& pokemon, StatChange stat, int magnitude); // changes a stat stage and says so ("Angrepet til X steg!")
+        void logStatusInflicted(const Pokemon& pokemon, Status status);    // "X ble forgiftet!" etc.
+        //claude: battle text done
         int roll(int min, int max);
         int rollHits();
 

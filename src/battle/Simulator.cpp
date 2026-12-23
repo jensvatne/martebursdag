@@ -335,7 +335,7 @@ bool Simulator::executeTurn(Move& move, Pokemon& attacker, Pokemon& defender) {
             self.semi_invulnerable = true;
             self.hidden_by = name;
         }
-        if (effect == SpecialEffect::SkullBash) attacker.applyStatChange(StatChange::Defense, 1);
+        if (effect == SpecialEffect::SkullBash) changeStat(attacker, StatChange::Defense, 1); //claude: battle text (was attacker.applyStatChange)
         return false;
     }
     if (two_turn) self.semi_invulnerable = false; // comes back and hits
@@ -401,6 +401,7 @@ void Simulator::applyEndOfTurn(Move& move, Pokemon& pokemon1, Pokemon& pokemon2)
             if (move.getStatusTarget() == true && pokemon1.getStatus() == Status::None
                 && !isImmuneToStatus(pokemon1, move.getStatus())) {
                 pokemon1.setStatus(move.getStatus());
+                logStatusInflicted(pokemon1, move.getStatus()); //claude: battle text
 
                 if (pokemon1.getStatus() == Status::Asleep) {
                     std::uniform_int_distribution<int> distrib2(1,4);
@@ -409,14 +410,23 @@ void Simulator::applyEndOfTurn(Move& move, Pokemon& pokemon1, Pokemon& pokemon2)
 
             } else if (move.getStatusTarget() == false && pokemon2.getStatus() == Status::None
                         && stateOf(pokemon2).safeguard_turns == 0 //claude: more moves (Safeguard)
+                        && !pokemon2.hasFainted() //claude: battle text (no burn on a fainted Pokémon)
                         && !isImmuneToStatus(pokemon2, move.getStatus())) {
                 pokemon2.setStatus(move.getStatus());
+                logStatusInflicted(pokemon2, move.getStatus()); //claude: battle text
 
                 if (pokemon2.getStatus() == Status::Asleep) {
                     std::uniform_int_distribution<int> distrib2(1,4);
                     pokemon2.setSleepCounter(distrib2(generator));
                 }
             }
+            //claude: battle text
+            // a status move (Thunder Wave, Sleep Powder, ...) that didn't work says why
+            else if (move.getCategory() == Category::Status && move.getStatusTarget() == false) {
+                if (stateOf(pokemon2).safeguard_turns > 0) log(pokemon2.getName() + " er beskyttet av Safeguard!");
+                else if (pokemon2.getStatus() != Status::None) log("Men det mislyktes!");
+            }
+            //claude: battle text done
         }
     }
 
@@ -430,9 +440,10 @@ void Simulator::applyEndOfTurn(Move& move, Pokemon& pokemon1, Pokemon& pokemon2)
 
             for (const StatChange& stat : stats) {
                 if (targetSelf) {
-                    pokemon1.applyStatChange(stat, magnitude);
+                    changeStat(pokemon1, stat, magnitude); //claude: battle text (was pokemon1.applyStatChange)
                 } else {
-                    if (magnitude > 0 || stateOf(pokemon2).mist_turns == 0) pokemon2.applyStatChange(stat, magnitude); //claude: more moves (Mist)
+                    if (magnitude > 0 || stateOf(pokemon2).mist_turns == 0) changeStat(pokemon2, stat, magnitude); //claude: more moves (Mist) //claude: battle text (was pokemon2.applyStatChange)
+                    else if (move.getCategory() == Category::Status) log(pokemon2.getName() + " er beskyttet av Mist!"); //claude: battle text
                 }
             }
         }
@@ -448,9 +459,10 @@ void Simulator::applyEndOfTurn(Move& move, Pokemon& pokemon1, Pokemon& pokemon2)
 
             for (const StatChange& stat : stats) {
                 if (targetSelf) {
-                    pokemon1.applyStatChange(stat, magnitude);
+                    changeStat(pokemon1, stat, magnitude); //claude: battle text (was pokemon1.applyStatChange)
                 } else {
-                    if (magnitude > 0 || stateOf(pokemon2).mist_turns == 0) pokemon2.applyStatChange(stat, magnitude); //claude: more moves (Mist)
+                    if (magnitude > 0 || stateOf(pokemon2).mist_turns == 0) changeStat(pokemon2, stat, magnitude); //claude: more moves (Mist) //claude: battle text (was pokemon2.applyStatChange)
+                    else if (move.getCategory() == Category::Status) log(pokemon2.getName() + " er beskyttet av Mist!"); //claude: battle text
                 }
             }
         }
@@ -458,11 +470,17 @@ void Simulator::applyEndOfTurn(Move& move, Pokemon& pokemon1, Pokemon& pokemon2)
 
     //claude: more moves (the chance counts now, and not when already confused or behind Safeguard)
     if (move.getConfusion() && distrib(generator) < move.getConfusionChance()
-        && !pokemon2.getIsConfused() && stateOf(pokemon2).safeguard_turns == 0) {
+        && !pokemon2.getIsConfused() && stateOf(pokemon2).safeguard_turns == 0 && !pokemon2.hasFainted()) { //claude: battle text (hasFainted)
         pokemon2.setIsConfused(true);
         pokemon2.setConfuisionCounter(2 + rand() % 4);
         log(pokemon2.getName() + " ble forvirret!"); //claude: battle log
     }
+    //claude: battle text
+    else if (move.getConfusion() && move.getCategory() == Category::Status) {
+        if (pokemon2.getIsConfused()) log(pokemon2.getName() + " er allerede forvirret!");
+        else if (stateOf(pokemon2).safeguard_turns > 0) log(pokemon2.getName() + " er beskyttet av Safeguard!");
+    }
+    //claude: battle text done
 
 }
 
@@ -970,10 +988,9 @@ bool Simulator::useStatusEffect(Move& move, Pokemon& attacker, Pokemon& defender
                     if (attacker.hasFainted()) log(user + " besvimte!");
                 }
             } else {
-                attacker.applyStatChange(StatChange::Speed, -1);
-                attacker.applyStatChange(StatChange::Attack, 1);
-                attacker.applyStatChange(StatChange::Defense, 1);
-                log(user + " ble sterkere, men tregere!");
+                changeStat(attacker, StatChange::Speed, -1);
+                changeStat(attacker, StatChange::Attack, 1);
+                changeStat(attacker, StatChange::Defense, 1);
             }
             break;
         case SE::Foresight:
@@ -1218,3 +1235,55 @@ void Simulator::applyEndOfTurnEffects(Pokemon& pokemon) {
     ++self.turns_out;
 }
 //claude: more moves done
+
+//claude: battle text
+void Simulator::changeStat(Pokemon& pokemon, StatChange stat, int magnitude) {
+    if (stat == StatChange::None || magnitude == 0 || pokemon.hasFainted()) return;
+    if (stat == StatChange::AllStats) {
+        for (StatChange one : {StatChange::Attack, StatChange::Defense, StatChange::SpAttack, StatChange::SpDefence, StatChange::Speed}) {
+            changeStat(pokemon, one, magnitude);
+        }
+        return;
+    }
+
+    const BattleStages stages = pokemon.getBattleStages();
+    int stage = 0;
+    std::string name;
+    switch (stat) {
+        case StatChange::Attack:    stage = stages.attack;    name = "Angrepet";        break;
+        case StatChange::Defense:   stage = stages.defence;   name = "Forsvaret";       break;
+        case StatChange::SpAttack:  stage = stages.spAttack;  name = "Spesialangrepet"; break;
+        case StatChange::SpDefence: stage = stages.spDefence; name = "Spesialforsvaret"; break;
+        case StatChange::Speed:     stage = stages.speed;     name = "Hurtigheten";     break;
+        case StatChange::Accuracy:  stage = stages.accuracy;  name = "Treffsikkerheten"; break;
+        case StatChange::Evasion:   stage = stages.evasion;   name = "Unnvikelsen";     break;
+        default: return;
+    }
+    const std::string whose = name + " til " + pokemon.getName();
+
+    // already at +6 / -6: nothing changes (and Pokemon::applyStatChange isn't called, so it prints nothing)
+    if ((magnitude > 0 && stage >= 6) || (magnitude < 0 && stage <= -6)) {
+        log(whose + (magnitude > 0 ? " kan ikke bli høyere!" : " kan ikke bli lavere!"));
+        return;
+    }
+    pokemon.applyStatChange(stat, magnitude);
+
+    if (magnitude >= 2) log(whose + " steg kraftig!");
+    else if (magnitude == 1) log(whose + " steg!");
+    else if (magnitude == -1) log(whose + " sank!");
+    else log(whose + " sank kraftig!");
+}
+
+void Simulator::logStatusInflicted(const Pokemon& pokemon, Status status) {
+    const std::string name = pokemon.getName();
+    switch (status) {
+        case Status::Burned:    log(name + " ble brent!");             break;
+        case Status::Paralyzed: log(name + " ble lammet!");            break;
+        case Status::Frozen:    log(name + " frøs til is!");           break;
+        case Status::Poisoned:  log(name + " ble forgiftet!");         break;
+        case Status::Toxic:     log(name + " ble kraftig forgiftet!"); break;
+        case Status::Asleep:    log(name + " sovnet!");                break;
+        default: break;
+    }
+}
+//claude: battle text done
