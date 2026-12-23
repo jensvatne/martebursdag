@@ -21,6 +21,7 @@ class TileMap {
         const std::string& getEncounterTable() const;           // the map's "encounters" property, empty = no wild Pokémon
         //claude: encounters done
         std::optional<direction> getLedge(sf::Vector2i tile) const; //claude: ledges (the jump direction of a ledge tile, empty = no ledge or outside the map)
+        bool isCounter(sf::Vector2i tile) const; //claude: counters (bool tile property "counter": interact reaches across it to the NPC behind)
 
         void drawBelow(sf::RenderTarget& target) const; //layer beneath player
         //claude solution for above-layer rows
@@ -46,6 +47,7 @@ class TileMap {
         //claude: encounters done
         std::vector<std::optional<direction>> m_ledges; //claude: ledges (same layout as m_collision)
         std::vector<int> m_grassOverlays; //claude: grass overlay (same layout as m_collision; local id of the tile drawn over the feet, -1 = none)
+        std::vector<bool> m_counters; //claude: counters (same layout as m_collision)
         std::vector<Warp> m_warps;
         std::vector<NpcSpawn> m_npcSpawns;
         std::vector<Trigger> m_triggers; //claude: game flags

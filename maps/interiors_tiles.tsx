@@ -713,6 +713,7 @@
  </tile>
  <tile id="187">
   <properties>
+   <property name="counter" type="bool" value="true"/>
    <property name="solid" type="bool" value="true"/>
   </properties>
  </tile>
@@ -918,6 +919,7 @@
  </tile>
  <tile id="249">
   <properties>
+   <property name="counter" type="bool" value="true"/>
    <property name="solid" type="bool" value="true"/>
   </properties>
  </tile>
@@ -1513,6 +1515,7 @@
  </tile>
  <tile id="455">
   <properties>
+   <property name="counter" type="bool" value="true"/>
    <property name="solid" type="bool" value="true"/>
   </properties>
  </tile>

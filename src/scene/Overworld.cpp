@@ -157,7 +157,18 @@ void Overworld::refreshNpcs() {
 //claude: npc conditions done
 
 void Overworld::interact() {
-    const sf::Vector2i facing_tile = m_player.getPosition() + directionToOffset(m_player.getFacing());
+    sf::Vector2i facing_tile = m_player.getPosition() + directionToOffset(m_player.getFacing()); //claude: counters (not const, see below)
+
+    //claude: counters
+    // talking across a counter: if nobody stands on the faced counter tile, look one tile further
+    if (m_tilemap.isCounter(facing_tile)) {
+        bool npc_on_counter = false;
+        for (const auto& npc : m_npcs) {
+            if (npc.actor.getPosition() == facing_tile) npc_on_counter = true;
+        }
+        if (!npc_on_counter) facing_tile += directionToOffset(m_player.getFacing());
+    }
+    //claude: counters done
 
     for (auto& npc: m_npcs) {
         if (npc.actor.getPosition() == facing_tile) {

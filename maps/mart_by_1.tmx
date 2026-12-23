@@ -26,9 +26,9 @@
   </object>
  </objectgroup>
  <objectgroup id="3" name="NPCs">
-  <object id="2" name="mart_by_1_clerk" type="npc" x="16" y="48" width="16" height="16">
+  <object id="2" name="mart_by_1_clerk" type="npc" x="32" y="48" width="16" height="16">
    <properties>
-    <property name="facing" value="down"/>
+    <property name="facing" value="right"/>
     <property name="id" value="mart_by_1_clerk"/>
     <property name="sprite" value="assets/sprites/npcs/firered/mart_clerk.png"/>
    </properties>
