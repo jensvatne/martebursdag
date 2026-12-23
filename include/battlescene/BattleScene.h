@@ -11,6 +11,7 @@
 #include <functional> //claude: trainers
 #include <string> //claude: trainers
 #include <vector> //claude: trainers
+#include <optional> //claude: level-up display
 
 // Fire Red-style battle screen for one 1v1 battle, pushed on top of the overworld.
 // It shows the intro text, lets the player pick a move, runs the turn in the Simulator
@@ -33,8 +34,15 @@ class BattleScene : public IScene {
     private:
         enum class Phase {
             Messages,   // showing queued messages in the text box
+            ChooseAction, // the KAMP/SEKK/POKéMON/LØP menu //claude: action menu
             ChooseMove, // the move menu
         };
+
+        //claude: action menu
+        enum class Action { Fight, Bag, Pokemon, Run }; // same order as the menu: 0 1 / 2 3
+        void chooseAction(Action action);
+        void drawActionMenu(sf::RenderTarget& target) const;
+        //claude: action menu done
 
         void queueMessages(const std::vector<BattleMessage>& messages);
         void queueText(const std::string& text);    // a message that doesn't come from the Simulator
@@ -45,6 +53,7 @@ class BattleScene : public IScene {
         void saveToParty();                         // writes your Pokémon back, without the battle-only state //claude: party
         std::vector<int> menuMoves() const;         // move indexes shown in the menu (Struggle at 0 is left out)
         bool sendOutNextEnemy();                    // trainer battles: the next team member comes out; false if there is none //claude: trainers
+        bool awardExp();                            // EVs and EXP for the fainted enemy, level-ups and new moves; false if no message was queued //claude: exp
 
         void drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const;
         void drawMoveMenu(sf::RenderTarget& target) const;
@@ -69,6 +78,7 @@ class BattleScene : public IScene {
         sf::Texture m_player_box_texture;   // player name/HP/EXP box
         sf::Texture m_menu_texture;         // move menu with the PP panel
         sf::Texture m_text_box_texture;     // dark blue battle text box
+        sf::Texture m_action_menu_texture;  // narrow text box + action box, text erased //claude: action menu
         // the enemy is seen from the front, yours from behind; species without a sprite in assets/sprites/pokemon get the placeholder //claude: pokemon sprites (comment only)
         sf::Texture m_pokemon_front_texture;
         sf::Texture m_pokemon_back_texture;
@@ -76,6 +86,10 @@ class BattleScene : public IScene {
         Phase m_phase = Phase::Messages;
         std::deque<BattleMessage> m_queue;          // messages not shown yet
         int m_cursor = 0;                           // move menu: 0 1 / 2 3
+        //claude: action menu
+        int m_action_cursor = 0;                    // action menu: 0 1 / 2 3, remembered between turns
+        bool m_back_to_moves = false;               // after the next messages, open the move menu again (an out-of-PP pick)
+        //claude: action menu done
         bool m_end_queued = false;                  // the win/lose message has been queued
         bool m_leave = false;                       // pop on the next update
 
@@ -91,6 +105,29 @@ class BattleScene : public IScene {
         std::string m_trainer_name;                 // empty = a wild battle
         std::function<void(bool)> m_on_end;
         //claude: trainers done
+
+        //claude: exp
+        bool m_exp_given = false;                   // the current enemy's EXP has been handed out
+        bool m_leveled_up = false;                  // your Pokémon gained a level this battle (then it may evolve)
+        float m_shown_exp = 0.f;                    // EXP bar fill, 0-1; slides towards the real value
+        std::unique_ptr<IScene> m_next_scene;       // the evolution scene that replaces this one when the battle ends
+        //claude: exp done
+
+        //claude: level-up display
+        // What the player's box shows. The real Pokémon gets all its EXP and levels at once, but the box
+        // only changes when the message carrying the new values is shown (like the HP snapshots in BattleMessage).
+        struct PlayerDisplay {
+            int level;
+            int max_hp;
+            int hp;             // only used for a level-up: the HP numbers jump to it
+            float exp_target;   // the EXP bar fills up to this (0-1)
+            bool level_up;      // the bar starts again from empty and the HP jumps
+        };
+        std::deque<std::optional<PlayerDisplay>> m_queue_display; // one per message in m_queue; nullopt = no change
+        int m_shown_level = 0;
+        int m_shown_max_hp = 1;
+        float m_exp_target = 0.f;
+        //claude: level-up display done
 };
 
 //claude: party

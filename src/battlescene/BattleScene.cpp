@@ -7,6 +7,14 @@
 #include <iostream> //claude: party
 #include <cctype> //claude: pokemon sprites
 #include <filesystem> //claude: pokemon sprites
+//claude: exp
+#include "pokemon/Evolution.h"
+#include "pokemon/Learnset.h"
+#include "pokemon/Leveling.h"
+#include "pokemon/Species.h"
+#include "pokemon/PokemonFactory.h" //claude: more moves
+#include "scene/EvolutionScene.h"
+//claude: exp done
 #include <random>
 #include <string>
 
@@ -28,6 +36,14 @@ namespace {
     const BarColors hp_yellow{{200, 168, 8}, {248, 224, 56}};
     const BarColors hp_red{{168, 64, 72}, {248, 88, 56}};
     const sf::Color hp_empty{80, 104, 88};
+
+    //claude: exp
+    // EXP bar inside the player box: 64x2 pixels, blue on top of the art's empty bar
+    const sf::Vector2f exp_bar_offset{32.f, 33.f};
+    constexpr float exp_bar_width = 64.f;
+    const sf::Color exp_top{64, 200, 248};
+    const sf::Color exp_bottom{40, 168, 232};
+    //claude: exp done
 
     // text colours: main, shadow
     const sf::Color info_text{64, 64, 64};
@@ -131,6 +147,7 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
     m_player_box_texture{"assets/sprites/battle/hp_box_player.png"},
     m_menu_texture{"assets/sprites/battle/move_menu.png"},
     m_text_box_texture{"assets/sprites/battle/text_box.png"},
+    m_action_menu_texture{"assets/sprites/battle/action_menu.png"}, //claude: action menu
     m_pokemon_front_texture{loadPokemonTexture(m_enemy.getSpecies(), "front", "assets/sprites/intro/pokemon.png")}, //claude: pokemon sprites, nickname (species, not the shown name)
     m_pokemon_back_texture{loadPokemonTexture(m_player.getSpecies(), "back", "assets/sprites/intro/pokemon_back.png")}, //claude: pokemon sprites, nickname (species, not the shown name)
     m_enemy_team{std::move(enemy_team)}, //claude: trainers
@@ -139,6 +156,7 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
 {
     m_font.setSmooth(false);
     m_shadow_font.setSmooth(false);
+    m_simulator.setWildBattle(m_trainer_name.empty() && !m_on_end); //claude: more moves (Teleport/Roar end only ordinary wild battles)
 
     // Fire Red's battle text: white with a purple-grey shadow on the dark blue box
     TextBoxStyle style;
@@ -154,6 +172,12 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
     m_shown_hp_enemy = static_cast<float>(m_enemy.getCurrHP());
     m_target_hp_player = m_player.getCurrHP();
     m_target_hp_enemy = m_enemy.getCurrHP();
+    m_shown_exp = expProgress(m_player); //claude: exp
+    //claude: level-up display
+    m_exp_target = m_shown_exp;
+    m_shown_level = m_player.getLevel();
+    m_shown_max_hp = m_player.getCalculatedStats().hp;
+    //claude: level-up display done
 
     //claude: trainers
     if (!m_trainer_name.empty()) {
@@ -169,10 +193,12 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
 
 void BattleScene::queueMessages(const std::vector<BattleMessage>& messages) {
     for (const BattleMessage& message : messages) m_queue.push_back(message);
+    m_queue_display.resize(m_queue.size()); //claude: level-up display (no display change for these)
 }
 
 void BattleScene::queueText(const std::string& text) {
     m_queue.push_back(BattleMessage{text, m_player.getCurrHP(), m_enemy.getCurrHP()});
+    m_queue_display.resize(m_queue.size()); //claude: level-up display (no display change unless awardExp sets one)
 }
 
 void BattleScene::showNextMessage() {
@@ -180,6 +206,21 @@ void BattleScene::showNextMessage() {
 
     const BattleMessage message = m_queue.front();
     m_queue.pop_front();
+    //claude: level-up display
+    if (!m_queue_display.empty()) {
+        const std::optional<PlayerDisplay> display = m_queue_display.front();
+        m_queue_display.pop_front();
+        if (display) {
+            m_shown_level = display->level;
+            m_shown_max_hp = display->max_hp;
+            m_exp_target = display->exp_target;
+            if (display->level_up) {
+                m_shown_exp = 0.f;
+                m_shown_hp_player = static_cast<float>(display->hp);
+            }
+        }
+    }
+    //claude: level-up display done
 
     // the bars slide to the HP at the next message (what this message's events led to),
     // or to the real HP after the last one
@@ -197,7 +238,16 @@ void BattleScene::showNextMessage() {
 
 void BattleScene::afterMessages() {
     if (m_simulator.isOver()) {
-        if (!m_end_queued) {
+        if (!m_end_queued && !m_simulator.hasFled()) { //claude: more moves (fled: its message was shown, leave right away)
+            //claude: exp (the enemy fainted: first EXP, level-ups and new moves, then the rest as before)
+            if (m_simulator.getWinner() == 1 && !m_exp_given) {
+                m_exp_given = true;
+                if (awardExp()) {
+                    showNextMessage();
+                    return;
+                }
+            }
+            //claude: exp done
             m_end_queued = true;
             const int winner = m_simulator.getWinner();
             if (winner == 1 && sendOutNextEnemy()) { m_end_queued = false; return; } //claude: trainers (the trainer has more Pokémon)
@@ -209,21 +259,64 @@ void BattleScene::afterMessages() {
         } else {
             saveToParty(); //claude: party
             if (m_on_end) m_on_end(m_simulator.getWinner() == 1); //claude: trainers
+            //claude: exp (like Fire Red, a Pokémon that leveled up in a won battle evolves right after it)
+            if (m_simulator.getWinner() == 1 && m_leveled_up && !m_player.hasFainted()) {
+                if (std::optional<std::string> into = levelEvolution(m_player.getSpecies(), m_player.getLevel())) {
+                    m_next_scene = std::make_unique<EvolutionScene>(m_party, m_player_index, *into);
+                }
+            }
+            //claude: exp done
             m_leave = true;
         }
         return;
     }
 
-    // no PP left on any move: Struggle is used without asking
-    if (m_simulator.mustStruggle(m_player)) {
+    //claude: more moves
+    // recharging after Hyper Beam, or in the middle of Thrash / a two-turn move: no menu, the Simulator picks the move
+    if (m_simulator.hasForcedMove(m_player)) {
         playTurn(0);
         return;
     }
+    //claude: more moves done
 
-    m_phase = Phase::ChooseMove;
-    const int move_count = static_cast<int>(menuMoves().size());
-    if (m_cursor >= move_count) m_cursor = 0;
+    //claude: action menu (the Struggle check moved to chooseAction)
+    // an out-of-PP pick goes back to the move menu, everything else to the action menu
+    if (m_back_to_moves) {
+        m_back_to_moves = false;
+        m_phase = Phase::ChooseMove;
+        return;
+    }
+    m_phase = Phase::ChooseAction;
 }
+
+void BattleScene::chooseAction(Action action) {
+    switch (action) {
+        case Action::Fight: {
+            // no PP left on any move: Struggle is used without asking
+            if (m_simulator.mustStruggle(m_player)) {
+                playTurn(0);
+                return;
+            }
+            m_phase = Phase::ChooseMove;
+            const int move_count = static_cast<int>(menuMoves().size());
+            if (m_cursor >= move_count) m_cursor = 0;
+            return;
+        }
+        // placeholders until the bag, switching and running away exist; then back to this menu
+        case Action::Bag:
+            queueText("Sekken din er tom!");
+            break;
+        case Action::Pokemon:
+            queueText("Du kan ikke bytte Pokémon ennå.");
+            break;
+        case Action::Run:
+            if (!m_trainer_name.empty()) queueText("Nei! Du kan ikke flykte fra en trenerkamp!");
+            else queueText("Du kan ikke flykte ennå!");
+            break;
+    }
+    showNextMessage();
+}
+//claude: action menu done
 
 //claude: trainers
 bool BattleScene::sendOutNextEnemy() {
@@ -231,6 +324,8 @@ bool BattleScene::sendOutNextEnemy() {
 
     ++m_enemy_index;
     m_enemy = m_enemy_team[m_enemy_index]; // same object, so the Simulator's reference stays valid
+    m_simulator.switchedIn(m_enemy); //claude: more moves (clears Leech Seed, Disable, ... from the last one)
+    m_exp_given = false; //claude: exp (the next one gives EXP too)
     m_pokemon_front_texture = loadPokemonTexture(m_enemy.getSpecies(), "front", "assets/sprites/intro/pokemon.png"); //claude: nickname (species, not the shown name)
     m_shown_hp_enemy = static_cast<float>(m_enemy.getCurrHP());
     m_target_hp_enemy = m_enemy.getCurrHP();
@@ -240,6 +335,47 @@ bool BattleScene::sendOutNextEnemy() {
     return true;
 }
 //claude: trainers done
+
+//claude: exp
+bool BattleScene::awardExp() {
+    if (m_player.hasFainted()) return false;
+
+    // EVs come even at level 100
+    if (const SpeciesData* species = findSpecies(m_enemy.getSpecies())) m_player.addEVs(species->ev_yield);
+    if (m_player.getLevel() >= max_level) return false;
+
+    const int exp = expReward(m_enemy, !m_trainer_name.empty());
+    //claude: level-up display
+    // the EXP is given one level at a time, so every "steg til nivå" message carries the box values for its level:
+    // the bar fills up to full, then the level and HP change and it starts again from empty
+    gainExp(m_player, 0); // only lifts EXP made without it to the bottom of the level
+    const GrowthRate rate = growthRateOf(m_player);
+    queueText(m_player.getName() + " fikk " + std::to_string(exp) + " EXP.-poeng!");
+    m_queue_display.back() = PlayerDisplay{m_player.getLevel(), m_player.getCalculatedStats().hp, m_player.getCurrHP(), 0.f, false};
+    std::size_t last_display = m_queue_display.size() - 1; // gets its bar target once we know if another level-up follows
+
+    int remaining = exp;
+    while (remaining > 0 && m_player.getLevel() < max_level) {
+        const int hp_before = m_player.getCurrHP();
+        const int chunk = std::min(remaining, expForLevel(rate, m_player.getLevel() + 1) - m_player.getExp());
+        remaining -= chunk;
+        const std::vector<int> levels = gainExp(m_player, chunk);
+        if (levels.empty()) break;
+
+        const int level = levels.back();
+        m_leveled_up = true;
+        m_queue_display[last_display]->exp_target = 1.f; // fill up before the level-up
+        queueText(m_player.getName() + " steg til nivå " + std::to_string(level) + "!");
+        m_queue.back().hp1 = hp_before; // the HP jumps when this is shown instead of sliding up during the EXP message
+        m_queue_display.back() = PlayerDisplay{level, m_player.getCalculatedStats().hp, m_player.getCurrHP(), 0.f, true};
+        last_display = m_queue_display.size() - 1;
+        for (const std::string& line : learnLevelUpMoves(m_player, level)) queueText(line);
+    }
+    m_queue_display[last_display]->exp_target = expProgress(m_player);
+    return true;
+    //claude: level-up display done
+}
+//claude: exp done
 
 std::vector<int> BattleScene::menuMoves() const {
     std::vector<int> indexes;
@@ -252,7 +388,7 @@ int BattleScene::pickEnemyMove() {
     const std::vector<Move> moves = m_enemy.getMoves();
     std::vector<int> usable;
     for (int i = 1; i < static_cast<int>(moves.size()); i++) {
-        if (moves[i].getCurrPP() > 0) usable.push_back(i);
+        if (m_simulator.canSelectMove(m_enemy, i)) usable.push_back(i); //claude: more moves (was: has PP; now also not disabled)
     }
     if (usable.empty()) return 0; // Struggle
 
@@ -265,6 +401,7 @@ int BattleScene::pickEnemyMove() {
 void BattleScene::saveToParty() {
     // stat stages, confusion, flinch, protect and the toxic count only last for one battle;
     // HP, PP and status (burn, poison, sleep, ...) stay, like in Fire Red
+    m_simulator.undoTransform(m_player); //claude: more moves (a Ditto that used Transform turns back)
     m_player.resetBattleStage();
     m_player.setIsConfused(false);
     m_player.setConfuisionCounter(0);
@@ -296,6 +433,22 @@ void BattleScene::handleEvent(const sf::Event& event) {
         return;
     }
 
+    //claude: action menu
+    // 0 1 / 2 3 like the move menu; all four options are always there
+    if (m_phase == Phase::ChooseAction) {
+        if (key->code == Key::Left || key->code == Key::A || key->code == Key::Right || key->code == Key::D) m_action_cursor ^= 1;
+        else if (key->code == Key::Up || key->code == Key::W || key->code == Key::Down || key->code == Key::S) m_action_cursor ^= 2;
+        else if (a_button) chooseAction(static_cast<Action>(m_action_cursor));
+        return;
+    }
+
+    // B in the move menu goes back to the action menu
+    if (b_button) {
+        m_phase = Phase::ChooseAction;
+        return;
+    }
+    //claude: action menu done
+
     // move menu: 0 1 / 2 3; flipping bit 0 goes left/right, bit 1 up/down
     const std::vector<int> moves = menuMoves();
     const int count = static_cast<int>(moves.size());
@@ -311,6 +464,7 @@ void BattleScene::handleEvent(const sf::Event& event) {
         const int move_index = moves[static_cast<std::size_t>(m_cursor)];
         if (!m_simulator.isValidMoveCheck(m_player, move_index)) {
             // out of PP: show why, then back to the menu
+            m_back_to_moves = true; //claude: action menu
             queueMessages(m_simulator.takeBattleMessages());
             showNextMessage();
             return;
@@ -320,16 +474,22 @@ void BattleScene::handleEvent(const sf::Event& event) {
 }
 
 SceneTransition BattleScene::update(sf::Time dt) {
+    if (m_leave && m_next_scene) return {SceneAction::Replace, std::move(m_next_scene)}; //claude: exp (evolution)
     if (m_leave) return {SceneAction::Pop, nullptr};
 
     const float step = std::min(dt.asSeconds(), 1.f / 30.f);
     slide(m_shown_hp_player, m_target_hp_player, static_cast<float>(m_player.getCalculatedStats().hp), step);
     slide(m_shown_hp_enemy, m_target_hp_enemy, static_cast<float>(m_enemy.getCalculatedStats().hp), step);
+    //claude: exp
+    // the EXP bar fills up over about a second; after a level-up it starts again from empty
+    m_shown_exp = std::min(m_shown_exp + step, m_exp_target); //claude: level-up display (target comes from the shown message)
+    //claude: exp done
     m_textbox.update(dt);
 
     // next message once this one is dismissed and the bars have stopped
     const bool bars_still = m_shown_hp_player == static_cast<float>(m_target_hp_player)
-                         && m_shown_hp_enemy == static_cast<float>(m_target_hp_enemy);
+                         && m_shown_hp_enemy == static_cast<float>(m_target_hp_enemy)
+                         && m_shown_exp >= m_exp_target; //claude: level-up display (wait for the EXP bar too)
     if (m_phase == Phase::Messages && m_textbox.isFinished() && bars_still) {
         if (!m_queue.empty()) showNextMessage();
         else afterMessages();
@@ -359,8 +519,34 @@ void BattleScene::draw(sf::RenderTarget& target) const {
     drawPokemonInfo(target, m_player, m_shown_hp_player, true);
 
     if (m_phase == Phase::ChooseMove) drawMoveMenu(target);
+    else if (m_phase == Phase::ChooseAction) drawActionMenu(target); //claude: action menu
     else m_textbox.draw(target);
 }
+
+//claude: action menu
+void BattleScene::drawActionMenu(sf::RenderTarget& target) const {
+    sf::Sprite menu(m_action_menu_texture);
+    menu.setPosition(bottom_box_position);
+    target.draw(menu);
+
+    // the question in the narrow box, in the battle text's colours
+    const sf::Color text_color{248, 248, 248};
+    const sf::Color shadow_color{104, 88, 112};
+    drawGameText(target, m_font, m_shadow_font, utf8("Hva vil"), {11.f, 117.f}, text_color, shadow_color);
+    drawGameText(target, m_font, m_shadow_font, utf8(m_player.getName() + " gjøre?"), {11.f, 133.f}, text_color, shadow_color);
+
+    static const char* labels[4] = {"KAMP", "SEKK", "POKéMON", "LØP"};
+    static constexpr float column_x[2] = {136.f, 192.f};
+    static constexpr float row_y[2] = {121.f, 137.f};
+    for (int i = 0; i < 4; i++) {
+        const sf::Vector2f position{column_x[i % 2], row_y[i / 2]};
+        drawGameText(target, m_font, m_shadow_font, utf8(labels[i]), position, menu_text, menu_shadow);
+        if (i == m_action_cursor) {
+            drawGameText(target, m_font, m_shadow_font, utf8("▶"), position - sf::Vector2f{8.f, 0.f}, menu_text, menu_shadow);
+        }
+    }
+}
+//claude: action menu done
 
 void BattleScene::drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const {
     const sf::Vector2f box = is_player ? player_box_position : enemy_box_position;
@@ -372,10 +558,10 @@ void BattleScene::drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokem
     const float name_x = is_player ? 16.f : 7.f;
     const float level_x = is_player ? 90.f : 81.f;
     drawGameText(target, m_font, m_shadow_font, utf8(pokemon.getName()), box + sf::Vector2f{name_x, 0.f}, info_text, info_shadow);
-    drawGameText(target, m_font, m_shadow_font, utf8(std::to_string(pokemon.getLevel())), box + sf::Vector2f{level_x, 2.f}, info_text, info_shadow);
+    drawGameText(target, m_font, m_shadow_font, utf8(std::to_string(is_player ? m_shown_level : pokemon.getLevel())), box + sf::Vector2f{level_x, 2.f}, info_text, info_shadow); //claude: level-up display
 
     // HP bar: coloured part for the HP left, the rest dark
-    const float max_hp = static_cast<float>(std::max(pokemon.getCalculatedStats().hp, 1));
+    const float max_hp = static_cast<float>(std::max(is_player ? m_shown_max_hp : pokemon.getCalculatedStats().hp, 1)); //claude: level-up display
     const float ratio = std::clamp(shown_hp / max_hp, 0.f, 1.f);
     float filled = std::round(bar_width * ratio);
     if (shown_hp > 0.f && filled < 1.f) filled = 1.f; // never look empty while there is HP left
@@ -389,9 +575,16 @@ void BattleScene::drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokem
     // your own Pokémon also shows the numbers, right-aligned under the bar
     if (is_player) {
         const int hp = static_cast<int>(std::ceil(shown_hp));
-        const sf::String numbers = utf8(std::to_string(hp) + "/" + std::to_string(pokemon.getCalculatedStats().hp));
+        const sf::String numbers = utf8(std::to_string(hp) + "/" + std::to_string(m_shown_max_hp)); //claude: level-up display
         const float right_edge = box.x + 96.f;
         drawGameText(target, m_font, m_shadow_font, numbers, {right_edge - textWidth(m_font, numbers), box.y + 20.f}, info_text, info_shadow);
+
+        //claude: exp
+        const float exp_filled = std::round(exp_bar_width * m_shown_exp);
+        const sf::Vector2f exp_bar = box + exp_bar_offset;
+        drawRect(target, exp_bar, {exp_filled, 1.f}, exp_top);
+        drawRect(target, exp_bar + sf::Vector2f{0.f, 1.f}, {exp_filled, 1.f}, exp_bottom);
+        //claude: exp done
     }
 }
 
@@ -427,23 +620,17 @@ void BattleScene::drawMoveMenu(sf::RenderTarget& target) const {
 //claude: party
 std::unique_ptr<BattleScene> makeTestBattle(Party& party) {
     static const std::vector<Pokemon> dex = loadPokemon();
-    static const std::vector<Move> movepool = loadMoves();
     static std::mt19937 generator{std::random_device{}()};
     std::uniform_int_distribution<std::size_t> pick(0, dex.size() - 1);
 
-    // same fixed moves as the old console harness, so types and effects show up
-    auto withPresetMoves = [&](Pokemon pokemon) {
-        const std::vector<std::string> preset_moves = {"Tackle", "Flamethrower", "Thunderbolt", "Shadow Ball"};
-        for (const std::string& name : preset_moves) {
-            for (const Move& move : movepool) {
-                if (move.getName() == name) pokemon.addMove(move);
-            }
-        }
-        return pokemon;
-    };
+    //claude: more moves (real learnset moves for their level, instead of Tackle/Flamethrower/Thunderbolt/Shadow Ball)
+    constexpr int stand_in_level = 10;
 
     // stand-in until the starter can be picked in the lab
-    if (party.isEmpty()) party.add(withPresetMoves(dex[pick(generator)]));
+    if (party.isEmpty()) {
+        if (std::optional<Pokemon> pokemon = makePokemon(dex[pick(generator)].getName(), stand_in_level)) party.add(*pokemon);
+    }
+    //claude: more moves done
 
     const int lead = party.firstAbleIndex();
     if (lead < 0) {
@@ -454,9 +641,13 @@ std::unique_ptr<BattleScene> makeTestBattle(Party& party) {
 
     // a different species than yours, if there is one
     std::size_t enemy_species = pick(generator);
-    while (dex.size() > 1 && dex[enemy_species].getName() == party.get(player_index).getName()) enemy_species = pick(generator);
+    while (dex.size() > 1 && dex[enemy_species].getName() == party.get(player_index).getSpecies()) enemy_species = pick(generator); //claude: more moves (getSpecies, so a nickname doesn't matter)
 
-    return std::make_unique<BattleScene>(party, player_index, withPresetMoves(dex[enemy_species]));
+    //claude: more moves (the enemy is at your level, with its own moves for that level)
+    std::optional<Pokemon> enemy = makePokemon(dex[enemy_species].getName(), party.get(player_index).getLevel());
+    if (!enemy) return nullptr;
+    return std::make_unique<BattleScene>(party, player_index, *enemy);
+    //claude: more moves done
 }
 //claude: party done
 //claude: battle scene done
