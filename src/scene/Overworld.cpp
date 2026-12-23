@@ -239,13 +239,21 @@ SceneTransition Overworld::update(sf::Time dt) {
     //claude: battle scene done
 
     //claude: encounters (a wild Pokémon jumped out of the grass on the last step)
+    //claude: wild whiteout
+    // the last wild battle was lost: heal and send Marte home, like losing to a trainer
+    if (m_wild_lost) {
+        m_wild_lost = false;
+        whiteOut();
+    }
+    //claude: wild whiteout done
     if (m_pending_wild) {
         Pokemon wild = std::move(*m_pending_wild);
         m_pending_wild.reset();
         const int lead = m_party.firstAbleIndex();
         if (lead >= 0) {
             setRunning(false);
-            return {SceneAction::Push, std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead), wild)};
+            return {SceneAction::Push, std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead), std::vector<Pokemon>{wild}, "", //claude: wild whiteout (the constructor that takes on_end; "" = wild)
+                [this](bool won) { if (!won) m_wild_lost = true; })}; //claude: wild whiteout
         }
     }
     //claude: encounters done
@@ -1009,22 +1017,28 @@ bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
             return true;
         }
 
-        // lost: like Fire Red, the party is healed and Marte goes home (to mom) once the text closes
-        m_party.healAll();
-        m_pending_dialogue = std::vector<std::string>{
-            "Marte har ingen Pokémon som kan kjempe!",
-            "Marte skyndte seg hjem..."};
-        Warp home;
-        home.target_map = "maps/player_house_1f.tmx";
-        home.target_tile = {8, 5};
-        home.facing = UP;
-        m_warp_after_dialogue = home; // done in onResume
+        whiteOut(); //claude: wild whiteout (moved into whiteOut, shared with wild battles)
         m_script_step = m_script->size() - 1; // this is the last command: the script stops here
         return true;
     }
     //claude: trainers done
     return true; // everything else is instant
 }
+
+//claude: wild whiteout
+// a battle was lost: like Fire Red, the party is healed and Marte goes home (to mom) once the text closes
+void Overworld::whiteOut() {
+    m_party.healAll();
+    m_pending_dialogue = std::vector<std::string>{
+        "Marte har ingen Pokémon som kan kjempe!",
+        "Marte skyndte seg hjem..."};
+    Warp home;
+    home.target_map = "maps/player_house_1f.tmx";
+    home.target_tile = {8, 5};
+    home.facing = UP;
+    m_warp_after_dialogue = home; // done in onResume
+}
+//claude: wild whiteout done
 
 void Overworld::updateScriptWalk() {
     if (m_walk_path.empty()) return;
