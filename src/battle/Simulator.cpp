@@ -10,77 +10,7 @@
 
 Simulator::Simulator(Pokemon& pokemon1, Pokemon& pokemon2) : m_pokemon1{pokemon1}, m_pokemon2{pokemon2} {}
 
-void Simulator::runBattle() {
-
-    while (!m_pokemon1.hasFainted() && !m_pokemon2.hasFainted()) {
-
-        m_pokemon1.setIsProtected(false);
-        m_pokemon2.setIsProtected(false);
-
-        int moveIndex_p1, moveIndex_p2;
-
-        std::cout << "\n========================================\n";
-        std::cout << m_pokemon1.getName() << " HP: " << m_pokemon1.getCurrHP() << "  |  " << m_pokemon2.getName() << " HP: " << m_pokemon2.getCurrHP() << "\n";
-        std::cout << "----------------------------------------\n";
-
-        std::cout << "Moveindex for " << m_pokemon1.getName() << " : ";
-        std::cin >> moveIndex_p1;
-
-        while (!isValidMoveCheck(m_pokemon1, moveIndex_p1)) {
-
-            bool struggle = false;
-
-            for (int i = 1; i < static_cast<int>(m_pokemon1.getMoves().size()); i++) {
-                if (m_pokemon1.getMoves()[i].getCurrPP() > 0) {
-                    struggle = true;
-                }
-            }
-
-            if (struggle == false) {
-                moveIndex_p1 = 0;
-                std::cout << m_pokemon1.getName() << " used struggle! \n";
-            } else {
-                std::cout << "Moveindex for " << m_pokemon1.getName() << " : ";
-                std::cin >> moveIndex_p1;
-            }
-
-        }
-
-        std::cout << "Moveindex for " << m_pokemon2.getName() << " : ";
-        std::cin >> moveIndex_p2;
-        while (!isValidMoveCheck(m_pokemon2, moveIndex_p2)) {
-
-            bool struggle = false;
-
-            for (int i = 1; i < static_cast<int>(m_pokemon2.getMoves().size()); i++) {
-                if (m_pokemon2.getMoves()[i].getCurrPP() > 0) {
-                    struggle = true;
-                }
-            }
-
-            if (struggle == false) {
-                moveIndex_p2 = 0;
-                std::cout << m_pokemon2.getName() << " used struggle! \n";
-            } else {
-                std::cout << "Moveindex for " << m_pokemon2.getName() << " : ";
-                std::cin >> moveIndex_p2;
-            }
-
-        }
-
-        runTurn(moveIndex_p1, moveIndex_p2);
-    }
-
-    std::cout << "\n========================================\n";
-    if (m_pokemon1.hasFainted()) {
-        std::cout << m_pokemon1.getName() << " has fainted!\n";
-    } else if (m_pokemon2.hasFainted()) {
-        std::cout << m_pokemon2.getName() << " has fainted!\n";
-    } else {
-        std::cout << "what her skjedde det noe feil, sjekk simulator.cpp linje 27";
-    }
-
-}
+//claude: battle log (runBattle with its cin loop was removed: the battle scene calls runTurn once per turn)
 
 void Simulator::runTurn(int moveIndex_p1, int moveIndex_p2) {
     int speed_p1 = m_pokemon1.getCalculatedStats().speed;
@@ -240,14 +170,14 @@ bool Simulator::executeTurn(Move& move, Pokemon& attacker, Pokemon& defender) {
 
     if (attacker.getIsConfused()) {
 
-        std::cout << attacker.getName() << " is confused! \n";
+        log(attacker.getName() + " er forvirret!"); //claude: battle log
 
         attacker.deIncrementConfusionCounter();
 
         if (attacker.getConfusionCounter() == 0) {
 
             attacker.setIsConfused(false);
-            std::cout << attacker.getName() << " snapped out of confusion! \n";
+            log(attacker.getName() + " er ikke forvirret lenger!"); //claude: battle log
 
         } else {
 
@@ -259,7 +189,7 @@ bool Simulator::executeTurn(Move& move, Pokemon& attacker, Pokemon& defender) {
 
             if (roll == 0) {
 
-                std::cout << attacker.getName() << " hit themselves in confusion! \n";
+                log(attacker.getName() + " skadet seg selv i forvirringen!"); //claude: battle log
 
                 int level = attacker.getLevel();
                 double attack = attacker.getCalculatedStats().attack * stageToMultiplier(attacker.getBattleStages().attack);
@@ -280,8 +210,8 @@ bool Simulator::executeTurn(Move& move, Pokemon& attacker, Pokemon& defender) {
 
     if (move.getSpecialEffect() == SpecialEffect::Protect && !moveResult.protect) {
 
-        std::cout << attacker.getName() << " used Protect! \n";
-        std::cout << "But it failed! \n";
+        log(attacker.getName() + " brukte Protect!"); //claude: battle log
+        log(std::string("Men det mislyktes!")); //claude: battle log
 
         move.use();
         return false;
@@ -290,7 +220,7 @@ bool Simulator::executeTurn(Move& move, Pokemon& attacker, Pokemon& defender) {
     if (moveResult.protect && move.getSpecialEffect() == SpecialEffect::Protect) {
         attacker.setIsProtected(moveResult.protect);
 
-        std::cout << attacker.getName() << " used Protect! \n";
+        log(attacker.getName() + " brukte Protect!"); //claude: battle log
 
         move.use();
 
@@ -383,7 +313,7 @@ void Simulator::applyEndOfTurn(Move& move, Pokemon& pokemon1, Pokemon& pokemon2)
     if (move.getConfusion()) {
         pokemon2.setIsConfused(true);
         pokemon2.setConfuisionCounter(2 + rand() % 4);
-        std::cout << pokemon2.getName() << " became confused! \n";
+        log(pokemon2.getName() + " ble forvirret!"); //claude: battle log
     }
 
 }
@@ -391,18 +321,18 @@ void Simulator::applyEndOfTurn(Move& move, Pokemon& pokemon1, Pokemon& pokemon2)
 void Simulator::applyStatusDamage(Pokemon& pokemon) {
     if (pokemon.getStatus() == Status::Burned) {
         if (!pokemon.hasFainted()) {
-            std::cout << pokemon.getName() << " was hurt by its burn!\n";
-            pokemon.tookDamage(burnDamage(pokemon.getBaseStats().hp));
+            log(pokemon.getName() + " ble skadet av brannsåret!"); //claude: battle log
+            pokemon.tookDamage(burnDamage(pokemon.getCalculatedStats().hp)); //claude: battle log (fix: a share of max HP, not base HP)
         }
     } else if (pokemon.getStatus() == Status::Poisoned) {
         if (!pokemon.hasFainted()) {
-            std::cout << pokemon.getName() << " was hurt by poison!\n";
-            pokemon.tookDamage(poisonDamage(pokemon.getBaseStats().hp));
+            log(pokemon.getName() + " ble skadet av giften!"); //claude: battle log
+            pokemon.tookDamage(poisonDamage(pokemon.getCalculatedStats().hp)); //claude: battle log (fix: a share of max HP, not base HP)
         }
     } else if (pokemon.getStatus() == Status::Toxic) {
         if (!pokemon.hasFainted()) {
-            std::cout << pokemon.getName() << " was badly hurt by poison!\n";
-            pokemon.tookDamage(toxicDamage(pokemon.getBaseStats().hp, pokemon.getToxicCounter()));
+            log(pokemon.getName() + " ble hardt skadet av giften!"); //claude: battle log
+            pokemon.tookDamage(toxicDamage(pokemon.getCalculatedStats().hp, pokemon.getToxicCounter())); //claude: battle log (fix: a share of max HP, not base HP)
             pokemon.incrementToxicCounter();
         }
     }
@@ -414,11 +344,11 @@ bool Simulator::isValidMoveCheck(Pokemon& pokemon, int moveIndex) {
         if (pokemon.getMove(moveIndex).getCurrPP() > 0) {
             return true;
         } else {
-            std::cout << pokemon.getMove(moveIndex).getName() << " is out of PP!" << "\n";
+            log(pokemon.getMove(moveIndex).getName() + " har ingen PP igjen!"); //claude: battle log
             return false;
         }
     } else {
-        std::cout << moveIndex << " is out of movelist!" << "\n";
+        log("Angrep nummer " + std::to_string(moveIndex) + " finnes ikke!"); //claude: battle log
         return false;
     }
 }
@@ -432,12 +362,12 @@ bool Simulator::checkStatus(Pokemon& attacker) {
         if (attacker.getSleepCounter() == 0) {
 
             attacker.setStatus(Status::None);
-            std::cout << attacker.getName() << " woke up! \n";
+            log(attacker.getName() + " våknet!"); //claude: battle log
             return true;
 
         } else {
 
-            std::cout << attacker.getName() << " is fast asleep! \n";
+            log(attacker.getName() + " sover tungt!"); //claude: battle log
             return false;
         }
 
@@ -451,12 +381,12 @@ bool Simulator::checkStatus(Pokemon& attacker) {
         if (roll1 == 0) {
 
             attacker.setStatus(Status::None);
-            std::cout << attacker.getName() << " thawed out! \n";
+            log(attacker.getName() + " tinte!"); //claude: battle log
             return true;
 
         } else {
 
-            std::cout << attacker.getName() << " is frozen! \n";
+            log(attacker.getName() + " er frosset fast!"); //claude: battle log
             return false;
 
         }
@@ -468,10 +398,10 @@ bool Simulator::checkStatus(Pokemon& attacker) {
         std::uniform_int_distribution<int> distrib(0, 3);
         int roll2 = distrib(generator);
 
-        std::cout << attacker.getName() << " is paralyzed!\n";
+        log(attacker.getName() + " er lammet!"); //claude: battle log
 
         if (roll2 == 0) {
-            std::cout << attacker.getName() << " couldn't move due to it's paralysis\n";
+            log(attacker.getName() + " klarte ikke å bevege seg på grunn av lammelsen!"); //claude: battle log
             return false;
         } else {
             return true;
@@ -487,22 +417,22 @@ bool Simulator::checkStatus(Pokemon& attacker) {
 bool Simulator::applyDamage(MoveResult& moveResult, Pokemon& attacker, Pokemon& defender) {
 
     if (!moveResult.hit) {
-        std::cout << attacker.getName() << " used " << moveResult.moveName << " but it missed! \n";
+        log(attacker.getName() + " brukte " + moveResult.moveName + ", men bommet!"); //claude: battle log
         return false;
     }
 
-    std::cout << attacker.getName() << " used " << moveResult.moveName << "\n";
+    log(attacker.getName() + " brukte " + moveResult.moveName + "!"); //claude: battle log
 
     if (moveResult.crit && !moveResult.status) {
-        std::cout << "A critical hit! \n";
+        log(std::string("Et kritisk treff!")); //claude: battle log
     }
 
     if (moveResult.type_multiplier >= 2.0 && !defender.getIsProtected() && !moveResult.status) {
-        std::cout << "It's super effective! \n";
+        log(std::string("Det var supereffektivt!")); //claude: battle log
     } else if (moveResult.type_multiplier > 0.0 && moveResult.type_multiplier < 1.0 && !defender.getIsProtected() && !moveResult.status) {
-        std::cout << "It's not very effective... \n";
+        log(std::string("Det var ikke særlig effektivt...")); //claude: battle log
     } else if (moveResult.type_multiplier == 0.0 && !moveResult.status && !defender.getIsProtected()) {
-        std::cout << "It doesn't affect " << defender.getName() << "! \n";
+        log(std::string("Det påvirker ikke ") + defender.getName() + "!"); //claude: battle log
         return false;
     }
 
@@ -513,7 +443,7 @@ bool Simulator::applyDamage(MoveResult& moveResult, Pokemon& attacker, Pokemon& 
 
         if (defender.getStatus() == Status::Frozen && moveResult.moveType == Type::Fire) {
             defender.setStatus(Status::None);
-            std::cout << defender.getName() << " thawed out! \n";
+            log(defender.getName() + " tinte!"); //claude: battle log
         }
 
         if (moveResult.recoil > 0) {
@@ -524,7 +454,7 @@ bool Simulator::applyDamage(MoveResult& moveResult, Pokemon& attacker, Pokemon& 
                 int recoilDamage = moveResult.damage * moveResult.recoil / 100;
                 attacker.tookDamage(recoilDamage);
             }
-            std::cout << attacker.getName() << " took recoil damage! \n";
+            log(attacker.getName() + " ble skadet av rekylen!"); //claude: battle log
         }
 
         if (moveResult.drain > 0) {
@@ -535,22 +465,22 @@ bool Simulator::applyDamage(MoveResult& moveResult, Pokemon& attacker, Pokemon& 
                 int drainAmount = moveResult.damage * moveResult.drain / 100;
                 attacker.healDamage(drainAmount);
             }
-            std::cout << attacker.getName() << " drained HP! \n";
+            log(attacker.getName() + " sugde til seg HP!"); //claude: battle log
         }
 
         if (moveResult.healing > 0) {
-            int healAmount = attacker.getBaseStats().hp * moveResult.healing / 100;
+            int healAmount = attacker.getCalculatedStats().hp * moveResult.healing / 100; //claude: battle log (fix: heal a share of max HP, not base HP)
             attacker.healDamage(healAmount);
-            std::cout << attacker.getName() << " restored HP! \n";
+            log(attacker.getName() + " fikk tilbake HP!"); //claude: battle log
         }
 
         if (defender.hasFainted()) {
-            std::cout << defender.getName() << " fainted! \n";
+            log(defender.getName() + " besvimte!"); //claude: battle log
         }
 
     } else {
 
-        std::cout << defender.getName() << " defended themselves! \n";
+        log(defender.getName() + " beskyttet seg!"); //claude: battle log
     }
 
     return true;
@@ -559,25 +489,56 @@ bool Simulator::applyDamage(MoveResult& moveResult, Pokemon& attacker, Pokemon& 
 bool Simulator::isImmuneToStatus(Pokemon& pokemon, Status status) {
     if (status == Status::Burned) {
         if (pokemon.getType1() == Type::Fire || pokemon.getType2() == Type::Fire) {
-            std::cout << pokemon.getName() << " cannot be burned! \n";
+            log(pokemon.getName() + " kan ikke bli brent!"); //claude: battle log
             return true;
         }
     }
     if (status == Status::Paralyzed) {
         if (pokemon.getType1() == Type::Electric || pokemon.getType2() == Type::Electric) {
-            std::cout << pokemon.getName() << " is immune to paralysis! \n";
+            log(pokemon.getName() + " kan ikke bli lammet!"); //claude: battle log
             return true;
         }
     }
     if (status == Status::Poisoned || status == Status::Toxic) {
         if (pokemon.getType1() == Type::Poison || pokemon.getType2() == Type::Poison) {
-            std::cout << pokemon.getName() << " is immune to toxic! \n";
+            log(pokemon.getName() + " kan ikke bli forgiftet!"); //claude: battle log
             return true;
         }
         if (pokemon.getType1() == Type::Steel || pokemon.getType2() == Type::Steel) {
-            std::cout << pokemon.getName() << " is immune to poison! \n";
+            log(pokemon.getName() + " kan ikke bli forgiftet!"); //claude: battle log
             return true;
         }
     }
     return false;
 }
+
+//claude: battle log
+void Simulator::log(const std::string& message) {
+    m_messages.push_back(message);
+}
+
+std::vector<std::string> Simulator::takeMessages() {
+    std::vector<std::string> messages = std::move(m_messages);
+    m_messages.clear();
+    return messages;
+}
+
+bool Simulator::isOver() {
+    return m_pokemon1.hasFainted() || m_pokemon2.hasFainted();
+}
+
+int Simulator::getWinner() {
+    const bool first_fainted = m_pokemon1.hasFainted();
+    const bool second_fainted = m_pokemon2.hasFainted();
+    if (first_fainted == second_fainted) return 0;
+    return first_fainted ? 2 : 1;
+}
+
+bool Simulator::mustStruggle(Pokemon& pokemon) {
+    const std::vector<Move> moves = pokemon.getMoves();
+    for (std::size_t i = 1; i < moves.size(); i++) {
+        if (moves[i].getCurrPP() > 0) return false;
+    }
+    return true;
+}
+//claude: battle log done

@@ -174,9 +174,13 @@ Jeg har bodd i telt her i en uke. Det er overraskende koselig!
 [venstre_by_1_picnicker]
 Vil du ha en matpakke? Nei? Da spiser jeg den selv.
 
-[bill]
-Å, hei! Velkommen inn.
-Ikke se på rotet, er du snill.
+[jens]
+Jens: Å, hei! Velkommen inn. Ikke se på rotet, er du snill.
+Jens: Jeg er gymlederen i byen ved siden av. Noen brøt seg inn i gymmen og ranet den!
+Jens: Jeg dro hjem for å tenke ut hva jeg skal gjøre. Vil du virkelig hjelpe meg? Tusen takk!
+Jens: Favorittgitaren min ble stjålet! Hvis du finner tyven, får du beholde den.
+Jens: Jeg kan merke at du har musikalsk talent, vet du.
+Jens: Jeg tror raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
 
 # ---------- Route 2 ----------
 
