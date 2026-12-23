@@ -25,12 +25,39 @@
 #   has_pokeflute          Jens has given Marte the Pokéflute (needed to wake Snorlax in By 1)
 #   has_pokeballs          Jens has given Marte 5 Pokéballs (until there is a bag)
 #   beat_<trainer_id>      Marte has beaten that trainer (data/trainers.txt); set by the battle
+#   (mom heals once has_starter is set: script mom_heal; nurses heal with script nurse_heal)
 
 # ---------- Pallet town ----------
 
 [mom]
+? has_starter
+> script mom_heal
+?
 Mamma: Marte! Alle barn drar hjemmefra en dag. Det sa de i hvert fall på TV.
 Mamma: Pass godt på deg selv der ute, og husk å komme hjem innimellom!
+
+[mom_heal_rest]
+# used by the mom_heal script in data/scripts.txt
+Mamma: Marte! Du ser sliten ut. Hvil deg litt.
+
+[mom_heal_done]
+Mamma: Sånn! Pokémonene dine ser friske ut!
+Mamma: Pass godt på deg selv der ute, og husk å komme hjem innimellom!
+
+[nurse_welcome]
+# used by the nurse_heal script in data/scripts.txt (the last page gets the JA/NEI box)
+Velkommen til Pokémon-senteret!
+Her helbreder vi Pokémonene dine helt gratis.
+Vil du at vi skal helbrede Pokémonene dine?
+
+[nurse_take]
+Ok, jeg tar Pokémonene dine et øyeblikk.
+
+[nurse_done]
+Takk for at du ventet! Pokémonene dine er helt friske nå.
+
+[nurse_bye]
+Vi håper å se deg igjen!
 
 [lise_lotte]
 Lise Lotte: Hei Marte!
@@ -222,8 +249,7 @@ Vann-angrep er supereffektive mot ild-Pokémon. Lær deg typene, så vinner du f
 En forgiftet Pokémon mister liv hver runde i kamp. Kjøp Antidote i Pokémarten, så er du trygg!
 
 [pokemon_center_by_1_nurse]
-Velkommen til Pokémon-senteret!
-Her helbreder vi Pokémonene dine helt gratis.
+> script nurse_heal
 
 [pokemon_center_by_1_guest]
 Pokémon-senteret er det hvite huset med rødt tak. Det finnes ett i nesten hver by!
@@ -359,8 +385,7 @@ En Pokémon som er sliten, bør hvile på Pokémon-senteret. Det koster ingentin
 Hvis Pokémonen din har lite liv igjen, kan det lønne seg å bytte den ut før den besvimer.
 
 [pokemon_center_by_2_nurse]
-Velkommen til Pokémon-senteret!
-Her helbreder vi Pokémonene dine helt gratis.
+> script nurse_heal
 
 [pokemon_center_by_2_guest]
 Jeg tar alltid en pause her før jeg drar videre. Det er så fredelig!
@@ -462,8 +487,7 @@ Grotta der borte er mørk og lang. Ta en pause på Pokémon-senteret før du gå
 Det sies at det bor Pokémon som graver tunneler inne i fjellet.
 
 [pokemon_center_inngang_gruve_nurse]
-Velkommen til Pokémon-senteret!
-Her helbreder vi Pokémonene dine helt gratis.
+> script nurse_heal
 
 [pokemon_center_inngang_gruve_guest]
 Jeg har vært gjennom grotta én gang. Aldri igjen!
@@ -482,8 +506,7 @@ Velkommen ut i dagslyset! Kom du gjennom hele grotta?
 Jeg samler på sjeldne Pokémon! Har du sett noen spesielle i det siste?
 
 [pokemon_center_utgang_gruve_nurse]
-Velkommen til Pokémon-senteret!
-Her helbreder vi Pokémonene dine helt gratis.
+> script nurse_heal
 
 [pokemon_center_utgang_gruve_guest]
 Det er så godt å komme seg ut av grotta. Pokémonene mine trengte virkelig en hvil!
