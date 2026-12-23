@@ -16,6 +16,7 @@
 #include "scene/EvolutionScene.h"
 //claude: exp done
 #include "scene/MoveLearnScene.h" //claude: forget move
+#include "scene/PartyScene.h" //claude: switching
 #include <random>
 #include <string>
 
@@ -179,6 +180,7 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
     m_shown_level = m_player.getLevel();
     m_shown_max_hp = m_player.getCalculatedStats().hp;
     //claude: level-up display done
+    m_participants.push_back(m_player_index); //claude: switching
 
     //claude: trainers
     if (!m_trainer_name.empty()) {
@@ -249,6 +251,18 @@ void BattleScene::showNextMessage() {
 }
 
 void BattleScene::afterMessages() {
+    //claude: switching
+    // "Kom tilbake, X!" was shown: the new one comes out, and the enemy gets a free turn
+    if (m_pending_switch) {
+        const std::size_t index = *m_pending_switch;
+        m_pending_switch.reset();
+        sendInPlayer(index);
+        m_simulator.runEnemyOnlyTurn(pickEnemyMove());
+        queueMessages(m_simulator.takeBattleMessages());
+        showNextMessage();
+        return;
+    }
+    //claude: switching done
     //claude: catching (the wild Pokémon was caught: the battle ends, without EXP)
     if (m_caught) {
         saveToParty();
@@ -268,7 +282,7 @@ void BattleScene::afterMessages() {
     if (m_simulator.isOver()) {
         if (!m_end_queued && !m_simulator.hasFled()) { //claude: more moves (fled: its message was shown, leave right away)
             //claude: exp (the enemy fainted: first EXP, level-ups and new moves, then the rest as before)
-            if (m_simulator.getWinner() == 1 && !m_exp_given) {
+            if (m_enemy.hasFainted() && !m_exp_given) { //claude: switching (was: getWinner() == 1; the others share the EXP even if yours fainted too)
                 m_exp_given = true;
                 if (awardExp()) {
                     showNextMessage();
@@ -276,6 +290,13 @@ void BattleScene::afterMessages() {
                 }
             }
             //claude: exp done
+            //claude: switching
+            // your Pokémon fainted but someone else can fight: pick the next one instead of losing
+            if (m_player.hasFainted() && hasOtherAblePokemon()) {
+                openPartyScreen(true);
+                return;
+            }
+            //claude: switching done
             m_end_queued = true;
             const int winner = m_simulator.getWinner();
             if (winner == 1 && sendOutNextEnemy()) { m_end_queued = false; return; } //claude: trainers (the trainer has more Pokémon)
@@ -336,8 +357,8 @@ void BattleScene::chooseAction(Action action) {
             openBag(); //claude: catching (was: the "Sekken din er tom!" placeholder)
             return; //claude: catching
         case Action::Pokemon:
-            queueText("Du kan ikke bytte Pokémon ennå.");
-            break;
+            openPartyScreen(false); //claude: switching (was: the "Du kan ikke bytte Pokémon ennå." placeholder)
+            return; //claude: switching
         case Action::Run:
             if (!m_trainer_name.empty()) queueText("Nei! Du kan ikke flykte fra en trenerkamp!");
             //claude: run away
@@ -559,6 +580,7 @@ bool BattleScene::sendOutNextEnemy() {
     m_enemy = m_enemy_team[m_enemy_index]; // same object, so the Simulator's reference stays valid
     m_simulator.switchedIn(m_enemy); //claude: more moves (clears Leech Seed, Disable, ... from the last one)
     m_exp_given = false; //claude: exp (the next one gives EXP too)
+    m_participants = {m_player_index}; //claude: switching (only the one that sees it come out has fought it so far)
     m_pokemon_front_texture = loadPokemonTexture(m_enemy.getSpecies(), "front", "assets/sprites/intro/pokemon.png"); //claude: nickname (species, not the shown name)
     m_shown_hp_enemy = static_cast<float>(m_enemy.getCurrHP());
     m_target_hp_enemy = m_enemy.getCurrHP();
@@ -585,15 +607,108 @@ bool BattleScene::tryToRun() {
 }
 //claude: run away done
 
-//claude: exp
+//claude: switching
+// Gen 3: every participant that hasn't fainted gets an equal share of the EXP (at least 1) and the full EVs
 bool BattleScene::awardExp() {
+    std::vector<std::size_t> receivers;
+    for (std::size_t index : m_participants) {
+        const Pokemon& pokemon = index == m_player_index ? m_player : m_party.get(index);
+        if (!pokemon.hasFainted()) receivers.push_back(index);
+    }
+    if (receivers.empty()) return false;
+
+    const int share = std::max(1, expReward(m_enemy, !m_trainer_name.empty()) / static_cast<int>(receivers.size()));
+    bool queued = false;
+    for (std::size_t index : receivers) {
+        if (index == m_player_index) queued = awardActiveExp(share) || queued;
+        else queued = awardBenchedExp(index, share) || queued;
+    }
+    return queued;
+}
+
+// a switched-out participant: no box to update and no forget-a-move flow (a move that doesn't fit only gets the message)
+bool BattleScene::awardBenchedExp(std::size_t index, int exp) {
+    Pokemon& member = m_party.get(index);
+    if (const SpeciesData* species = findSpecies(member.getSpecies())) member.addEVs(species->ev_yield);
+    if (member.getLevel() >= max_level) return false;
+
+    queueText(member.getName() + " fikk " + std::to_string(exp) + " EXP.-poeng!");
+    for (int level : gainExp(member, exp)) {
+        queueText(member.getName() + " steg til nivå " + std::to_string(level) + "!");
+        for (const std::string& line : learnLevelUpMoves(member, level)) queueText(line);
+    }
+    return true;
+}
+
+bool BattleScene::hasOtherAblePokemon() const {
+    for (std::size_t i = 0; i < m_party.size(); i++) {
+        if (i != m_player_index && !m_party.get(i).hasFainted()) return true;
+    }
+    return false;
+}
+
+void BattleScene::openPartyScreen(bool forced) {
+    m_party.get(m_player_index) = m_player; // so the screen shows its HP now; saveToParty cleans it up later
+    m_forced_switch = forced;
+    auto scene = std::make_unique<PartyScene>(m_party, PartyMode::Choose, [this](int picked) { m_switch_pick = picked; }, !forced);
+    scene->setPickCheck([this](int index) -> std::string {
+        const Pokemon& pokemon = m_party.get(static_cast<std::size_t>(index));
+        if (pokemon.hasFainted()) return pokemon.getName() + " har ingen krefter igjen!";
+        if (static_cast<std::size_t>(index) == m_player_index) return pokemon.getName() + " kjemper allerede!";
+        return "";
+    });
+    m_party_scene = std::move(scene);
+    m_phase = Phase::Messages;
+    m_textbox.setText({});
+}
+
+void BattleScene::handleSwitchPick(int index) {
+    if (index < 0) {
+        m_phase = Phase::ChooseAction;
+        return;
+    }
+    const std::size_t picked = static_cast<std::size_t>(index);
+    if (m_forced_switch) {
+        // after a faint the new one just comes out, without a free enemy turn
+        sendInPlayer(picked);
+        showNextMessage();
+        return;
+    }
+    m_pending_switch = picked; // sent in by afterMessages once this is shown
+    queueText("Kom tilbake, " + m_player.getName() + "!");
+    showNextMessage();
+}
+
+void BattleScene::sendInPlayer(std::size_t index) {
+    saveToParty();
+    m_player_index = index;
+    m_player = m_party.get(index); // same object, so the Simulator's reference stays valid
+    m_simulator.switchedIn(m_player);
+    m_pokemon_back_texture = loadPokemonTexture(m_player.getSpecies(), "back", "assets/sprites/intro/pokemon_back.png");
+
+    m_shown_hp_player = static_cast<float>(m_player.getCurrHP());
+    m_target_hp_player = m_player.getCurrHP();
+    m_shown_exp = expProgress(m_player);
+    m_exp_target = m_shown_exp;
+    m_shown_level = m_player.getLevel();
+    m_shown_max_hp = m_player.getCalculatedStats().hp;
+    m_leveled_up = false; // only the one fighting at the end may evolve
+    m_cursor = 0;
+    if (!m_enemy.hasFainted() && std::find(m_participants.begin(), m_participants.end(), index) == m_participants.end()) {
+        m_participants.push_back(index);
+    }
+    queueText("Kom igjen, " + m_player.getName() + "!");
+}
+//claude: switching done
+
+//claude: exp
+bool BattleScene::awardActiveExp(int exp) { //claude: switching (was: awardExp(), which worked out the EXP itself)
     if (m_player.hasFainted()) return false;
 
     // EVs come even at level 100
     if (const SpeciesData* species = findSpecies(m_enemy.getSpecies())) m_player.addEVs(species->ev_yield);
     if (m_player.getLevel() >= max_level) return false;
 
-    const int exp = expReward(m_enemy, !m_trainer_name.empty());
     //claude: level-up display
     // the EXP is given one level at a time, so every "steg til nivå" message carries the box values for its level:
     // the bar fills up to full, then the level and HP change and it starts again from empty
@@ -744,6 +859,14 @@ void BattleScene::handleEvent(const sf::Event& event) {
 
 SceneTransition BattleScene::update(sf::Time dt) {
     if (m_learn_scene) return {SceneAction::Push, std::move(m_learn_scene)}; //claude: forget move
+    //claude: switching
+    if (m_party_scene) return {SceneAction::Push, std::move(m_party_scene)};
+    if (m_switch_pick) {
+        const int picked = *m_switch_pick;
+        m_switch_pick.reset();
+        handleSwitchPick(picked);
+    }
+    //claude: switching done
     if (m_leave && m_next_scene) return {SceneAction::Replace, std::move(m_next_scene)}; //claude: exp (evolution)
     if (m_leave) return {SceneAction::Pop, nullptr};
 
