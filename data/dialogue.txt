@@ -17,6 +17,7 @@
 #
 # Flags in use:
 #   met_professor          the professor has stopped Marte on the way to Route 1 (opens the lab)
+#   talked_to_professor    Marte has talked to the professor in the lab (needed before she can take a Pokéball)
 #   has_starter            Marte has picked her Pokémon from the lab table (starter_N_take in data/scripts.txt)
 #   took_ball_1/2/3        that Pokéball has been taken from the lab table (the ball disappears)
 #   route_1_helper_talked  the Route 1 helper has given the first explanation
@@ -79,7 +80,10 @@ Oleanne: Abilobi popilabi!
 ? has_starter
 Professor Wenneck: Pokémon er fantastiske dyr, Marte.
 Professor Wenneck: Husk å alltid behandle dem godt, så blir de glade i deg!
+? talked_to_professor
+Professor Wenneck: Kom igjen, Marte! Velg en av Pokéballene på bordet.
 ?
+> set talked_to_professor
 Professor Wenneck: Se her Marte! Her har vi tre Pokéballer.
 Professor Wenneck: I hver Pokéball gjemmer det seg en Pokémon.
 Professor Wenneck: I mine unge dager var jeg en seriøs Pokémon-trener, men nå som jeg har blitt eldre, har jeg bare disse tre Pokémonene igjen.
@@ -95,24 +99,30 @@ Jeg sorterer forskningsnotater. Det er mer spennende enn det høres ut som!
 [lab_aide_3]
 Pokémon blir sterkere av å kjempe. Noen forandrer til og med form når de har trent nok!
 
-# Starter selection: the three Pokéballs on the lab table. Before Marte has a starter, talking to a ball
+# Starter selection: the three Pokéballs on the lab table. After talking to the professor and before Marte has a starter, talking to a ball
 # runs the starter_N script (data/scripts.txt): starter_N_ask (JA/NEI), then starter_N_chosen and starter_N_nickname.
 
 [lab_ball_1]
-? !has_starter
+? !has_starter, talked_to_professor
 > script starter_1
+? !has_starter
+Det er en Pokéball. Kanskje du burde snakke med professor Wenneck først.
 ?
 Det er en Pokéball. Professor Wenneck passer godt på den.
 
 [lab_ball_2]
-? !has_starter
+? !has_starter, talked_to_professor
 > script starter_2
+? !has_starter
+Det er en Pokéball. Kanskje du burde snakke med professor Wenneck først.
 ?
 Det er en Pokéball. Professor Wenneck passer godt på den.
 
 [lab_ball_3]
-? !has_starter
+? !has_starter, talked_to_professor
 > script starter_3
+? !has_starter
+Det er en Pokéball. Kanskje du burde snakke med professor Wenneck først.
 ?
 Det er en Pokéball. Professor Wenneck passer godt på den.
 
@@ -147,6 +157,9 @@ Professor Wenneck: Vil du gi Charmander et kallenavn?
 Professor Wenneck: Vil du gi Squirtle et kallenavn?
 
 [lab_no_leave]
+? !talked_to_professor
+Professor Wenneck: Vent, Marte! Kom hit og snakk med meg først!
+?
 Professor Wenneck: Vent, Marte! Du kan ikke gå uten en Pokémon!
 Professor Wenneck: Kom og velg en av Pokéballene på bordet.
 

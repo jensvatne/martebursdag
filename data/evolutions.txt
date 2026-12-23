@@ -1,0 +1,75 @@
+# Evolutions, from Fire Red.
+#
+# Species, level, N, Into      evolves into Into when it reaches level N
+# Species, item, Item, Into    evolves into Into when Item is used on it (needs the bag)
+#
+# Fire Red's trade evolutions (Kadabra, Machoke, Graveler, Haunter) are level 37 here.
+# Only evolutions where both Pokémon are in data/test_pokemonv1.txt are listed.
+# Lines starting with '#' are comments.
+
+Bulbasaur, level, 16, Ivysaur
+Ivysaur, level, 32, Venusaur
+Charmander, level, 16, Charmeleon
+Charmeleon, level, 36, Charizard
+Squirtle, level, 16, Wartortle
+Wartortle, level, 36, Blastoise
+Caterpie, level, 7, Metapod
+Metapod, level, 10, Butterfree
+Weedle, level, 7, Kakuna
+Kakuna, level, 10, Beedrill
+Pidgey, level, 18, Pidgeotto
+Pidgeotto, level, 36, Pidgeot
+Rattata, level, 20, Raticate
+Spearow, level, 20, Fearow
+Ekans, level, 22, Arbok
+Pikachu, item, Thunder Stone, Raichu
+Sandshrew, level, 22, Sandslash
+Nidoran♀, level, 16, Nidorina
+Nidorina, item, Moon Stone, Nidoqueen
+Nidoran♂, level, 16, Nidorino
+Nidorino, item, Moon Stone, Nidoking
+Clefairy, item, Moon Stone, Clefable
+Vulpix, item, Fire Stone, Ninetales
+Jigglypuff, item, Moon Stone, Wigglytuff
+Zubat, level, 22, Golbat
+Oddish, level, 21, Gloom
+Paras, level, 24, Parasect
+Venonat, level, 31, Venomoth
+Diglett, level, 26, Dugtrio
+Meowth, level, 28, Persian
+Psyduck, level, 33, Golduck
+Mankey, level, 28, Primeape
+Growlithe, item, Fire Stone, Arcanine
+Poliwag, level, 25, Poliwhirl
+Abra, level, 16, Kadabra
+Kadabra, level, 37, Alakazam
+Machop, level, 28, Machoke
+Machoke, level, 37, Machamp
+Bellsprout, level, 21, Weepinbell
+Weepinbell, item, Leaf Stone, Victreebel
+Tentacool, level, 30, Tentacruel
+Geodude, level, 25, Graveler
+Graveler, level, 37, Golem
+Ponyta, level, 40, Rapidash
+Magnemite, level, 30, Magneton
+Doduo, level, 31, Dodrio
+Seel, level, 34, Dewgong
+Grimer, level, 38, Muk
+Shellder, item, Water Stone, Cloyster
+Gastly, level, 25, Haunter
+Haunter, level, 37, Gengar
+Drowzee, level, 26, Hypno
+Krabby, level, 28, Kingler
+Voltorb, level, 30, Electrode
+Exeggcute, item, Leaf Stone, Exeggutor
+Cubone, level, 28, Marowak
+Koffing, level, 35, Weezing
+Rhyhorn, level, 42, Rhydon
+Horsea, level, 32, Seadra
+Goldeen, level, 33, Seaking
+Staryu, item, Water Stone, Starmie
+Magikarp, level, 20, Gyarados
+Omanyte, level, 40, Omastar
+Kabuto, level, 40, Kabutops
+Dratini, level, 30, Dragonair
+Dragonair, level, 55, Dragonite

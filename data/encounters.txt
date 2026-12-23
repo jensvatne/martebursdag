@@ -4,44 +4,71 @@
 # rate = N                     percent chance of a battle per step in tall grass (default 10)
 # Species, min, max, weight    one Pokémon: name as in data/test_pokemonv1.txt, level range, relative chance
 #
-# Lines starting with '#' are comments. Test content: only the 10 test species exist so far.
+# Lines starting with '#' are comments. Species, levels and rates are Fire Red's (FireRed version)
+# for the place each map was made from; weights are the summed slot chances (out of 100).
 
+# Fire Red: Route 1
 [route_1]
-rate = 10
-Gengar, 2, 4, 50
-Alakazam, 2, 5, 50
-
-[route_2]
-rate = 10
-Gengar, 3, 5, 40
-Alakazam, 3, 5, 40
-Machamp, 4, 5, 20
-
-[skogen]
 rate = 12
-Gardevoir, 3, 5, 40
-Gengar, 4, 6, 40
-Blaziken, 5, 6, 20
+Pidgey, 2, 5, 50
+Rattata, 2, 4, 50
 
+# Fire Red: Route 2
+[route_2]
+rate = 12
+Rattata, 2, 5, 45
+Pidgey, 2, 5, 45
+Caterpie, 4, 5, 5
+Weedle, 4, 5, 5
+
+# Fire Red: Viridian Forest
+[skogen]
+rate = 8
+Caterpie, 3, 5, 40
+Weedle, 3, 5, 40
+Kakuna, 4, 6, 10
+Metapod, 5, 5, 5
+Pikachu, 3, 5, 5
+
+# Fire Red: Route 3
 [route_3]
-rate = 10
-Machamp, 6, 9, 40
-Blaziken, 7, 10, 40
-Gardevoir, 8, 10, 20
+rate = 12
+Spearow, 6, 8, 35
+Pidgey, 6, 7, 30
+Nidoran♂, 6, 7, 14
+Mankey, 7, 7, 10
+Jigglypuff, 3, 7, 10
+Nidoran♀, 6, 6, 1
 
+# Fire Red: Route 10
 [utgang_gruve]
-rate = 10
-Metagross, 12, 16, 50
-Machamp, 13, 16, 50
+rate = 12
+Voltorb, 14, 17, 40
+Spearow, 13, 17, 35
+Ekans, 11, 17, 25
 
+# Fire Red: Bond Bridge
 [route_4]
-rate = 10
-Dragonite, 18, 22, 40
-Salamence, 18, 22, 40
-Charizard, 20, 23, 20
+rate = 12
+Pidgey, 29, 32, 30
+Oddish, 31, 31, 20
+Pidgeotto, 34, 40, 15
+Gloom, 36, 36, 10
+Meowth, 31, 31, 10
+Venonat, 34, 34, 5
+Psyduck, 31, 31, 5
+Persian, 37, 40, 5
 
+# Fire Red: Berry Forest
 [gullskogen]
 rate = 12
-Salamence, 25, 30, 40
-Dragonite, 25, 30, 40
-Mewtwo, 30, 30, 20
+Pidgeotto, 37, 37, 20
+Gloom, 35, 35, 20
+Pidgey, 32, 32, 10
+Oddish, 30, 30, 10
+Venonat, 34, 34, 10
+Drowzee, 34, 34, 10
+Exeggcute, 35, 35, 5
+Psyduck, 31, 31, 5
+Venomoth, 37, 40, 5
+Hypno, 37, 40, 5
