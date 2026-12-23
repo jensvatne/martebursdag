@@ -13,6 +13,7 @@
 #include "world/Dialogue.h" //claude: npc dialogue
 #include "game/GameFlags.h" //claude: game flags
 #include "game/Party.h" //claude: party
+#include "game/Inventory.h" //claude: inventory
 #include "world/Encounters.h" //claude: encounters
 #include "world/Trainers.h" //claude: trainers
 #include <memory> //claude: trainers
@@ -31,7 +32,7 @@ struct Npc {
 class Overworld : public IScene {
 
     public:
-        Overworld(GameFlags& flags, Party& party, const std::string& filepath, sf::Vector2i start_tile = {12, 10}, direction start_facing = DOWN); //claude: intro (added start tile and facing), game flags (added flags), party (added party)
+        Overworld(GameFlags& flags, Party& party, Inventory& inventory, const std::string& filepath, sf::Vector2i start_tile = {12, 10}, direction start_facing = DOWN); //claude: intro (added start tile and facing), game flags (added flags), party (added party) //claude: inventory (added inventory)
 
         void handleEvent(const sf::Event&) override;
         SceneTransition update(sf::Time) override;
@@ -80,6 +81,7 @@ class Overworld : public IScene {
 
         GameFlags& m_flags; //claude: game flags (owned by main.cpp, shared by every scene)
         Party& m_party; //claude: party (owned by main.cpp, shared by every scene)
+        Inventory& m_inventory; //claude: inventory (owned by main.cpp, shared by every scene)
         TileMap m_tilemap;
         sf::Texture m_player_texture;
         sf::Texture m_player_winter_texture; //claude to toggle outfits
