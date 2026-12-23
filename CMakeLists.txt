@@ -43,6 +43,9 @@ add_executable(martebursdag
     src/world/Encounters.cpp # claude: encounters
     src/world/Trainers.cpp # claude: trainers
     src/battlescene/BattleScene.cpp # claude: battle scene
+    src/ui/MenuBox.cpp # claude: party screen
+    src/scene/PartyScene.cpp # claude: party screen
+    src/scene/StartMenuScene.cpp # claude: start menu
 )
 
 target_include_directories(martebursdag PRIVATE include)
