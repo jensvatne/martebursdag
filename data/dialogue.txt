@@ -1,0 +1,324 @@
+# NPC dialogue.
+# "[npc_id]" starts an NPC (the id from the map's NPCs layer).
+# Every line after it is one paragraph; the text box word-wraps it and shows it two lines at a time.
+# Empty lines and lines starting with '#' are ignored.
+# NPCs with no entry here say a placeholder line.
+# Named story characters start every line with their name, e.g. "Mamma: ...". Unnamed NPCs don't.
+
+# ---------- Pallet town ----------
+
+[mom]
+Mamma: Marte! Alle barn drar hjemmefra en dag. Det sa de i hvert fall på TV.
+Mamma: Pass godt på deg selv der ute, og husk å komme hjem innimellom!
+
+[lise_lotte]
+Lise Lotte: Hei Marte!
+
+[test_npc]
+Jeg har en veldig kul Pokémon!
+...Eller, jeg skal få en snart. Tror jeg.
+
+[pallet_tech_man]
+Teknologien er helt utrolig!
+Nå kan man lagre Pokémon på en PC og hente dem fram igjen når man vil!
+
+[neighbor_sister]
+Henrikke: Hei Marte! Så hyggelig at du stikker innom!
+Henrikke: Lykke til på eventyret ditt!
+
+[snorre]
+Snorre: Hei Marte! Skal du ut og se verden?
+Snorre: Lykke til! Ta godt vare på Pokémonene dine.
+
+# ---------- Lab ----------
+
+[professor]
+Professor Wenneck: Se her Marte! Her har vi tre Pokéballer.
+Professor Wenneck: I hver Pokéball gjemmer det seg en Pokémon.
+Professor Wenneck: I mine unge dager var jeg en seriøs Pokémon-trener, men nå som jeg har blitt eldre, har jeg bare disse tre Pokémonene igjen.
+Professor Wenneck: Du kan få én! Kom igjen og velg!
+
+[lab_aide_1]
+Professor Wenneck er verdens fremste Pokémon-forsker!
+Det sier han selv, i hvert fall.
+
+[lab_aide_2]
+Jeg sorterer forskningsnotater. Det er mer spennende enn det høres ut som!
+
+[lab_aide_3]
+Pokémon blir sterkere av å kjempe. Noen forandrer til og med form når de har trent nok!
+
+# ---------- Route 1 ----------
+
+[route_1_mart_clerk]
+Hei! Jeg ser det er første gang du går i høyt gress!
+Pass på: hver gang du går foran en Pokémon-trener, utfordrer de deg til kamp!
+Dersom du ikke vil slåss, må du nok unngå dem.
+Men iblant er det lurt å ta imot utfordringen, slik at Pokémonen din blir sterkere!
+
+[route_1_youngster]
+Hehehe, jeg har fanget mange insekt-Pokémon, og jeg skal bruke dem til å knuse dine Pokémon!
+
+# ---------- By 1 ----------
+
+[by_1_old_man]
+Hører du den snorkingen? Det ligger en diger Pokémon og sover midt i veien!
+Vi har ingen anelse om hvordan man skal vekke den, og vi kommer oss ikke forbi!
+Den som klarer å vekke den, kan kanskje fange den også...
+
+[by_1_girl]
+Vi kommer oss ikke forbi! Den store Pokémonen sover midt i veien.
+Ingenting vekker den. Vi har prøvd alt!
+Hvis du skal videre, får du nok ta veien til venstre i stedet.
+
+[by_1_youngster]
+Visste du at et angrep gjør ekstra mye skade når det har samme type som Pokémonen som bruker det?
+
+[by_1_man]
+Vann-angrep er supereffektive mot ild-Pokémon. Lær deg typene, så vinner du flere kamper!
+
+[by_1_boy]
+En forgiftet Pokémon mister liv hver runde i kamp. Kjøp Antidote i Pokémarten, så er du trygg!
+
+[pokemon_center_by_1_nurse]
+Velkommen til Pokémon-senteret!
+Her helbreder vi Pokémonene dine helt gratis.
+
+[pokemon_center_by_1_guest]
+Pokémon-senteret er det hvite huset med rødt tak. Det finnes ett i nesten hver by!
+
+[mart_by_1_clerk]
+Velkommen til Pokémarten!
+Vi selger Potion, Antidote og Pokéballer.
+
+[mart_by_1_customer]
+Jeg kjøper alltid noen ekstra Potions. Man vet aldri hva som venter i det høye gresset!
+
+[npc_house_by_1_man]
+Vil du fange en Pokémon, bør du svekke den først. Da er den mye lettere å fange!
+
+[npc_house_by_1_girl]
+Pappa sier at Pokémon som sover er lettere å fange. Tror du det stemmer?
+
+[academy_by_1_student]
+Her på skolen lærer vi alt om Pokémon!
+Akkurat nå pugger vi typetabellen... Den er lang.
+
+[academy_by_1_girl]
+Søvn, lammelse og gift kan avgjøre en hel kamp. Ikke undervurder statusplager!
+
+[gym_by_1_guide]
+Hei! Gymlederen Jens er ikke her. Han har dratt hjem, fordi gymmen ble ranet!
+Du må gjerne dra og hjelpe ham. Han bor til venstre for byen du er i nå.
+
+[gym_by_1_leader]
+Jeg passer bare på gymmen mens Jens er borte.
+
+[gym_by_1_trainer_1]
+Gymmen ble ranet! Hvem gjør noe sånt?
+
+[gym_by_1_trainer_2]
+Jens dro hjem for å finne ut hva som skjedde. Han bor til venstre for byen.
+
+[gym_by_1_trainer_3]
+Vi fortsetter å trene mens vi venter på at Jens skal komme tilbake.
+
+# ---------- Venstre by 1 ----------
+
+[venstre_by_1_hiker]
+Fjellene her er fulle av Pokémon som elsker stein og grus!
+
+[venstre_by_1_lass]
+Jeg går tur her hver dag. Utsikten over vannet er nydelig!
+
+[venstre_by_1_youngster]
+Jeg har trent hele dagen! Pokémonen min er nesten klar for gymmen.
+
+[venstre_by_1_camper]
+Jeg har bodd i telt her i en uke. Det er overraskende koselig!
+
+[venstre_by_1_picnicker]
+Vil du ha en matpakke? Nei? Da spiser jeg den selv.
+
+[bill]
+Å, hei! Velkommen inn.
+Ikke se på rotet, er du snill.
+
+# ---------- Route 2 ----------
+
+[route_2_man]
+Gresset her er fullt av Pokémon. Sørg for at din er i god form før du går videre!
+
+[route_2_youngster]
+Skogen her i nærheten er full av insekt-Pokémon!
+
+[route_2_girl]
+Jeg gikk meg nesten vill i skogen. Pass på at du ikke gjør det samme!
+
+# ---------- Skogen ----------
+
+[skogen_youngster]
+Det er så lett å gå seg vill her inne! Alle trærne ser like ut.
+
+[skogen_bug_catcher_1]
+Hysj! Jeg prøver å fange en insekt-Pokémon!
+
+[skogen_bug_catcher_2]
+Insekt-Pokémon vokser fort opp. Snart blir de store og sterke!
+
+[skogen_bug_catcher_3]
+Jeg har en hel boks full av insekt-Pokémon! Vil du se?
+
+[skogen_bug_catcher_4]
+Noen insekt-Pokémon kan forgifte deg. Ha med Antidote!
+
+[skogen_bug_catcher_5]
+Jeg bor nesten her i skogen. Mamma sier jeg må komme hjem til middag.
+
+# ---------- By 2 ----------
+
+[by_2_youngster]
+Har du vært på museet? Der står det fossiler av Pokémon som levde for lenge siden!
+
+[by_2_lass]
+Gymlederen her er knallhard. Sørg for at Pokémonene dine er godt trent!
+
+[by_2_old_man]
+Når jeg var ung, fantes det ikke Pokémon-sentre. Da måtte vi bære Pokémonene hjem!
+
+[by_2_man]
+En Pokémon som er sliten, bør hvile på Pokémon-senteret. Det koster ingenting!
+
+[by_2_boy]
+Hvis Pokémonen din har lite liv igjen, kan det lønne seg å bytte den ut før den besvimer.
+
+[pokemon_center_by_2_nurse]
+Velkommen til Pokémon-senteret!
+Her helbreder vi Pokémonene dine helt gratis.
+
+[pokemon_center_by_2_guest]
+Jeg tar alltid en pause her før jeg drar videre. Det er så fredelig!
+
+[mart_by_2_clerk]
+Velkommen til Pokémarten!
+Vi selger Potion, Antidote og Pokéballer.
+
+[mart_by_2_customer]
+Pokéballer er billige her! Jeg kjøper ti om gangen.
+
+[npc_house_by_2_a_old_man]
+Pokémon som er glade i treneren sin, kjemper ekstra godt. Vær snill mot dine!
+
+[npc_house_by_2_a_boy]
+Bestefar forteller alltid om de gamle dager. Han har mange historier!
+
+[npc_house_by_2_b_man]
+Hvert angrep kan bare brukes et visst antall ganger. Hvil på Pokémon-senteret, så fylles de opp igjen!
+
+[npc_house_by_2_b_kid]
+Når jeg blir stor, skal jeg bli den beste Pokémon-treneren i hele verden!
+
+[museum_1f_receptionist]
+Velkommen til museet! Her kan du lære om Pokémonenes historie.
+
+[museum_1f_scientist]
+Disse fossilene er flere tusen år gamle! Tenk hvilke Pokémon som levde den gang.
+
+[museum_1f_old_man]
+Jeg kommer hit hver eneste dag. Jeg blir aldri lei av utstillingene.
+
+[museum_2f_scientist]
+Her oppe viser vi fram verdensrommet. Noen tror at visse Pokémon kom fra stjernene!
+
+[museum_2f_visitor]
+Se på den steinen! Den skal visstnok ha falt ned fra himmelen.
+
+[gym_by_2_leader]
+Jeg er gymlederen her. Kom tilbake når du føler deg klar for en ordentlig kamp!
+
+[gym_by_2_trainer]
+Du må slå meg før du får utfordre gymlederen!
+
+[gym_by_2_guide]
+Hei, fremtidige mester!
+Gymlederen her er tøff. Sørg for at Pokémonene dine er godt trent før du utfordrer!
+
+# ---------- Route 3 ----------
+
+[route_3_bug_catcher_1]
+Insekt-Pokémon er de beste! Det kan ingen få meg til å tro noe annet om.
+
+[route_3_youngster_1]
+Jeg har ventet her hele dagen på noen å kjempe mot!
+
+[route_3_lass_1]
+Pokémonen min er så søt! Men den biter litt.
+
+[route_3_bug_catcher_2]
+Jeg fanget denne i skogen. Den er mye sterkere nå!
+
+[route_3_youngster_2]
+Fjellet der borte har en grotte. Det sies at den er full av Pokémon!
+
+[route_3_lass_2]
+Jeg er på vei til Pokémon-senteret. Pokémonene mine er helt utslitt!
+
+[route_3_bug_catcher_3]
+Vet du hva det beste med insekt-Pokémon er? Alt!
+
+# ---------- Inngang gruve ----------
+
+[inngang_gruve_woman]
+Grotta der borte er mørk og lang. Ta en pause på Pokémon-senteret før du går inn!
+
+[inngang_gruve_lass]
+Det sies at det bor Pokémon som graver tunneler inne i fjellet.
+
+[pokemon_center_inngang_gruve_nurse]
+Velkommen til Pokémon-senteret!
+Her helbreder vi Pokémonene dine helt gratis.
+
+[pokemon_center_inngang_gruve_guest]
+Jeg har vært gjennom grotta én gang. Aldri igjen!
+
+# ---------- Gruve ----------
+
+[gruve_hiker]
+Fortsett bare rett fram, så kommer du ut på andre siden til slutt!
+
+# ---------- Utgang gruve ----------
+
+[utgang_gruve_hiker]
+Velkommen ut i dagslyset! Kom du gjennom hele grotta?
+
+[utgang_gruve_pokemaniac]
+Jeg samler på sjeldne Pokémon! Har du sett noen spesielle i det siste?
+
+[pokemon_center_utgang_gruve_nurse]
+Velkommen til Pokémon-senteret!
+Her helbreder vi Pokémonene dine helt gratis.
+
+[pokemon_center_utgang_gruve_guest]
+Det er så godt å komme seg ut av grotta. Pokémonene mine trengte virkelig en hvil!
+
+# ---------- Route 4 ----------
+
+[route_4_swimmer_1]
+Vannet er perfekt i dag! Hopp uti!
+
+[route_4_swimmer_2]
+Jeg har svømt helt fra den andre siden av broen!
+
+[route_4_fisher]
+Jeg har ikke fått napp på hele dagen... Men det gjør ingenting. Jeg liker å sitte her.
+
+[route_4_swimmer_3]
+Pass deg for vann-Pokémon! De dukker opp når du minst venter det.
+
+# ---------- Gullskogen ----------
+
+[gullskogen_girl]
+Denne skogen er så vakker! Det føles nesten magisk her inne.
+
+[gullskogen_hiker]
+Jeg har vandret i mange skoger, men ingen som denne.

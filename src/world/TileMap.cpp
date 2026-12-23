@@ -51,6 +51,7 @@ bool TileMap::loadFromFile(const std::string& path) {
     m_aboveRows.assign(m_height, sf::VertexArray(sf::PrimitiveType::Triangles)); // one empty array per row
     //claude solution for above-layer rows done
     m_warps.clear(); // emtpy warps
+    m_npcSpawns.clear(); // emtpy npcs
 
     const unsigned int columnCount = tileset.getColumnCount();
 
@@ -139,6 +140,31 @@ bool TileMap::loadFromFile(const std::string& path) {
             }
 
         } else if (layer->getType() == tmx::Layer::Type::Object){
+            if (layer->getName() == "NPCs") {
+                for (const auto& object : layer->getLayerAs<tmx::ObjectGroup>().getObjects()) {
+                    NpcSpawn npc;
+
+                    // same as warps: top-left pixel position / tile size = tile
+                    const tmx::Vector2f pos = object.getPosition();
+                    npc.tile.x = static_cast<int>(pos.x / m_tileSize);
+                    npc.tile.y = static_cast<int>(pos.y / m_tileSize);
+
+                    for (const auto& prop : object.getProperties()) {
+                        if (prop.getName() == "id") npc.id = prop.getStringValue();
+                        else if (prop.getName() == "sprite") npc.sprite_path = prop.getStringValue();
+                        else if (prop.getName() == "facing") npc.facing = stringToDirection(prop.getStringValue());
+                    }
+
+                    if (npc.sprite_path.empty()) {
+                        std::cerr << "TileMap: npc '" << npc.id << "' has no sprite, skipping\n";
+                        continue;
+                    }
+
+                    m_npcSpawns.push_back(npc);
+                }
+                continue;
+            }
+
             if (layer->getName() != "Warps") continue;
 
             for (const auto& object : layer->getLayerAs<tmx::ObjectGroup>().getObjects()) {
@@ -199,6 +225,10 @@ const Warp* TileMap::findWarpAt(sf::Vector2i tile) const {
         }
     }
     return nullptr;
+}
+
+const std::vector<NpcSpawn>& TileMap::getNpcSpawns() const {
+    return m_npcSpawns;
 }
 
 

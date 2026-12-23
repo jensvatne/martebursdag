@@ -100,14 +100,14 @@
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="route_1_mart_clerk"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/mart_clerk.png"/>
    </properties>
   </object>
   <object id="8" name="route_1_youngster" type="npc" x="256" y="208" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="route_1_youngster"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/youngster.png"/>
    </properties>
   </object>
  </objectgroup>

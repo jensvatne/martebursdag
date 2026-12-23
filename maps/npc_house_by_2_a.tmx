@@ -30,14 +30,14 @@
    <properties>
     <property name="facing" value="right"/>
     <property name="id" value="npc_house_by_2_a_old_man"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/old_man.png"/>
    </properties>
   </object>
   <object id="3" name="npc_house_by_2_a_boy" type="npc" x="128" y="64" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="npc_house_by_2_a_boy"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/boy.png"/>
    </properties>
   </object>
  </objectgroup>

@@ -86,14 +86,14 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="gullskogen_girl"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/girl.png"/>
    </properties>
   </object>
   <object id="5" name="gullskogen_hiker" type="npc" x="224" y="352" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="gullskogen_hiker"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/hiker.png"/>
    </properties>
   </object>
  </objectgroup>

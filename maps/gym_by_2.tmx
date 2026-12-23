@@ -37,21 +37,21 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="gym_by_2_leader"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/gym_leader_2.png"/>
    </properties>
   </object>
   <object id="3" name="gym_by_2_trainer" type="npc" x="96" y="144" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="gym_by_2_trainer"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/camper.png"/>
    </properties>
   </object>
   <object id="4" name="gym_by_2_guide" type="npc" x="128" y="208" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="gym_by_2_guide"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/gym_guide.png"/>
    </properties>
   </object>
  </objectgroup>

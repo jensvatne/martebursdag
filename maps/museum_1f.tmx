@@ -57,21 +57,21 @@
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="museum_1f_receptionist"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/receptionist.png"/>
    </properties>
   </object>
   <object id="6" name="museum_1f_scientist" type="npc" x="400" y="64" width="16" height="16">
    <properties>
     <property name="facing" value="right"/>
     <property name="id" value="museum_1f_scientist"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/scientist.png"/>
    </properties>
   </object>
   <object id="7" name="museum_1f_old_man" type="npc" x="112" y="80" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="museum_1f_old_man"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/old_man_2.png"/>
    </properties>
   </object>
  </objectgroup>

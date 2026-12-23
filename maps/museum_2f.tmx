@@ -30,14 +30,14 @@
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="museum_2f_scientist"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/scientist.png"/>
    </properties>
   </object>
   <object id="3" name="museum_2f_visitor" type="npc" x="48" y="128" width="16" height="16">
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="museum_2f_visitor"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/woman_2.png"/>
    </properties>
   </object>
  </objectgroup>

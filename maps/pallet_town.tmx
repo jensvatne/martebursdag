@@ -99,21 +99,21 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="test_npc"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/student.png"/>
    </properties>
   </object>
-  <object id="7" name="pallet_girl" type="npc" x="112" y="208" width="16" height="16">
+  <object id="7" name="lise_lotte" type="npc" x="112" y="208" width="16" height="16">
    <properties>
     <property name="facing" value="right"/>
-    <property name="id" value="pallet_girl"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="id" value="lise_lotte"/>
+    <property name="sprite" value="assets/sprites/npcs/lise_lotte.png"/>
    </properties>
   </object>
   <object id="8" name="pallet_tech_man" type="npc" x="288" y="272" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="pallet_tech_man"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/fat_man.png"/>
    </properties>
   </object>
  </objectgroup>

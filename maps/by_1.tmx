@@ -196,35 +196,35 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="by_1_old_man"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/old_man.png"/>
    </properties>
   </object>
   <object id="20" name="by_1_girl" type="npc" x="320" y="160" width="16" height="16">
    <properties>
     <property name="facing" value="right"/>
     <property name="id" value="by_1_girl"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/girl.png"/>
    </properties>
   </object>
   <object id="21" name="by_1_youngster" type="npc" x="528" y="208" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="by_1_youngster"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/youngster.png"/>
    </properties>
   </object>
   <object id="22" name="by_1_man" type="npc" x="560" y="400" width="16" height="16">
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="by_1_man"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/man.png"/>
    </properties>
   </object>
   <object id="23" name="by_1_boy" type="npc" x="144" y="432" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="by_1_boy"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/boy.png"/>
    </properties>
   </object>
  </objectgroup>

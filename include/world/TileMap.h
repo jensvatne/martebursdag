@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include "world/Warp.h"
+#include "world/NPC.h"
 
 class TileMap {
     public:
@@ -21,6 +22,8 @@ class TileMap {
 
         const Warp* findWarpAt(sf::Vector2i tile) const; // find the warp
 
+        const std::vector<NpcSpawn>& getNpcSpawns() const;
+
     private:
         sf::Texture m_tilesetTexture;
         std::vector<sf::VertexArray> m_belowLayers; //tile layers with above != true
@@ -29,6 +32,7 @@ class TileMap {
         //claude solution for above-layer rows done
         std::vector<bool> m_collision;
         std::vector<Warp> m_warps;
+        std::vector<NpcSpawn> m_npcSpawns;
         
         unsigned int m_tileSize = 0;
         unsigned int m_width = 0;

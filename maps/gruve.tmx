@@ -110,7 +110,7 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="gruve_hiker"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/hiker.png"/>
    </properties>
   </object>
  </objectgroup>

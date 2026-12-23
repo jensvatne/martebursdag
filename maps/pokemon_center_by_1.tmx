@@ -31,14 +31,14 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="pokemon_center_by_1_nurse"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/nurse.png"/>
    </properties>
   </object>
   <object id="3" name="pokemon_center_by_1_guest" type="npc" x="48" y="96" width="16" height="16">
    <properties>
     <property name="facing" value="right"/>
     <property name="id" value="pokemon_center_by_1_guest"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/woman.png"/>
    </properties>
   </object>
  </objectgroup>

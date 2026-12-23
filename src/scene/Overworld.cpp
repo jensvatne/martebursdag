@@ -1,4 +1,6 @@
 #include "scene/Overworld.h"
+#include "scene/IntroScene.h" //claude: intro
+#include "scene/DialogueScene.h" //claude: dialogue
 #include <utility>
 #include <iostream>
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
@@ -7,24 +9,34 @@
 #include <cstdint>
 //claude solution for fade to black done
 
-Overworld::Overworld(const std::string& filepath) :
+Overworld::Overworld(const std::string& filepath, sf::Vector2i start_tile, direction start_facing) : //claude: intro (added start tile and facing)
     m_player_texture{"assets/sprites/players/marte/walk.png"}, //claude to toggle outfits
     m_player_winter_texture{"assets/sprites/players/marte/walk_winter.png"}, //claude to toggle outfits
-    m_player{sf::Vector2i(12, 10), DOWN, 16, m_player_texture}
+    m_player{start_tile, start_facing, 16, m_player_texture} //claude: intro (uses the start tile and facing)
 {
     m_tilemap.loadFromFile(filepath);
+    spawnNpcs();
     updateCamera();
 }
 
-void Overworld::handleEvent(const sf::Event& event) { //claude to toggle outfits
-    const auto* key = event.getIf<sf::Event::KeyPressed>(); //claude to toggle outfits
-    if (!key || key->code != sf::Keyboard::Key::Tab) return; //claude to toggle outfits
-    if (m_player.isMoving() || m_changing_outfit || m_fade_phase != FadePhase::None) return; //claude to toggle outfits //claude: fade to black (added the fade check)
-    m_changing_outfit = true; //claude to toggle outfits
-    m_outfit_swapped = false; //claude to toggle outfits
-    m_outfit_timer = 0.f; //claude to toggle outfits
-    m_facing_before_change = m_player.getFacing(); //claude to toggle outfits
-};
+void Overworld::handleEvent(const sf::Event& event) {
+    const auto* key = event.getIf<sf::Event::KeyPressed>();
+    if (!key) return;
+    if (m_player.isMoving() || m_changing_outfit || m_fade_phase != FadePhase::None) return;
+
+    if (key->code == sf::Keyboard::Key::Tab) { //claude to toggle outfits 
+        m_changing_outfit = true; //claude to toggle outfits
+        m_outfit_swapped = false; //claude to toggle outfits
+        m_outfit_timer = 0.f; //claude to toggle outfits
+        m_facing_before_change = m_player.getFacing(); //claude to toggle outfits
+        return;
+    }
+
+    // A button: spacebar, with Enter and Space as extras  
+    if (key->code == sf::Keyboard::Key::Space || key->code == sf::Keyboard::Key::Enter) {
+        interact();
+    }
+}
 
 // spins the player in place and swaps the outfit halfway through //claude to toggle outfits
 void Overworld::updateOutfitChange(sf::Time dt) { //claude to toggle outfits
@@ -73,8 +85,60 @@ void Overworld::updateHeldDirections() {
     }
 }
 
+void Overworld::spawnNpcs() {
+    m_npcs.clear();
+
+    for (const auto& spawn : m_tilemap.getNpcSpawns()) {
+        auto it = m_npc_textures.find(spawn.sprite_path);
+
+        if (it == m_npc_textures.end()) {
+            sf::Texture texture;
+            if (!texture.loadFromFile(spawn.sprite_path)) {
+                std::cerr << "Overworld: failed to load npc sprite " << spawn.sprite_path << " for '" << spawn.id << "', skiping\n";
+                continue;
+            }
+            it = m_npc_textures.emplace(spawn.sprite_path, std::move(texture)).first;
+        }
+        m_npcs.push_back(Npc{spawn.id, GridActor(spawn.tile, spawn.facing, m_tilemap.getTileSize(), it->second)});
+    }
+}
+
+void Overworld::interact() {
+    const sf::Vector2i facing_tile = m_player.getPosition() + directionToOffset(m_player.getFacing());
+
+    for (auto& npc: m_npcs) {
+        if (npc.actor.getPosition() == facing_tile) {
+            npc.actor.setFacing(oppositeDirection(m_player.getFacing()));
+            //claude: npc dialogue (this NPC's lines, or a placeholder if it has none)
+            const auto found = m_dialogue.find(npc.id);
+            if (found != m_dialogue.end()) {
+                m_pending_dialogue = found->second;
+            } else {
+                m_pending_dialogue = std::vector<std::string>{"Hei! Jeg er " + npc.id + "."};
+            }
+            //claude: npc dialogue done
+            return;
+        }
+    }
+};
+
 // claude løsning under -----------------------------------------------------------------------
 SceneTransition Overworld::update(sf::Time dt) {
+    //claude: intro
+    // debug: holding 1, 2 and 3 together plays the intro
+    using Key = sf::Keyboard::Key;
+    if (sf::Keyboard::isKeyPressed(Key::Num1) && sf::Keyboard::isKeyPressed(Key::Num2) && sf::Keyboard::isKeyPressed(Key::Num3)) {
+        return {SceneAction::Replace, std::make_unique<IntroScene>()};
+    }
+    //claude: intro done
+
+    //claude: dialogue (open the text box asked for by interact)
+    if (m_pending_dialogue) {
+        std::vector<std::string> lines = std::move(*m_pending_dialogue);
+        m_pending_dialogue.reset();
+        return {SceneAction::Push, std::make_unique<DialogueScene>(lines)};
+    }
+    //claude: dialogue done
     updateHeldDirections(); // every frame, so presses during a step are tracked in order
     if (m_fade_phase != FadePhase::None) updateFade(dt); //claude: fade to black
     else if (m_changing_outfit) updateOutfitChange(dt); //claude to toggle outfits //claude: fade to black (added 'else')
@@ -106,6 +170,9 @@ SceneTransition Overworld::update(sf::Time dt) {
 
     bool was_moving = m_player.isMoving();
     m_player.update(dt);
+    for (auto& npc : m_npcs) {
+        npc.actor.update(dt);
+    }
     if (was_moving && !m_player.isMoving()) checkForWrap();
 
     updateCamera();
@@ -121,20 +188,38 @@ SceneTransition Overworld::update(sf::Time dt) {
 void Overworld::draw(sf::RenderTarget& target) const {
     target.setView(m_camera.getView());
 
-    //claude solution for above-layer rows
-    // the player's row; while walking, the smaller of current and target row,
-    // so walking into a bed or chair is covered during the step, not just on arrival
-    int playerRow = m_player.getPosition().y;
-    if (m_player.isMoving()) {
-        playerRow = std::min(playerRow, m_player.getTargetTile().y);
+    // y-sorting: an actor's row is its tile row; while walking, the smaller of
+    // current and target row (same rule the player used before)
+    auto sortRow = [](const GridActor& actor) {
+        int row = actor.getPosition().y;
+        if (actor.isMoving()) {
+            row = std::min(row, actor.getTargetTile().y);
+        }
+        return row;
+    };
+
+    // every actor to draw, sorted by feet position: further south is drawn later
+    std::vector<const GridActor*> actors;
+    actors.push_back(&m_player);
+    for (const auto& npc : m_npcs) {
+        actors.push_back(&npc.actor);
     }
-    const int mapRows = static_cast<int>(m_tilemap.getHeightInTiles());
-    //claude solution for above-layer rows done
+    std::stable_sort(actors.begin(), actors.end(), [](const GridActor* a, const GridActor* b) {
+        return a->getPixelPosition().y < b->getPixelPosition().y;
+    });
 
     m_tilemap.drawBelow(target);
-    m_tilemap.drawAboveRows(target, 0, playerRow);        // above tiles north of the player: behind them //claude: above-layer rows
-    target.draw(m_player);
-    m_tilemap.drawAboveRows(target, playerRow, mapRows);  // same row or further south: over them //claude: above-layer rows (replaced drawAbove)
+
+    // row by row, north to south: the row's actors, then the row's above tiles
+    const int mapRows = static_cast<int>(m_tilemap.getHeightInTiles());
+    for (int row = 0; row < mapRows; ++row) {
+        for (const GridActor* actor : actors) {
+            if (sortRow(*actor) == row) {
+                target.draw(*actor);
+            }
+        }
+        m_tilemap.drawAboveRows(target, row, row + 1);
+    }
 
     //claude solution for fade to black
     if (m_fade_phase != FadePhase::None) {
@@ -162,8 +247,15 @@ void Overworld::tryMoveActor(GridActor& actor, direction dir) {
 };
 
 bool Overworld::isBlocked(sf::Vector2i tile) const {
-    return m_tilemap.isSolid(tile); // later: also check NPC positions and target tiles
-};
+    if (m_tilemap.isSolid(tile)) return true;
+
+    for (const auto& npc : m_npcs) {
+        if (npc.actor.getPosition() == tile || npc.actor.getTargetTile() == tile) {
+            return true;
+        }
+    }
+    return false;
+}
 
 void Overworld::updateCamera() {
     float tile_size = static_cast<float>(m_tilemap.getTileSize());
@@ -200,6 +292,7 @@ void Overworld::performWarp() {
         return; // fade back in on the old map //claude: fade to black (comment only)
     }
     m_tilemap = std::move(new_map);
+    spawnNpcs();
 
     m_player.setTilePosition(warp.target_tile);
     m_player.setFacing(warp.facing);

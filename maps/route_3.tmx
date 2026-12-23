@@ -128,49 +128,49 @@
    <properties>
     <property name="facing" value="right"/>
     <property name="id" value="route_3_bug_catcher_1"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
   </object>
   <object id="14" name="route_3_youngster_1" type="npc" x="416" y="128" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="route_3_youngster_1"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/youngster.png"/>
    </properties>
   </object>
   <object id="15" name="route_3_lass_1" type="npc" x="544" y="176" width="16" height="16">
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="route_3_lass_1"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/lass.png"/>
    </properties>
   </object>
   <object id="16" name="route_3_bug_catcher_2" type="npc" x="720" y="160" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="route_3_bug_catcher_2"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
   </object>
   <object id="17" name="route_3_youngster_2" type="npc" x="928" y="96" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="route_3_youngster_2"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/youngster.png"/>
    </properties>
   </object>
   <object id="18" name="route_3_lass_2" type="npc" x="1056" y="192" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="route_3_lass_2"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/lass.png"/>
    </properties>
   </object>
   <object id="19" name="route_3_bug_catcher_3" type="npc" x="1200" y="208" width="16" height="16">
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="route_3_bug_catcher_3"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
   </object>
  </objectgroup>

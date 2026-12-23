@@ -29,6 +29,10 @@ add_executable(martebursdag
     src/world/Camera.cpp # claude: build the Camera source file
     src/scene/SceneStack.cpp
     src/scene/Overworld.cpp
+    src/scene/IntroScene.cpp # claude: intro
+    src/ui/TextBox.cpp # claude: intro
+    src/scene/DialogueScene.cpp # claude: dialogue
+    src/world/Dialogue.cpp # claude: npc dialogue
 )
 
 target_include_directories(martebursdag PRIVATE include)

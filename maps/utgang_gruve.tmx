@@ -85,14 +85,14 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="utgang_gruve_hiker"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/hiker.png"/>
    </properties>
   </object>
   <object id="7" name="utgang_gruve_pokemaniac" type="npc" x="192" y="384" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="utgang_gruve_pokemaniac"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/pokemaniac.png"/>
    </properties>
   </object>
  </objectgroup>

@@ -11,6 +11,16 @@ sf::Vector2i directionToOffset(direction dir) {
     return sf::Vector2i(0,0); //fallback
 }
 
+direction oppositeDirection(direction dir) {
+    switch (dir) {
+        case UP: return DOWN;
+        case DOWN: return UP;
+        case LEFT: return RIGHT;
+        case RIGHT: return LEFT;
+    }
+    return DOWN;
+}
+
 static int directionToRow(direction dir) {
     switch (dir) {
         case DOWN: return 0;

@@ -30,14 +30,14 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="mart_by_2_clerk"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/mart_clerk.png"/>
    </properties>
   </object>
   <object id="3" name="mart_by_2_customer" type="npc" x="80" y="80" width="16" height="16">
    <properties>
     <property name="facing" value="right"/>
     <property name="id" value="mart_by_2_customer"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/man.png"/>
    </properties>
   </object>
  </objectgroup>

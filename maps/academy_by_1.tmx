@@ -30,14 +30,14 @@
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="academy_by_1_student"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/student.png"/>
    </properties>
   </object>
   <object id="3" name="academy_by_1_girl" type="npc" x="128" y="48" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="academy_by_1_girl"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/lass.png"/>
    </properties>
   </object>
  </objectgroup>

@@ -88,28 +88,28 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="route_4_swimmer_1"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/swimmer.png"/>
    </properties>
   </object>
   <object id="9" name="route_4_swimmer_2" type="npc" x="720" y="144" width="16" height="16">
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="route_4_swimmer_2"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/swimmer.png"/>
    </properties>
   </object>
   <object id="10" name="route_4_fisher" type="npc" x="1056" y="208" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="route_4_fisher"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/fisher.png"/>
    </properties>
   </object>
   <object id="11" name="route_4_swimmer_3" type="npc" x="1248" y="144" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="route_4_swimmer_3"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/swimmer.png"/>
    </properties>
   </object>
  </objectgroup>

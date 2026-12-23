@@ -10,6 +10,8 @@ enum direction {
 
 sf::Vector2i directionToOffset(direction dir); //claude løsning jeg tror funker bra
 
+direction oppositeDirection(direction dir);
+
 class GridActor : public sf::Drawable {
     public:
         GridActor(sf::Vector2i tile_position,  

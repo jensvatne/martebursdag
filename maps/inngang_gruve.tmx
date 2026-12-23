@@ -113,14 +113,14 @@
    <properties>
     <property name="facing" value="right"/>
     <property name="id" value="inngang_gruve_woman"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/woman.png"/>
    </properties>
   </object>
   <object id="12" name="inngang_gruve_lass" type="npc" x="240" y="208" width="16" height="16">
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="inngang_gruve_lass"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/lass.png"/>
    </properties>
   </object>
  </objectgroup>

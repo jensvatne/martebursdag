@@ -35,28 +35,28 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="professor"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/professor.png"/>
    </properties>
   </object>
   <object id="3" name="lab_aide_1" type="npc" x="32" y="160" width="16" height="16">
    <properties>
     <property name="facing" value="right"/>
     <property name="id" value="lab_aide_1"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/scientist.png"/>
    </properties>
   </object>
   <object id="4" name="lab_aide_2" type="npc" x="176" y="160" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="lab_aide_2"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/scientist.png"/>
    </properties>
   </object>
   <object id="5" name="lab_aide_3" type="npc" x="176" y="64" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="lab_aide_3"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/scientist.png"/>
    </properties>
   </object>
  </objectgroup>

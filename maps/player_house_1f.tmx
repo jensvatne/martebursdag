@@ -39,7 +39,7 @@
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="mom"/>
-    <property name="sprite" value="assets/sprites/players/leaf/walk.png"/>
+    <property name="sprite" value="assets/sprites/npcs/mom.png"/>
    </properties>
   </object>
  </objectgroup>

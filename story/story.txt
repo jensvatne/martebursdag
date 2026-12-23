@@ -1,0 +1,129 @@
+Dersom jeg har skrivefeil, rett opp det.
+
+Jeg går ut ifra at du vet hvordan pokemon fire red spillet er, og hva introen
+og resten av gameplayet er. 
+
+starten av spillet:
+Intro med proffesor oak, bare at navnet er Thomas de Lange Wenneck, men kalt
+professor Wenneck.
+Han sier:
+
+Hei der! Godt å møte deg!
+
+Jeg har ikke sett deg før her...
+Velkommen til denne Pokémon-verdenen!
+
+Jeg er Thomas de Lange Wenneck, men du kan kalle meg for professor Wenneck.
+
+Denne verdenen... 
+(pokemon ball med en pokemon som hopper ut)
+...er bebodd av små finurlige dyr vi kaller for Pokémon!
+
+For noen er Pokémon kjeledyr.
+Andre bruker dem til kjemping!
+
+Jeg?
+Jeg studerer Pokémon som de utrolige dyrene de er.
+(pokemon går inn i pokeball igjen)
+
+(går over til Marte (uten lue og votter))
+Marte!
+
+Ditt helt egne Pokémon eventyr begynner nå! 
+
+Lykke til:)
+(Marte krymper og skjerm går i sort)
+
+Spawner i andre etasje i eget hus, foran TVen.
+
+
+
+Pallet town:
+historie:----------
+Labben er stengt, og åpner bare dersom spilleren prøver å gå opp til 
+route 1.
+Dersom spilleren prøver å gå til route 1, så kommer dialogboks.
+Professoren: STOOOPP!!!
+Professoren kommer løpende og stopper spilleren. 
+Professoren: Du kan ikke gå ut i verden uten en egen Pokémon! Kom her og bli med meg,
+så skal jeg vise deg noe.
+Professoren går nedover mot labben, og spilleren følger etter (animert, ikke spillbart)
+Begge går inn i labben. Professoren går opp til toppen der han står til vanligvis. 
+Når spilleren går opp og snakker med han så sier kommer dialog:
+Professoren: Se her Marte! Her har vi tre pokeballer. 
+I hver pokeball gjemmer det seg en pokemon.
+I mine unge dager var jeg en seriøs pokemon trener, men nå som jeg har blitt eldre
+har jeg bare disse tre pokemonene igjen. 
+Du kan få én! Kom igjen og velg!
+
+Når man går bort til de tre pokeballene kan man se hva som er inni.
+Hver gang man ser på en/interacter med en så sier professoren:
+Professoren: Hm! "pokemon" er ditt valg! Et godt valg. Er du sikker?
+
+Så kan man trykke ja eller nei.
+
+Etter man har valgt en pokemon så sier professoren noe spesifikt om 
+pokemonen man har valgt, som feks denne er energisk, du bør være tolmodig.
+
+Så spør spillet om man ønsker å gi pokemonen et navn.
+
+Hvis man snakker med Oak nå så sier han noe tull som at pokemon er 
+fine dyr og man må behandle dem godt ellerno.
+-------
+
+
+NPCs i pallet town:
+Mor heter Marianne, sier vanlig mor dialog fra spillet
+Hun som står ute i blomstene heter Lise Lotte. Hun sier Hei Marte! 
+dersom man snakker med henne
+I nabohuset så bor det en baby som heter Oleanne, moren til babyen (som også er
+søsteren til hovedpersonen) Henrikke, og faren som heter snorre. De sier 
+bare noe hyggelig som hei Marte, så fin pokemon du har, eller lykke til
+ellerno. Babyen kan si "abilobi popilabi"
+
+Resten av NPCs kan si noe som jeg har en veldig kul pokemon! eller annet tull
+
+
+NPCs route 1:
+
+NPC 1: 
+Når den ser deg gå forbi så reagerer den, du stopper, og den løper bort til deg.
+"Hei! Jeg ser det er første gang du går i høyt gress! Ta denne! (gir spiller potion)
+Pass på at hver gang du går foran en pokemon trener, så utfordrer de deg til kamp!
+Dersom du ikke vil slåss må du nok unngå dem,
+men iblandt er det lurt å ta imot utfordringen, slik at pokemonen din blir sterkere!
+Neste gang du snakker med denne NPCen så sier den, su kan bruke potion for å 
+gi pokemonen din mer liv! og Pass på at hver gang du går foran en pokemon trener, så utfordrer de deg til kamp!
+Dersom du ikke vil slåss må du nok unngå dem,
+men iblandt er det lurt å ta imot utfordringen, slik at pokemonen din blir sterkere!
+
+NPC 2 (trener, skal se mot venstre så den er uungåelig):
+Stopper deg og sier:
+"Hehehe, jeg har fanget mange insektpokemon, og skal bruke dem til å knuse
+dine pokemon"
+Etter man slår denne treneren sier han at han må gå til pokecenteret,
+det hvite huset med et rødt tak, for å gratis heale pokemonene sine.
+
+
+
+By 1:
+Når man ankommer By 1, så kan man ikke gå nordover forbi de NPcene.
+Der skal det stå en snorlax som sover, og når man snakker med
+dem så skal de si at det er en stor pokemon i veien som sover!
+De har ingen anelse hvordan man skal vekke den, og de kommer seg 
+ikke forbi! De skal også si at den som klarer å vekke den kanskje
+kan fange den også.
+
+Derfor må man altså gå på den veien til venstre istedenfor. 
+
+Inni byen sp skal det være noen NPCs, og de skal bare si random 
+pokemon facts, som kan hjelpe treneren gjennom spillet 
+(sånn som i vanlig pokemon). De kan si det samme hver gang man snakker med dem.
+
+Pokecenteret og pokemarten skal funke som i vanlige spill.
+Der pokemarten selger potions, antidote og pokeballer.
+
+Gymen i byen skal være bare et rom, med en person som sier at 
+gymlederen Jens har dratt hjem, fordi gymmen ble ranet. Den skal også
+si at du må gjerne dra å hjelpe han, og at han bor til venstre for 
+byen man er i nå.

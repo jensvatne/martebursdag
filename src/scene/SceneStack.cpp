@@ -48,12 +48,20 @@ void SceneStack::frameTick(sf::Time dt) {
 }
 
 void SceneStack::draw(sf::RenderTarget& target) const {
-    for (int i = m_scenes.size() - 1; i >= 0; i-- ) {
-        m_scenes.at(i)->draw(target);
-        if (m_scenes.at(i)->blocksDrawBelow()) {
-            break;
-        }
+    //claude: dialogue (draw bottom-up)
+    if (m_scenes.empty()) return;
+
+    // walk down from the top to the lowest scene that should be drawn
+    std::size_t first = m_scenes.size() - 1;
+    while (first > 0 && !m_scenes[first]->blocksDrawBelow()) {
+        first--;
     }
+
+    // draw from there up to the top, so the top scene ends up in front
+    for (std::size_t i = first; i < m_scenes.size(); i++) {
+        m_scenes[i]->draw(target);
+    }
+    //claude: dialogue (draw bottom-up) done
 }
 
 bool SceneStack::shouldQuit() const {
