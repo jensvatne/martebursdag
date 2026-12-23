@@ -98,6 +98,13 @@ class Pokemon {
         void evolveInto(const std::string& species, Type type_1, Type type_2, const BaseStats& base_stats);
         //claude: exp done
 
+        //claude: more moves
+        // Transform: types, stats (not HP), stat stages and moves (5 PP each) become the target's
+        void transformInto(const Pokemon& target);
+        // back to itself after Transform: types and moves from `original`, stats recalculated (HP lost stays)
+        void undoTransform(const Pokemon& original);
+        //claude: more moves done
+
     private:
         //claude: ivs evs natures
         void computeStats();        // fills m_calculatedStats from base stats, IVs, EVs, nature and level

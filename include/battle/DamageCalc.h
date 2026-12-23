@@ -5,6 +5,7 @@
 #include "misc/Type.h"
 
 bool isCrit(bool highCrit);
+bool isCritAtStage(int stage); // Fire Red's table: stage 0 = 1/16, 1 = 1/8, 2 = 1/4, 3 = 1/3, 4+ = 1/2 //claude: more moves
 
 int damageCalculator(int power,
     Category category,

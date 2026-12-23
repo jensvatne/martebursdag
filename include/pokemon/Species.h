@@ -17,6 +17,7 @@ struct SpeciesData {
     EVs ev_yield{};                 // EVs it gives when beaten
     int catch_rate = 0;             // 3-255, higher = easier
     double female_percent = 50.0;   // chance to be female; -1 = genderless
+    double weight_kg = 0.0;         // used by Low Kick; 0 = unknown //claude: more moves
 };
 
 // The species with this name, or nullptr if it isn't in the data file.

@@ -149,7 +149,7 @@ Leech Life,Bug,Physical,20,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0
 Lovely Kiss,Normal,Status,-1,75,10,Asleep,100,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,None,0,false,0
 Bubble,Water,Special,20,100,30,None,0,false,Speed,-1,10,false,None,0,0,false,0,0,0,false,false,0,None,0,false,0
 Spore,Grass,Status,-1,100,15,Asleep,100,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,None,0,false,0
-Splash,Normal,Status,-1,-1,40,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,None,0,false,0
+Splash,Normal,Status,-1,-1,40,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Splash,0,false,0
 Acid Armor,Poison,Status,-1,-1,40,None,0,false,Defense,2,100,true,None,0,0,false,0,0,0,false,false,0,None,0,false,0
 Crabhammer,Water,Physical,90,85,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,true,0,None,0,false,0
 Hyper Fang,Normal,Physical,80,90,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,10,None,0,false,0
@@ -203,3 +203,92 @@ Dragon Claw,Dragon,Physical,80,100,15,None,0,false,None,0,0,false,None,0,0,false
 Mud Shot,Ground,Special,55,95,15,None,0,false,Speed,-1,100,false,None,0,0,false,0,0,0,false,false,0,None,0,false,0
 Covet,Normal,Physical,40,100,40,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,None,0,false,0
 Magical Leaf,Grass,Special,60,-1,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,true,false,0,None,0,false,0
+
+
+# ---- Fire Red moves used by the level-up learnsets (data/learnsets.txt) ----
+# Power, accuracy, PP and effects from Fire Red; physical/special is the modern per-move split.
+# Only moves whose effect the battle engine does are here.
+Double Slap,Normal,Physical,15,85,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0
+Comet Punch,Normal,Physical,18,85,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0
+Pay Day,Normal,Physical,40,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,None,0,false,0
+Guillotine,Normal,Physical,1,30,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,OHKO,0,false,0
+Whirlwind,Normal,Status,-1,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Roar,-6,false,0
+Fly,Flying,Physical,70,95,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,SemiInvulnerable,0,false,0
+Bind,Normal,Physical,15,75,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Trap,0,false,0
+Double Kick,Fighting,Physical,30,100,30,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,DoubleHit,0,false,0
+Jump Kick,Fighting,Physical,70,95,25,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,CrashOnMiss,0,false,0
+Fury Attack,Normal,Physical,15,85,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0
+Horn Drill,Normal,Physical,1,30,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,OHKO,0,false,0
+Wrap,Normal,Physical,15,85,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Trap,0,false,0
+Thrash,Normal,Physical,90,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Rampage,0,false,0
+Twineedle,Bug,Physical,25,100,20,Poisoned,20,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,DoubleHit,0,false,0
+Pin Missile,Bug,Physical,14,85,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0
+Roar,Normal,Status,-1,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Roar,-6,false,0
+Sonic Boom,Normal,Special,20,90,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,FixedDamage,0,false,0
+Disable,Normal,Status,-1,55,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Disable,0,false,0
+Mist,Ice,Status,-1,-1,30,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Mist,0,false,0
+Psybeam,Psychic,Special,65,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,None,0,true,10
+Hyper Beam,Normal,Special,150,90,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Recharge,0,false,0
+Low Kick,Fighting,Physical,1,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,LowKick,0,false,0
+Seismic Toss,Fighting,Physical,1,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,LevelDamage,0,false,0
+Leech Seed,Grass,Status,-1,90,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,LeechSeed,0,false,0
+Solar Beam,Grass,Special,120,100,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,TwoTurn,0,false,0
+Petal Dance,Grass,Special,70,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Rampage,0,false,0
+Dragon Rage,Dragon,Special,40,100,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,FixedDamage,0,false,0
+Fire Spin,Fire,Special,15,70,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Trap,0,false,0
+Fissure,Ground,Physical,1,30,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,OHKO,0,false,0
+Dig,Ground,Physical,60,100,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,SemiInvulnerable,0,false,0
+Confusion,Psychic,Special,50,100,25,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,None,0,true,10
+Teleport,Psychic,Status,-1,-1,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Teleport,0,false,0
+Night Shade,Ghost,Special,1,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,LevelDamage,0,false,0
+Light Screen,Psychic,Status,-1,-1,30,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,LightScreen,0,false,0
+Haze,Ice,Status,-1,-1,30,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Haze,0,false,0
+Reflect,Psychic,Status,-1,-1,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Reflect,0,false,0
+Focus Energy,Normal,Status,-1,-1,30,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,FocusEnergy,0,false,0
+Self-Destruct,Normal,Physical,200,100,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Explosion,0,false,0
+Clamp,Water,Physical,35,75,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Trap,0,false,0
+Skull Bash,Normal,Physical,100,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,SkullBash,0,false,0
+Spike Cannon,Normal,Physical,20,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0
+High Jump Kick,Fighting,Physical,85,90,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,CrashOnMiss,0,false,0
+Dream Eater,Psychic,Special,100,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,50,false,false,0,DreamEater,0,false,0
+Barrage,Normal,Physical,15,85,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0
+Sky Attack,Flying,Physical,140,90,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,true,30,TwoTurn,0,false,0
+Transform,Normal,Status,-1,-1,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Transform,0,false,0
+Dizzy Punch,Normal,Physical,70,100,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,None,0,true,20
+Explosion,Normal,Physical,250,100,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Explosion,0,false,0
+Fury Swipes,Normal,Physical,18,80,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0
+Bonemerang,Ground,Physical,50,90,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,DoubleHit,0,false,0
+Rest,Psychic,Status,-1,-1,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Rest,0,false,0
+Tri Attack,Normal,Special,80,100,10,None,20,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,TriAttack,0,false,0
+Super Fang,Normal,Physical,1,90,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,SuperFang,0,false,0
+Curse,Ghost,Status,-1,-1,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Curse,0,false,0
+Flail,Normal,Physical,1,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Flail,0,false,0
+Reversal,Fighting,Physical,1,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Flail,0,false,0
+Spite,Ghost,Status,-1,100,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Spite,0,false,0
+Belly Drum,Normal,Status,-1,-1,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,BellyDrum,0,false,0
+Foresight,Normal,Status,-1,100,40,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Foresight,0,false,0
+Bone Rush,Ground,Physical,25,80,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0
+Outrage,Dragon,Physical,90,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Rampage,0,false,0
+False Swipe,Normal,Physical,40,100,40,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,FalseSwipe,0,false,0
+Safeguard,Normal,Status,-1,-1,25,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Safeguard,0,false,0
+Magnitude,Ground,Physical,1,100,30,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Magnitude,0,false,0
+Fake Out,Normal,Physical,40,100,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,100,FakeOut,1,false,0
+Follow Me,Normal,Status,-1,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Fail,3,false,0
+Charge,Electric,Status,-1,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,ChargeUp,0,false,0
+Helping Hand,Normal,Status,-1,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Fail,5,false,0
+Ingrain,Grass,Status,-1,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Ingrain,0,false,0
+Revenge,Fighting,Physical,60,100,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Revenge,-4,false,0
+Yawn,Normal,Status,-1,100,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Yawn,0,false,0
+Endeavor,Normal,Physical,1,100,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Endeavor,0,false,0
+Refresh,Normal,Status,-1,100,20,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Refresh,0,false,0
+Blaze Kick,Fire,Physical,85,90,10,Burned,10,false,None,0,0,false,None,0,0,false,0,0,0,false,true,0,None,0,false,0
+Mud Sport,Ground,Status,-1,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MudSport,0,false,0
+Aromatherapy,Grass,Status,-1,-1,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,HealBell,0,false,0
+Odor Sleuth,Normal,Status,-1,100,40,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Foresight,0,false,0
+Signal Beam,Bug,Special,75,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,None,0,true,10
+Sand Tomb,Ground,Physical,15,70,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,Trap,0,false,0
+Sheer Cold,Ice,Special,1,30,5,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,OHKO,0,false,0
+Icicle Spear,Ice,Physical,10,100,30,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0
+Bounce,Flying,Physical,85,85,5,Paralyzed,30,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,SemiInvulnerable,0,false,0
+Water Sport,Water,Status,-1,100,15,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,WaterSport,0,false,0
+Rock Blast,Rock,Physical,25,80,10,None,0,false,None,0,0,false,None,0,0,false,0,0,0,false,false,0,MultiHit,0,false,0

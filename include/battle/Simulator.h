@@ -3,6 +3,8 @@
 #include "misc/Status.h"
 #include <string> //claude: battle log
 #include <vector> //claude: battle log
+#include <optional> //claude: more moves
+#include "move/Special_effect.h" //claude: more moves
 
 //claude: battle scene
 // one battle message, with both Pokémon's HP at the moment it was written
@@ -28,7 +30,42 @@ struct MoveResult {
     int healing;
     bool status;
     Type moveType;
+    std::string note = "";  // shown right after "X brukte M!" (Magnitude's strength, a one-hit KO) //claude: more moves
+    bool followup = false;  // the 2nd-5th hit of a multi-hit move: no "brukte" or effectiveness text //claude: more moves
 };
+
+//claude: more moves
+// Battle-only state of one side, for the moves that need it. Cleared when a new Pokémon comes out on that
+// side (Simulator::switchedIn), except Reflect, Light Screen, Mist and Safeguard, which protect the side.
+struct SideState {
+    bool seeded = false;                 // Leech Seed
+    int trap_turns = 0;                  // Wrap, Bind, Fire Spin, ...
+    std::string trap_move;
+    int last_move = -1;                  // index of the last move used (Disable, Spite)
+    int disabled_move = -1;
+    int disable_turns = 0;
+    bool focus_energy = false;
+    bool recharging = false;             // after Hyper Beam
+    int locked_move = -1;                // Thrash or a two-turn move: used again next turn without choosing
+    int locked_turns = 0;
+    bool semi_invulnerable = false;      // underground (Dig) or in the air (Fly, Bounce)
+    std::string hidden_by;
+    int reflect_turns = 0;
+    int light_screen_turns = 0;
+    int mist_turns = 0;
+    int safeguard_turns = 0;
+    bool cursed = false;
+    bool identified = false;             // Foresight / Odor Sleuth
+    bool charged = false;                // Charge: the next Electric move is twice as strong
+    bool mud_sport = false;
+    bool water_sport = false;
+    bool ingrain = false;
+    int yawn_turns = 0;
+    bool damaged_this_turn = false;      // Revenge
+    int turns_out = 0;                   // Fake Out only works on the first turn
+    std::optional<Pokemon> before_transform;
+};
+//claude: more moves done
 
 class Simulator {
     public:
@@ -53,8 +90,36 @@ class Simulator {
         bool mustStruggle(Pokemon& pokemon);        // true if no move except index 0 (Struggle) has PP left
         //claude: battle log done
 
+        //claude: more moves
+        void setWildBattle(bool wild);              // Teleport, Roar and Whirlwind end a wild battle; elsewhere they fail
+        bool hasFled() const;                       // a wild battle was ended by Teleport/Roar/Whirlwind (isOver() is true)
+        bool hasForcedMove(Pokemon& pokemon);       // recharging, or in the middle of Thrash or a two-turn move: no menu this turn
+        bool canSelectMove(Pokemon& pokemon, int index); // has PP and isn't disabled
+        void switchedIn(Pokemon& pokemon);          // a new Pokémon took this side's place (the trainer's next one)
+        void undoTransform(Pokemon& pokemon);       // call before saving a Pokémon that may have used Transform
+        //claude: more moves done
+
     private:
         void log(const std::string& message); //claude: battle log
+
+        //claude: more moves
+        SideState& stateOf(const Pokemon& pokemon);
+        Pokemon& opponentOf(const Pokemon& pokemon);
+        int moveIndexOf(Pokemon& pokemon, const Move& move);
+        int movePower(const Move& move, Pokemon& attacker, Pokemon& defender, std::string& note);
+        bool failsBeforeHitting(const Move& move, Pokemon& attacker, Pokemon& defender);
+        bool useStatusEffect(Move& move, Pokemon& attacker, Pokemon& defender, const MoveResult& result);
+        void afterHit(Move& move, Pokemon& attacker, Pokemon& defender, MoveResult& result);
+        void finishMove(const Move& move, int move_index, Pokemon& attacker, const MoveResult& result, bool continuing);
+        void applyEndOfTurnEffects(Pokemon& pokemon);
+        void hurt(Pokemon& pokemon, int amount, const std::string& message);
+        int roll(int min, int max);
+        int rollHits();
+
+        SideState m_sides[2];
+        bool m_wild = false;
+        bool m_fled = false;
+        //claude: more moves done
 
         Pokemon& m_pokemon1;
         Pokemon& m_pokemon2;

@@ -67,6 +67,7 @@ namespace {
                     species.catch_rate = std::stoi(fields[17]);
                     species.female_percent = std::stod(fields[18]);
                 }
+                if (fields.size() >= 20) species.weight_kg = std::stod(fields[19]); //claude: more moves
 
                 table[species.name] = species;
             } catch (const std::exception& e) {

@@ -77,6 +77,13 @@ void Move::unUse() {
 void Move::restorePP() {
     m_curr_PP = m_max_PP;
 }
+
+//claude: more moves
+void Move::setPP(int pp) {
+    m_max_PP = pp;
+    m_curr_PP = pp;
+}
+//claude: more moves done
 //claude: trainers done
 
 

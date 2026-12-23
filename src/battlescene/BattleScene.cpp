@@ -146,6 +146,7 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
     m_player_box_texture{"assets/sprites/battle/hp_box_player.png"},
     m_menu_texture{"assets/sprites/battle/move_menu.png"},
     m_text_box_texture{"assets/sprites/battle/text_box.png"},
+    m_action_menu_texture{"assets/sprites/battle/action_menu.png"}, //claude: action menu
     m_pokemon_front_texture{loadPokemonTexture(m_enemy.getSpecies(), "front", "assets/sprites/intro/pokemon.png")}, //claude: pokemon sprites, nickname (species, not the shown name)
     m_pokemon_back_texture{loadPokemonTexture(m_player.getSpecies(), "back", "assets/sprites/intro/pokemon_back.png")}, //claude: pokemon sprites, nickname (species, not the shown name)
     m_enemy_team{std::move(enemy_team)}, //claude: trainers
@@ -246,16 +247,44 @@ void BattleScene::afterMessages() {
         return;
     }
 
-    // no PP left on any move: Struggle is used without asking
-    if (m_simulator.mustStruggle(m_player)) {
-        playTurn(0);
+    //claude: action menu (the Struggle check moved to chooseAction)
+    // an out-of-PP pick goes back to the move menu, everything else to the action menu
+    if (m_back_to_moves) {
+        m_back_to_moves = false;
+        m_phase = Phase::ChooseMove;
         return;
     }
-
-    m_phase = Phase::ChooseMove;
-    const int move_count = static_cast<int>(menuMoves().size());
-    if (m_cursor >= move_count) m_cursor = 0;
+    m_phase = Phase::ChooseAction;
 }
+
+void BattleScene::chooseAction(Action action) {
+    switch (action) {
+        case Action::Fight: {
+            // no PP left on any move: Struggle is used without asking
+            if (m_simulator.mustStruggle(m_player)) {
+                playTurn(0);
+                return;
+            }
+            m_phase = Phase::ChooseMove;
+            const int move_count = static_cast<int>(menuMoves().size());
+            if (m_cursor >= move_count) m_cursor = 0;
+            return;
+        }
+        // placeholders until the bag, switching and running away exist; then back to this menu
+        case Action::Bag:
+            queueText("Sekken din er tom!");
+            break;
+        case Action::Pokemon:
+            queueText("Du kan ikke bytte Pokémon ennå.");
+            break;
+        case Action::Run:
+            if (!m_trainer_name.empty()) queueText("Nei! Du kan ikke flykte fra en trenerkamp!");
+            else queueText("Du kan ikke flykte ennå!");
+            break;
+    }
+    showNextMessage();
+}
+//claude: action menu done
 
 //claude: trainers
 bool BattleScene::sendOutNextEnemy() {
@@ -349,6 +378,22 @@ void BattleScene::handleEvent(const sf::Event& event) {
         return;
     }
 
+    //claude: action menu
+    // 0 1 / 2 3 like the move menu; all four options are always there
+    if (m_phase == Phase::ChooseAction) {
+        if (key->code == Key::Left || key->code == Key::A || key->code == Key::Right || key->code == Key::D) m_action_cursor ^= 1;
+        else if (key->code == Key::Up || key->code == Key::W || key->code == Key::Down || key->code == Key::S) m_action_cursor ^= 2;
+        else if (a_button) chooseAction(static_cast<Action>(m_action_cursor));
+        return;
+    }
+
+    // B in the move menu goes back to the action menu
+    if (b_button) {
+        m_phase = Phase::ChooseAction;
+        return;
+    }
+    //claude: action menu done
+
     // move menu: 0 1 / 2 3; flipping bit 0 goes left/right, bit 1 up/down
     const std::vector<int> moves = menuMoves();
     const int count = static_cast<int>(moves.size());
@@ -364,6 +409,7 @@ void BattleScene::handleEvent(const sf::Event& event) {
         const int move_index = moves[static_cast<std::size_t>(m_cursor)];
         if (!m_simulator.isValidMoveCheck(m_player, move_index)) {
             // out of PP: show why, then back to the menu
+            m_back_to_moves = true; //claude: action menu
             queueMessages(m_simulator.takeBattleMessages());
             showNextMessage();
             return;
@@ -419,8 +465,34 @@ void BattleScene::draw(sf::RenderTarget& target) const {
     drawPokemonInfo(target, m_player, m_shown_hp_player, true);
 
     if (m_phase == Phase::ChooseMove) drawMoveMenu(target);
+    else if (m_phase == Phase::ChooseAction) drawActionMenu(target); //claude: action menu
     else m_textbox.draw(target);
 }
+
+//claude: action menu
+void BattleScene::drawActionMenu(sf::RenderTarget& target) const {
+    sf::Sprite menu(m_action_menu_texture);
+    menu.setPosition(bottom_box_position);
+    target.draw(menu);
+
+    // the question in the narrow box, in the battle text's colours
+    const sf::Color text_color{248, 248, 248};
+    const sf::Color shadow_color{104, 88, 112};
+    drawGameText(target, m_font, m_shadow_font, utf8("Hva vil"), {11.f, 117.f}, text_color, shadow_color);
+    drawGameText(target, m_font, m_shadow_font, utf8(m_player.getName() + " gjøre?"), {11.f, 133.f}, text_color, shadow_color);
+
+    static const char* labels[4] = {"KAMP", "SEKK", "POKéMON", "LØP"};
+    static constexpr float column_x[2] = {136.f, 192.f};
+    static constexpr float row_y[2] = {121.f, 137.f};
+    for (int i = 0; i < 4; i++) {
+        const sf::Vector2f position{column_x[i % 2], row_y[i / 2]};
+        drawGameText(target, m_font, m_shadow_font, utf8(labels[i]), position, menu_text, menu_shadow);
+        if (i == m_action_cursor) {
+            drawGameText(target, m_font, m_shadow_font, utf8("▶"), position - sf::Vector2f{8.f, 0.f}, menu_text, menu_shadow);
+        }
+    }
+}
+//claude: action menu done
 
 void BattleScene::drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const {
     const sf::Vector2f box = is_player ? player_box_position : enemy_box_position;

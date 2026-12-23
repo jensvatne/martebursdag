@@ -47,6 +47,7 @@ class Move {
         void unUse(); //legger til en PP til move
 
         void restorePP(); // back to full PP //claude: trainers
+        void setPP(int pp); // max and current PP (Transform gives copied moves 5 PP) //claude: more moves
 
         //get-funksjoner:
         // basis

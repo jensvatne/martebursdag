@@ -38,6 +38,56 @@ Category stringToCategory(const std::string& s) {
 SpecialEffect stringToSpecialEffect(const std::string& s) {
     if (s == "None")    return SpecialEffect::None;
     if (s == "Protect") return SpecialEffect::Protect;
+    //claude: more moves
+    if (s == "MultiHit") return SpecialEffect::MultiHit;
+    if (s == "DoubleHit") return SpecialEffect::DoubleHit;
+    if (s == "FixedDamage") return SpecialEffect::FixedDamage;
+    if (s == "LevelDamage") return SpecialEffect::LevelDamage;
+    if (s == "SuperFang") return SpecialEffect::SuperFang;
+    if (s == "Endeavor") return SpecialEffect::Endeavor;
+    if (s == "OHKO") return SpecialEffect::OHKO;
+    if (s == "FalseSwipe") return SpecialEffect::FalseSwipe;
+    if (s == "Flail") return SpecialEffect::Flail;
+    if (s == "Magnitude") return SpecialEffect::Magnitude;
+    if (s == "LowKick") return SpecialEffect::LowKick;
+    if (s == "Revenge") return SpecialEffect::Revenge;
+    if (s == "Explosion") return SpecialEffect::Explosion;
+    if (s == "CrashOnMiss") return SpecialEffect::CrashOnMiss;
+    if (s == "TriAttack") return SpecialEffect::TriAttack;
+    if (s == "Recharge") return SpecialEffect::Recharge;
+    if (s == "Rampage") return SpecialEffect::Rampage;
+    if (s == "TwoTurn") return SpecialEffect::TwoTurn;
+    if (s == "SkullBash") return SpecialEffect::SkullBash;
+    if (s == "SemiInvulnerable") return SpecialEffect::SemiInvulnerable;
+    if (s == "FocusEnergy") return SpecialEffect::FocusEnergy;
+    if (s == "Trap") return SpecialEffect::Trap;
+    if (s == "LeechSeed") return SpecialEffect::LeechSeed;
+    if (s == "Disable") return SpecialEffect::Disable;
+    if (s == "Rest") return SpecialEffect::Rest;
+    if (s == "Haze") return SpecialEffect::Haze;
+    if (s == "LightScreen") return SpecialEffect::LightScreen;
+    if (s == "Reflect") return SpecialEffect::Reflect;
+    if (s == "Mist") return SpecialEffect::Mist;
+    if (s == "Safeguard") return SpecialEffect::Safeguard;
+    if (s == "BellyDrum") return SpecialEffect::BellyDrum;
+    if (s == "DreamEater") return SpecialEffect::DreamEater;
+    if (s == "Curse") return SpecialEffect::Curse;
+    if (s == "Foresight") return SpecialEffect::Foresight;
+    if (s == "FakeOut") return SpecialEffect::FakeOut;
+    if (s == "Yawn") return SpecialEffect::Yawn;
+    if (s == "Spite") return SpecialEffect::Spite;
+    if (s == "ChargeUp") return SpecialEffect::ChargeUp;
+    if (s == "MudSport") return SpecialEffect::MudSport;
+    if (s == "WaterSport") return SpecialEffect::WaterSport;
+    if (s == "Refresh") return SpecialEffect::Refresh;
+    if (s == "HealBell") return SpecialEffect::HealBell;
+    if (s == "Ingrain") return SpecialEffect::Ingrain;
+    if (s == "Teleport") return SpecialEffect::Teleport;
+    if (s == "Roar") return SpecialEffect::Roar;
+    if (s == "Transform") return SpecialEffect::Transform;
+    if (s == "Splash") return SpecialEffect::Splash;
+    if (s == "Fail") return SpecialEffect::Fail;
+    //claude: more moves done
 
     throw std::invalid_argument("Ukjent special effect: " + s);
 }

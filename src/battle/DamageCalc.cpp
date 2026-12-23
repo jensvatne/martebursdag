@@ -21,6 +21,16 @@ bool isCrit(bool highCrit) {
     return critRoll < critThreshold;
 }
 
+//claude: more moves
+bool isCritAtStage(int stage) {
+    static std::mt19937 generator{std::random_device{}()};
+    static const int one_in[] = {16, 8, 4, 3, 2};
+    const int index = stage < 0 ? 0 : (stage > 4 ? 4 : stage);
+    std::uniform_int_distribution<int> distrib(0, one_in[index] - 1);
+    return distrib(generator) == 0;
+}
+//claude: more moves done
+
 int damageCalculator(int power,
     Category category,
     CalculatedStats calculatedStatsAttack,

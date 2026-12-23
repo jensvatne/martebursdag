@@ -87,6 +87,26 @@ void Pokemon::addEVs(const EVs& gained) {
     recalculateStats();
 }
 
+//claude: more moves
+void Pokemon::transformInto(const Pokemon& target) {
+    m_type_1 = target.m_type_1;
+    m_type_2 = target.m_type_2;
+    const int hp = m_calculatedStats.hp;
+    m_calculatedStats = target.m_calculatedStats;
+    m_calculatedStats.hp = hp;
+    m_battleStages = target.m_battleStages;
+    m_moves = target.m_moves;
+    for (std::size_t i = 1; i < m_moves.size(); i++) m_moves[i].setPP(5); // index 0 is Struggle
+}
+
+void Pokemon::undoTransform(const Pokemon& original) {
+    m_type_1 = original.m_type_1;
+    m_type_2 = original.m_type_2;
+    m_moves = original.m_moves;
+    recalculateStats();
+}
+//claude: more moves done
+
 IVs Pokemon::getIVs() const { return m_ivs; }
 EVs Pokemon::getEVs() const { return m_evs; }
 Nature Pokemon::getNature() const { return m_nature; }

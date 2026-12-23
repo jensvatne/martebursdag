@@ -33,8 +33,15 @@ class BattleScene : public IScene {
     private:
         enum class Phase {
             Messages,   // showing queued messages in the text box
+            ChooseAction, // the KAMP/SEKK/POKéMON/LØP menu //claude: action menu
             ChooseMove, // the move menu
         };
+
+        //claude: action menu
+        enum class Action { Fight, Bag, Pokemon, Run }; // same order as the menu: 0 1 / 2 3
+        void chooseAction(Action action);
+        void drawActionMenu(sf::RenderTarget& target) const;
+        //claude: action menu done
 
         void queueMessages(const std::vector<BattleMessage>& messages);
         void queueText(const std::string& text);    // a message that doesn't come from the Simulator
@@ -70,6 +77,7 @@ class BattleScene : public IScene {
         sf::Texture m_player_box_texture;   // player name/HP/EXP box
         sf::Texture m_menu_texture;         // move menu with the PP panel
         sf::Texture m_text_box_texture;     // dark blue battle text box
+        sf::Texture m_action_menu_texture;  // narrow text box + action box, text erased //claude: action menu
         // the enemy is seen from the front, yours from behind; species without a sprite in assets/sprites/pokemon get the placeholder //claude: pokemon sprites (comment only)
         sf::Texture m_pokemon_front_texture;
         sf::Texture m_pokemon_back_texture;
@@ -77,6 +85,10 @@ class BattleScene : public IScene {
         Phase m_phase = Phase::Messages;
         std::deque<BattleMessage> m_queue;          // messages not shown yet
         int m_cursor = 0;                           // move menu: 0 1 / 2 3
+        //claude: action menu
+        int m_action_cursor = 0;                    // action menu: 0 1 / 2 3, remembered between turns
+        bool m_back_to_moves = false;               // after the next messages, open the move menu again (an out-of-PP pick)
+        //claude: action menu done
         bool m_end_queued = false;                  // the win/lose message has been queued
         bool m_leave = false;                       // pop on the next update
 
