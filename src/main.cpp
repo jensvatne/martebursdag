@@ -5,6 +5,7 @@
 #include "scene/GameStart.h" //claude: intro
 #include "game/GameFlags.h" //claude: game flags
 #include "game/Party.h" //claude: party
+#include "game/Inventory.h" //claude: inventory
 #include <utility>
 #include <SFML/Graphics.hpp>
 
@@ -23,8 +24,9 @@ int main() {
 
     GameFlags flags; //claude: game flags (declared before the scene stack, so it outlives every scene)
     Party party; //claude: party (declared before the scene stack, so it outlives every scene)
+    Inventory inventory; //claude: inventory (declared before the scene stack, so it outlives every scene)
     SceneStack sceneStack;
-    sceneStack.seedStack(std::make_unique<Overworld>(flags, party, start_map, start_tile, start_facing)); //claude: intro (start on 2F in front of the TV), game flags (passes the flags), party (passes the party)
+    sceneStack.seedStack(std::make_unique<Overworld>(flags, party, inventory, start_map, start_tile, start_facing)); //claude: intro (start on 2F in front of the TV), game flags (passes the flags), party (passes the party) //claude: inventory (passes the inventory)
 
     while (window.isOpen() && !sceneStack.shouldQuit()) {
         sf::Time frameTime = dt.restart();

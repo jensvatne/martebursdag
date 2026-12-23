@@ -36,6 +36,7 @@ add_executable(martebursdag
     src/world/Dialogue.cpp # claude: npc dialogue
     src/game/GameFlags.cpp # claude: game flags
     src/game/Party.cpp # claude: party
+    src/game/Inventory.cpp # claude: inventory
     src/ui/YesNoBox.cpp # claude: yes no box
     src/ui/PokemonPreview.cpp # claude: pokemon preview
     src/scene/NamingScene.cpp # claude: naming

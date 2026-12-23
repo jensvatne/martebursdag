@@ -14,9 +14,10 @@
 #include <cstdint>
 //claude solution for fade to black done
 
-Overworld::Overworld(GameFlags& flags, Party& party, const std::string& filepath, sf::Vector2i start_tile, direction start_facing) : //claude: intro (added start tile and facing), game flags (added flags), party (added party)
+Overworld::Overworld(GameFlags& flags, Party& party, Inventory& inventory, const std::string& filepath, sf::Vector2i start_tile, direction start_facing) : //claude: intro (added start tile and facing), game flags (added flags), party (added party) //claude: inventory (added inventory)
     m_flags{flags}, //claude: game flags
     m_party{party}, //claude: party
+    m_inventory{inventory}, //claude: inventory
     m_player_texture{"assets/sprites/players/marte/walk.png"}, //claude to toggle outfits
     m_player_winter_texture{"assets/sprites/players/marte/walk_winter.png"}, //claude to toggle outfits
     m_player_run_texture{"assets/sprites/players/marte/run.png"}, //claude: running
@@ -223,7 +224,7 @@ SceneTransition Overworld::update(sf::Time dt) {
     // debug: holding 1, 2 and 3 together plays the intro
     using Key = sf::Keyboard::Key;
     if (sf::Keyboard::isKeyPressed(Key::Num1) && sf::Keyboard::isKeyPressed(Key::Num2) && sf::Keyboard::isKeyPressed(Key::Num3)) {
-        return {SceneAction::Replace, std::make_unique<IntroScene>(m_flags, m_party)}; //claude: game flags (passes the flags on), party (passes the party on)
+        return {SceneAction::Replace, std::make_unique<IntroScene>(m_flags, m_party, m_inventory)}; //claude: game flags (passes the flags on), party (passes the party on) //claude: inventory (passes the inventory on)
     }
     //claude: intro done
 
@@ -234,6 +235,7 @@ SceneTransition Overworld::update(sf::Time dt) {
     m_battle_keys_down = battle_keys;
     if (start_battle) {
         std::unique_ptr<BattleScene> battle = makeTestBattle(m_party); //claude: party
+        if (battle) battle->setInventory(&m_inventory); //claude: catching
         if (battle) return {SceneAction::Push, std::move(battle)}; //claude: party (nullptr: nobody can fight)
     }
     //claude: battle scene done
@@ -245,7 +247,11 @@ SceneTransition Overworld::update(sf::Time dt) {
         const int lead = m_party.firstAbleIndex();
         if (lead >= 0) {
             setRunning(false);
-            return {SceneAction::Push, std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead), wild)};
+            //claude: catching (the battle gets the inventory, for throwing Pokéballs)
+            auto battle = std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead), wild);
+            battle->setInventory(&m_inventory);
+            return {SceneAction::Push, std::move(battle)};
+            //claude: catching done
         }
     }
     //claude: encounters done
@@ -253,6 +259,7 @@ SceneTransition Overworld::update(sf::Time dt) {
     //claude: trainers (the battle command of a running script started a trainer battle)
     if (m_pending_battle) {
         setRunning(false);
+        if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get())) battle->setInventory(&m_inventory); //claude: catching
         return {SceneAction::Push, std::move(m_pending_battle)};
     }
     //claude: trainers done
@@ -875,6 +882,13 @@ void Overworld::startCommand(const ScriptCommand& command) {
         }
     }
     //claude: give pokemon done
+    //claude: inventory
+    else if (verb == "give_item") {
+        // give_item <item> <count>: puts items in Marte's inventory, without any text (the script's dialogue says it)
+        if (!needs(2)) return;
+        m_inventory.add(args[0], toInt(args[1]));
+    }
+    //claude: inventory done
     //claude: pokemon preview
     else if (verb == "show_pokemon") {
         // show_pokemon <species>: its picture in a box above the text box, until hide_pokemon or the script ends
