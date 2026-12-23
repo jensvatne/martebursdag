@@ -56,6 +56,11 @@ class GridActor : public sf::Drawable {
         bool m_is_jumping = false;          // the current move is a two-tile hop over a ledge
         static constexpr float jump_height = 10.f; // pixels the sprite rises at the top of the hop
         //claude: ledges done
-        static constexpr int frame_width = 16; // width og one frame in the walk sheet
-        static constexpr int frame_height = 32; // height of one frame in the walk sheet
+        //claude: bike
+        // one frame of the sheet: every sheet has 3 columns and 4 rows (down/up/left/right),
+        // so the frame size comes from the texture (16x32 for walk/run, 32x32 for the bike)
+        int m_frame_width = 16;
+        int m_frame_height = 32;
+        void updateFrameSize();
+        //claude: bike done
 };

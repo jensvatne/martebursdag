@@ -43,6 +43,7 @@ GridActor::GridActor(
     m_pixel_position{sf::Vector2f(tile_position) * static_cast<float>(tilesize)},
     m_sprite{texture}
 {
+    updateFrameSize(); //claude: bike
     refreshSprite();
 };
 
@@ -116,8 +117,17 @@ void GridActor::update(sf::Time dt) {
 
 void GridActor::setTexture(const sf::Texture& texture) { //claude to toggle outfits
     m_sprite.setTexture(texture); //claude to toggle outfits
+    updateFrameSize(); //claude: bike
     refreshSprite(); //claude to toggle outfits
 } //claude to toggle outfits
+
+//claude: bike
+void GridActor::updateFrameSize() {
+    const sf::Vector2u size = m_sprite.getTexture().getSize();
+    m_frame_width = static_cast<int>(size.x) / 3;
+    m_frame_height = static_cast<int>(size.y) / 4;
+}
+//claude: bike done
 
 //claude: scripts
 void GridActor::setSpeedFactor(float factor) {
@@ -131,11 +141,11 @@ void GridActor::refreshSprite() {
         column = m_step_left_foot ? 0 : 2; // outer columns are the two step frames
     }
     int row = directionToRow(m_direction);
-    m_sprite.setTextureRect(sf::IntRect({column * frame_width, 
-        row * frame_height}, {frame_width, frame_height}));
+    m_sprite.setTextureRect(sf::IntRect({column * m_frame_width, //claude: bike (frame size from the texture)
+        row * m_frame_height}, {m_frame_width, m_frame_height})); //claude: bike
     
-    float offset_x = static_cast<float>(m_tilesize - frame_width) / 2.f;
-    float offset_y = static_cast<float>(m_tilesize - frame_height);
+    float offset_x = static_cast<float>(m_tilesize - m_frame_width) / 2.f; //claude: bike
+    float offset_y = static_cast<float>(m_tilesize - m_frame_height); //claude: bike
     //claude: ledges
     // the hop only lifts the sprite: the pixel position (camera, y-sorting) stays on the ground
     if (m_is_jumping) {

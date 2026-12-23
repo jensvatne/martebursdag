@@ -56,6 +56,13 @@ bool TileMap::loadFromFile(const std::string& path) {
         if (prop.getName() == "encounters") m_encounterTable = prop.getStringValue();
     }
     //claude: encounters done
+    //claude: bike
+    // rooms all use the interiors tileset; a map bool property "indoor" can also say so
+    m_indoor = texturePath.find("interiors") != std::string::npos;
+    for (const auto& prop : map.getProperties()) {
+        if (prop.getName() == "indoor" && prop.getType() == tmx::Property::Type::Boolean) m_indoor = prop.getBoolValue();
+    }
+    //claude: bike done
 
     m_belowLayers.clear(); // emtpy below layers
     //claude solution for above-layer rows
@@ -417,3 +424,8 @@ void TileMap::drawGrassOverlay(sf::RenderTarget& target, sf::Vector2f actorPixel
     target.draw(overlay);
 }
 //claude: grass overlay done
+//claude: bike
+bool TileMap::isIndoor() const {
+    return m_indoor;
+}
+//claude: bike done

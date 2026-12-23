@@ -53,6 +53,7 @@ class Overworld : public IScene {
         void setRunning(bool running);  // speed factor 2 and the run sheet, or 1 and the walk sheet
         void refreshPlayerTexture();    // picks walk/run x normal/winter
         //claude: running done
+        void setBike(bool on); //claude: bike (gets on/off the bike: bike sheet + speed factor 2.5, no running)
         void updateHeldDirections();
         void spawnNpcs();
         void refreshNpcs(); // adds/removes map NPCs whose condition changed since they were spawned //claude: npc conditions
@@ -86,6 +87,10 @@ class Overworld : public IScene {
         sf::Texture m_player_run_texture;
         sf::Texture m_player_run_winter_texture;
         //claude: running done
+        //claude: bike
+        sf::Texture m_player_bike_texture;
+        sf::Texture m_player_bike_winter_texture;
+        //claude: bike done
         GridActor m_player;
         Camera m_camera;std::map<std::string, sf::Texture> m_npc_textures;
         std::vector<Npc> m_npcs;
@@ -151,6 +156,11 @@ class Overworld : public IScene {
 
         bool m_wearing_winter = false; //claude to toggle outfits
         bool m_running = false; //claude: running (the player is running: run sheet + double speed)
+        //claude: bike
+        bool m_biking = false;              // on the bike: bike sheet + speed factor 2.5, Shift doesn't run
+        bool m_bike_keys_down = false;      // the 7+8+9 debug keys were held last frame
+        static constexpr float bike_speed_factor = 2.5f;
+        //claude: bike done
         bool m_changing_outfit = false; //claude to toggle outfits
         bool m_outfit_swapped = false; //claude to toggle outfits
         float m_outfit_timer = 0.f; //claude to toggle outfits
