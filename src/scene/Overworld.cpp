@@ -8,6 +8,7 @@
 #include <iostream>
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
 #include <cstdlib> //claude: scripts (std::abs)
+#include <cmath> //claude: ledges (std::round)
 //claude solution for fade to black
 #include <algorithm>
 #include <cstdint>
@@ -352,7 +353,15 @@ void Overworld::draw(sf::RenderTarget& target) const {
 
     // y-sorting: an actor's row is its tile row; while walking, the smaller of
     // current and target row (same rule the player used before)
-    auto sortRow = [](const GridActor& actor) {
+    const float tile_size = static_cast<float>(m_tilemap.getTileSize()); //claude: ledges (for the hop row below)
+    auto sortRow = [tile_size](const GridActor& actor) { //claude: ledges (captures the tile size)
+        //claude: ledges
+        // a hop crosses two rows: use the row the actor is closest to, so the rows it passes
+        // are drawn in the right order around it (pixel position stays on the ground during a hop)
+        if (actor.isJumping() && tile_size > 0.f) {
+            return static_cast<int>(std::round(actor.getPixelPosition().y / tile_size));
+        }
+        //claude: ledges done
         int row = actor.getPosition().y;
         if (actor.isMoving()) {
             row = std::min(row, actor.getTargetTile().y);
