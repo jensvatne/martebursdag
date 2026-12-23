@@ -4,6 +4,20 @@
 # Empty lines and lines starting with '#' are ignored.
 # NPCs with no entry here say a placeholder line.
 # Named story characters start every line with their name, e.g. "Mamma: ...". Unnamed NPCs don't.
+#
+# Story flags:
+#   "? flag"         starts a version that is only used when the flag is set
+#   "? !flag"        ...only when the flag is NOT set
+#   "? a, !b"        ...when all of them hold
+#   "?"              a version with no condition (put it last, as the fallback)
+#   "> set flag"     sets a flag when this version is shown ("> clear flag" clears it)
+# The first version whose condition holds is used. Lines before any "?" form a version with no condition.
+# Ids that aren't NPCs (triggers, locked doors) work the same way.
+#
+# Flags in use:
+#   met_professor          the professor has stopped Marte on the way to Route 1 (opens the lab)
+#   has_starter            Marte has a Pokémon (nothing sets it yet: needs starter selection)
+#   route_1_helper_talked  the Route 1 helper has given the first explanation
 
 # ---------- Pallet town ----------
 
@@ -18,21 +32,48 @@ Lise Lotte: Hei Marte!
 Jeg har en veldig kul Pokémon!
 ...Eller, jeg skal få en snart. Tror jeg.
 
+[professor_stop_shout]
+# used by the professor_stop script in data/scripts.txt
+Professor Wenneck: STOOOPP!!!
+
+[professor_stop_talk]
+Professor Wenneck: Du kan ikke gå ut i verden uten en egen Pokémon!
+Professor Wenneck: Kom her og bli med meg, så skal jeg vise deg noe.
+
+[lab_locked]
+Døren er låst.
+Det henger en lapp på den: “Labben er stengt. Hilsen professor Wenneck.”
+
 [pallet_tech_man]
 Teknologien er helt utrolig!
 Nå kan man lagre Pokémon på en PC og hente dem fram igjen når man vil!
 
 [neighbor_sister]
+? has_starter
+Henrikke: Å, så fin Pokémon du har, Marte!
+Henrikke: Lykke til på eventyret ditt!
+?
 Henrikke: Hei Marte! Så hyggelig at du stikker innom!
 Henrikke: Lykke til på eventyret ditt!
 
 [snorre]
+? has_starter
+Snorre: Hei Marte! Så fin Pokémon du har!
+Snorre: Lykke til! Ta godt vare på den.
+?
 Snorre: Hei Marte! Skal du ut og se verden?
 Snorre: Lykke til! Ta godt vare på Pokémonene dine.
+
+[oleanne]
+Oleanne: Abilobi popilabi!
 
 # ---------- Lab ----------
 
 [professor]
+? has_starter
+Professor Wenneck: Pokémon er fantastiske dyr, Marte.
+Professor Wenneck: Husk å alltid behandle dem godt, så blir de glade i deg!
+?
 Professor Wenneck: Se her Marte! Her har vi tre Pokéballer.
 Professor Wenneck: I hver Pokéball gjemmer det seg en Pokémon.
 Professor Wenneck: I mine unge dager var jeg en seriøs Pokémon-trener, men nå som jeg har blitt eldre, har jeg bare disse tre Pokémonene igjen.
@@ -51,10 +92,15 @@ Pokémon blir sterkere av å kjempe. Noen forandrer til og med form når de har 
 # ---------- Route 1 ----------
 
 [route_1_mart_clerk]
+? !route_1_helper_talked
 Hei! Jeg ser det er første gang du går i høyt gress!
 Pass på: hver gang du går foran en Pokémon-trener, utfordrer de deg til kamp!
 Dersom du ikke vil slåss, må du nok unngå dem.
 Men iblant er det lurt å ta imot utfordringen, slik at Pokémonen din blir sterkere!
+> set route_1_helper_talked
+?
+Husk: hver gang du går foran en Pokémon-trener, utfordrer de deg til kamp!
+Dersom du ikke vil slåss, må du nok unngå dem. Men iblant er det lurt å ta imot utfordringen, slik at Pokémonen din blir sterkere!
 
 [route_1_youngster]
 Hehehe, jeg har fanget mange insekt-Pokémon, og jeg skal bruke dem til å knuse dine Pokémon!
@@ -110,18 +156,6 @@ Søvn, lammelse og gift kan avgjøre en hel kamp. Ikke undervurder statusplager!
 [gym_by_1_guide]
 Hei! Gymlederen Jens er ikke her. Han har dratt hjem, fordi gymmen ble ranet!
 Du må gjerne dra og hjelpe ham. Han bor til venstre for byen du er i nå.
-
-[gym_by_1_leader]
-Jeg passer bare på gymmen mens Jens er borte.
-
-[gym_by_1_trainer_1]
-Gymmen ble ranet! Hvem gjør noe sånt?
-
-[gym_by_1_trainer_2]
-Jens dro hjem for å finne ut hva som skjedde. Han bor til venstre for byen.
-
-[gym_by_1_trainer_3]
-Vi fortsetter å trene mens vi venter på at Jens skal komme tilbake.
 
 # ---------- Venstre by 1 ----------
 

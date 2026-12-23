@@ -52,6 +52,7 @@ bool TileMap::loadFromFile(const std::string& path) {
     //claude solution for above-layer rows done
     m_warps.clear(); // emtpy warps
     m_npcSpawns.clear(); // emtpy npcs
+    m_triggers.clear(); //claude: game flags
 
     const unsigned int columnCount = tileset.getColumnCount();
 
@@ -165,6 +166,41 @@ bool TileMap::loadFromFile(const std::string& path) {
                 continue;
             }
 
+            //claude: game flags
+            if (layer->getName() == "Triggers") {
+                for (const auto& object : layer->getLayerAs<tmx::ObjectGroup>().getObjects()) {
+                    Trigger trigger;
+                    Warp warp;
+
+                    const tmx::Vector2f pos = object.getPosition();
+                    trigger.tile.x = static_cast<int>(pos.x / m_tileSize);
+                    trigger.tile.y = static_cast<int>(pos.y / m_tileSize);
+                    warp.tile = trigger.tile;
+
+                    for (const auto& prop : object.getProperties()) {
+                        if (prop.getName() == "dialogue") trigger.dialogue = prop.getStringValue();
+                        else if (prop.getName() == "script") trigger.script = prop.getStringValue(); //claude: scripts
+                        else if (prop.getName() == "condition") trigger.condition = prop.getStringValue();
+                        else if (prop.getName() == "target_map") warp.target_map = prop.getStringValue();
+                        else if (prop.getName() == "target_x") warp.target_tile.x = prop.getIntValue();
+                        else if (prop.getName() == "target_y") warp.target_tile.y = prop.getIntValue();
+                        else if (prop.getName() == "facing") warp.facing = stringToDirection(prop.getStringValue());
+                        else if (prop.getName() == "step_out") warp.step_out = prop.getBoolValue();
+                    }
+
+                    if (!warp.target_map.empty()) trigger.warp_after = warp;
+
+                    if (trigger.dialogue.empty() && !trigger.warp_after && trigger.script.empty()) { //claude: scripts (a script alone is enough)
+                        std::cerr << "TileMap: trigger '" << object.getName() << "' has no dialogue and no target_map, skipping\n";
+                        continue;
+                    }
+
+                    m_triggers.push_back(trigger);
+                }
+                continue;
+            }
+            //claude: game flags done
+
             if (layer->getName() != "Warps") continue;
 
             for (const auto& object : layer->getLayerAs<tmx::ObjectGroup>().getObjects()) {
@@ -183,6 +219,10 @@ bool TileMap::loadFromFile(const std::string& path) {
                     //claude solution for fade to black
                     else if (prop.getName() == "step_out") warp.step_out = prop.getBoolValue();
                     //claude solution for fade to black done
+                    //claude: game flags
+                    else if (prop.getName() == "condition") warp.condition = prop.getStringValue();
+                    else if (prop.getName() == "locked_dialogue") warp.locked_dialogue = prop.getStringValue();
+                    //claude: game flags done
                 }
 
                 if (warp.target_map.empty()) {
@@ -230,6 +270,17 @@ const Warp* TileMap::findWarpAt(sf::Vector2i tile) const {
 const std::vector<NpcSpawn>& TileMap::getNpcSpawns() const {
     return m_npcSpawns;
 }
+
+//claude: game flags
+const Trigger* TileMap::findTriggerAt(sf::Vector2i tile) const {
+    for (const auto& trigger : m_triggers) {
+        if (trigger.tile == tile) {
+            return &trigger;
+        }
+    }
+    return nullptr;
+}
+//claude: game flags done
 
 
 /*void TileMap::draw(sf::RenderTarget& target, sf::RenderStates states) const {

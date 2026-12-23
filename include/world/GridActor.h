@@ -24,6 +24,7 @@ class GridActor : public sf::Drawable {
         void setTilePosition(sf::Vector2i tile); //teleport, no collision check, canclels any move
         void update(sf::Time dt);
         void setTexture(const sf::Texture& texture); //claude to toggle outfits
+        void setSpeedFactor(float factor); //claude: scripts (1 = normal walk, 2 = twice as fast, for running NPCs)
 
         //getters
         bool isMoving() const;
@@ -45,6 +46,7 @@ class GridActor : public sf::Drawable {
         float m_move_progression = 0.f;
         sf::Vector2i m_target_tile;
         float m_move_speed = 12.f; // tiles per second, kan endre senere tho (TEMP: 12 for testing, normal is 4)
+        float m_speed_factor = 1.f; //claude: scripts (multiplies m_move_speed)
         int m_tilesize;
         sf::Sprite m_sprite;
         bool m_step_left_foot = false; //flipped every step

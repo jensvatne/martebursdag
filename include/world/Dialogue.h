@@ -3,11 +3,33 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include "game/GameFlags.h" //claude: game flags
 
-// NPC id -> that NPC's lines, one string per paragraph (UTF-8)
-using DialogueTable = std::unordered_map<std::string, std::vector<std::string>>;
+//claude: game flags
+// a flag to set (value true) or clear (value false) when a dialogue is shown
+struct FlagChange {
+    std::string flag;
+    bool value = true;
+};
 
-// Reads a dialogue file: a "[npc_id]" line starts an NPC, and every non-empty line after it is one paragraph.
+// one version of what someone says, used when its condition holds
+struct DialogueVariant {
+    std::string condition;              // checked with GameFlags::check; empty = always
+    std::vector<std::string> lines;     // one string per paragraph (UTF-8)
+    std::vector<FlagChange> changes;    // applied when this version is shown
+};
+
+// dialogue id (usually the NPC id) -> its versions, first match wins
+using DialogueTable = std::unordered_map<std::string, std::vector<DialogueVariant>>;
+//claude: game flags done
+
+// Reads a dialogue file: a "[id]" line starts an entry, and every non-empty line after it is one paragraph.
+// "? condition" starts a new version of the entry, "> set flag" / "> clear flag" change flags when it's shown. //claude: game flags
 // Lines starting with '#' are comments. Warns and returns an empty table if the file can't be opened.
 DialogueTable loadDialogue(const std::string& path);
+
+//claude: game flags
+// the first version of 'id' whose condition holds, or nullptr if there is none
+const DialogueVariant* pickDialogue(const DialogueTable& table, const std::string& id, const GameFlags& flags);
+//claude: game flags done
 //claude: npc dialogue done

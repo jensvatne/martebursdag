@@ -2,6 +2,7 @@
 #pragma once
 #include "scene/IScene.h"
 #include "ui/TextBox.h"
+#include "game/GameFlags.h" //claude: game flags
 #include <string>
 #include <vector>
 
@@ -10,13 +11,15 @@
 class IntroScene : public IScene {
 
     public:
-        IntroScene();
+        explicit IntroScene(GameFlags& flags); //claude: game flags (takes the flags to hand on to the Overworld)
 
         void handleEvent(const sf::Event&) override;
         SceneTransition update(sf::Time) override;
         void draw(sf::RenderTarget&) const override;
 
     private:
+        GameFlags& m_flags; //claude: game flags (owned by main.cpp)
+
         enum class BeatKind {
             FadeIn,         // black -> picture
             FadeOut,        // picture -> black

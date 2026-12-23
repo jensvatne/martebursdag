@@ -4,12 +4,14 @@
 #include <utility>
 #include <iostream>
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
+#include <cstdlib> //claude: scripts (std::abs)
 //claude solution for fade to black
 #include <algorithm>
 #include <cstdint>
 //claude solution for fade to black done
 
-Overworld::Overworld(const std::string& filepath, sf::Vector2i start_tile, direction start_facing) : //claude: intro (added start tile and facing)
+Overworld::Overworld(GameFlags& flags, const std::string& filepath, sf::Vector2i start_tile, direction start_facing) : //claude: intro (added start tile and facing), game flags (added flags)
+    m_flags{flags}, //claude: game flags
     m_player_texture{"assets/sprites/players/marte/walk.png"}, //claude to toggle outfits
     m_player_winter_texture{"assets/sprites/players/marte/walk_winter.png"}, //claude to toggle outfits
     m_player{start_tile, start_facing, 16, m_player_texture} //claude: intro (uses the start tile and facing)
@@ -23,6 +25,7 @@ void Overworld::handleEvent(const sf::Event& event) {
     const auto* key = event.getIf<sf::Event::KeyPressed>();
     if (!key) return;
     if (m_player.isMoving() || m_changing_outfit || m_fade_phase != FadePhase::None) return;
+    if (m_script) return; //claude: scripts (no input while a script runs)
 
     if (key->code == sf::Keyboard::Key::Tab) { //claude to toggle outfits 
         m_changing_outfit = true; //claude to toggle outfits
@@ -110,10 +113,7 @@ void Overworld::interact() {
         if (npc.actor.getPosition() == facing_tile) {
             npc.actor.setFacing(oppositeDirection(m_player.getFacing()));
             //claude: npc dialogue (this NPC's lines, or a placeholder if it has none)
-            const auto found = m_dialogue.find(npc.id);
-            if (found != m_dialogue.end()) {
-                m_pending_dialogue = found->second;
-            } else {
+            if (!startDialogue(npc.id)) { //claude: game flags (picks the version that fits the flags)
                 m_pending_dialogue = std::vector<std::string>{"Hei! Jeg er " + npc.id + "."};
             }
             //claude: npc dialogue done
@@ -122,13 +122,39 @@ void Overworld::interact() {
     }
 };
 
+//claude: game flags
+bool Overworld::startDialogue(const std::string& id) {
+    const DialogueVariant* variant = pickDialogue(m_dialogue, id, m_flags);
+    if (variant == nullptr) return false;
+
+    for (const auto& change : variant->changes) {
+        if (change.value) m_flags.set(change.flag);
+        else m_flags.clear(change.flag);
+    }
+
+    if (variant->lines.empty()) return false;
+    m_pending_dialogue = variant->lines;
+    return true;
+}
+
+void Overworld::onResume() {
+    // a trigger's dialogue just closed: now do its warp, with the usual fade
+    if (!m_warp_after_dialogue) return;
+
+    m_pending_warp = m_warp_after_dialogue;
+    m_warp_after_dialogue.reset();
+    m_fade_phase = FadePhase::FadingOut;
+    m_fade_timer = 0.f;
+}
+//claude: game flags done
+
 // claude løsning under -----------------------------------------------------------------------
 SceneTransition Overworld::update(sf::Time dt) {
     //claude: intro
     // debug: holding 1, 2 and 3 together plays the intro
     using Key = sf::Keyboard::Key;
     if (sf::Keyboard::isKeyPressed(Key::Num1) && sf::Keyboard::isKeyPressed(Key::Num2) && sf::Keyboard::isKeyPressed(Key::Num3)) {
-        return {SceneAction::Replace, std::make_unique<IntroScene>()};
+        return {SceneAction::Replace, std::make_unique<IntroScene>(m_flags)}; //claude: game flags (passes the flags on)
     }
     //claude: intro done
 
@@ -140,9 +166,10 @@ SceneTransition Overworld::update(sf::Time dt) {
     }
     //claude: dialogue done
     updateHeldDirections(); // every frame, so presses during a step are tracked in order
+    if (m_script) updateScript(dt); //claude: scripts
     if (m_fade_phase != FadePhase::None) updateFade(dt); //claude: fade to black
     else if (m_changing_outfit) updateOutfitChange(dt); //claude to toggle outfits //claude: fade to black (added 'else')
-    else if (!m_player.isMoving()) { //claude to toggle outfits
+    else if (!m_script && !m_player.isMoving()) { //claude to toggle outfits //claude: scripts (no player input while a script runs)
         std::optional<direction> held; //claude: which direction is held this frame, empty if none
         if (!m_held_directions.empty()) held = m_held_directions.back(); // the most recently pressed key wins
 
@@ -150,6 +177,7 @@ SceneTransition Overworld::update(sf::Time dt) {
             //claude: no key: reset so the next press starts fresh
             m_turn_timer = 0.f; //claude: reset the hold timer
             m_turned_this_press = false; //claude: the next press hasn't turned yet
+            m_locked_door_message_shown = false; //claude: game flags (the next push into a locked door shows the message again)
         } //claude: end of no-key case
         else if (*held != m_player.getFacing()) { //claude: case 2: key for a direction the player isn't facing
             //claude: new direction: only turn, walking needs the key held a bit longer
@@ -243,6 +271,19 @@ void Overworld::tryMoveActor(GridActor& actor, direction dir) {
     sf::Vector2i target = actor.getPosition() + directionToOffset(dir);
     if (isBlocked(target)) return;
 
+    //claude: game flags (a locked door blocks the player and says why, once per key press)
+    if (&actor == &m_player) {
+        const Warp* door = m_tilemap.findWarpAt(target);
+        if (door != nullptr && !m_flags.check(door->condition)) {
+            if (!m_locked_door_message_shown && !door->locked_dialogue.empty()) {
+                startDialogue(door->locked_dialogue);
+                m_locked_door_message_shown = true;
+            }
+            return;
+        }
+    }
+    //claude: game flags done
+
     actor.startMove(dir);
 };
 
@@ -268,8 +309,34 @@ void Overworld::updateCamera() {
 
 // only starts the fade; the actual warp happens in performWarp once the screen is black //claude: fade to black
 void Overworld::checkForWrap() {
+    if (m_script) return; //claude: scripts (a script moves the player itself; no triggers or warps meanwhile)
+
+    //claude: game flags (a story trigger on this tile goes before any warp)
+    const Trigger* trigger = m_tilemap.findTriggerAt(m_player.getPosition());
+    if (trigger != nullptr && m_flags.check(trigger->condition)) {
+        //claude: scripts
+        if (!trigger->script.empty()) {
+            startScript(trigger->script);
+            return;
+        }
+        //claude: scripts done
+        const bool shown = !trigger->dialogue.empty() && startDialogue(trigger->dialogue);
+        if (trigger->warp_after) {
+            if (shown) {
+                m_warp_after_dialogue = trigger->warp_after; // done in onResume when the text box closes
+            } else {
+                m_pending_warp = trigger->warp_after;
+                m_fade_phase = FadePhase::FadingOut;
+                m_fade_timer = 0.f;
+            }
+        }
+        return;
+    }
+    //claude: game flags done
+
     const Warp* found = m_tilemap.findWarpAt(m_player.getPosition());
     if (found == nullptr) return;
+    if (!m_flags.check(found->condition)) return; //claude: game flags (locked door)
 
     //claude solution for fade to black
     m_pending_warp = *found;   // copy: 'found' points into the map we're about to replace
@@ -326,3 +393,341 @@ void Overworld::updateFade(sf::Time dt) {
     }
 }
 //claude solution for fade to black done
+//claude: scripts
+namespace {
+    std::optional<direction> parseDirection(const std::string& text) {
+        if (text == "up") return UP;
+        if (text == "down") return DOWN;
+        if (text == "left") return LEFT;
+        if (text == "right") return RIGHT;
+        return std::nullopt;
+    }
+
+    // the direction of a one-tile offset, or of the longer axis for longer ones
+    direction offsetToDirection(sf::Vector2i offset) {
+        if (std::abs(offset.x) >= std::abs(offset.y)) return offset.x < 0 ? LEFT : RIGHT;
+        return offset.y < 0 ? UP : DOWN;
+    }
+
+    int toInt(const std::string& text) {
+        try { return std::stoi(text); } catch (...) { return 0; }
+    }
+
+    float toFloat(const std::string& text) {
+        try { return std::stof(text); } catch (...) { return 1.f; }
+    }
+}
+
+void Overworld::startScript(const std::string& id) {
+    const auto found = m_scripts.find(id);
+    if (found == m_scripts.end()) {
+        std::cerr << "Overworld: no script '" << id << "' in data/scripts.txt\n";
+        return;
+    }
+
+    m_script = &found->second;
+    m_script_step = 0;
+    m_command_started = false;
+}
+
+void Overworld::endScript() {
+    m_script = nullptr;
+    m_script_step = 0;
+    m_command_started = false;
+    m_walk_path.clear();
+    m_walker_id.clear();
+    m_face_after_walk.clear();
+    m_follower_id.clear();
+    m_leader_id.clear();
+
+    // the next key press starts fresh
+    m_turn_timer = 0.f;
+    m_turned_this_press = false;
+}
+
+void Overworld::updateScript(sf::Time dt) {
+    // instant commands run in the same frame; stop at the first one that has to wait
+    while (m_script && m_script_step < m_script->size()) {
+        const ScriptCommand& command = (*m_script)[m_script_step];
+
+        if (!m_command_started) {
+            m_command_started = true;
+            startCommand(command);
+        }
+        if (!isCommandDone(command, dt)) break;
+
+        m_command_started = false;
+        m_script_step++;
+    }
+
+    updateScriptWalk();
+    updateFollower();
+
+    if (m_script && m_script_step >= m_script->size()) endScript();
+}
+
+GridActor* Overworld::findActor(const std::string& id) {
+    if (id == "player") return &m_player;
+    for (auto& npc : m_npcs) {
+        if (npc.id == id) return &npc.actor;
+    }
+    return nullptr;
+}
+
+void Overworld::startCommand(const ScriptCommand& command) {
+    const std::string& verb = command.verb;
+    const std::vector<std::string>& args = command.args;
+
+    // every command needs a certain number of words after it
+    auto needs = [&](std::size_t count) {
+        if (args.size() >= count) return true;
+        std::cerr << "script: '" << verb << "' needs " << count << " arguments, skipping\n";
+        return false;
+    };
+    auto actorOrWarn = [&](const std::string& id) {
+        GridActor* actor = findActor(id);
+        if (actor == nullptr) std::cerr << "script: no actor '" << id << "' on this map, skipping " << verb << "\n";
+        return actor;
+    };
+
+    if (verb == "say") {
+        if (!needs(1)) return;
+        if (!startDialogue(args[0])) std::cerr << "script: no dialogue '" << args[0] << "' to say\n";
+    }
+    else if (verb == "set") {
+        if (needs(1)) m_flags.set(args[0]);
+    }
+    else if (verb == "clear") {
+        if (needs(1)) m_flags.clear(args[0]);
+    }
+    else if (verb == "wait") {
+        if (needs(1)) m_wait_timer = toFloat(args[0]);
+    }
+    else if (verb == "face") {
+        // face <actor> <direction or other actor>
+        if (!needs(2)) return;
+        GridActor* actor = actorOrWarn(args[0]);
+        if (actor == nullptr) return;
+
+        if (auto dir = parseDirection(args[1])) {
+            actor->setFacing(*dir);
+        } else if (GridActor* other = actorOrWarn(args[1])) {
+            actor->setFacing(offsetToDirection(other->getPosition() - actor->getPosition()));
+        }
+    }
+    else if (verb == "spawn") {
+        // spawn <id> <sprite> <x> <y> <facing>: a temporary NPC, gone when the map changes
+        if (!needs(5)) return;
+        auto it = m_npc_textures.find(args[1]);
+        if (it == m_npc_textures.end()) {
+            sf::Texture texture;
+            if (!texture.loadFromFile(args[1])) {
+                std::cerr << "script: failed to load sprite " << args[1] << "\n";
+                return;
+            }
+            it = m_npc_textures.emplace(args[1], std::move(texture)).first;
+        }
+        const sf::Vector2i tile{toInt(args[2]), toInt(args[3])};
+        m_npcs.push_back(Npc{args[0], GridActor(tile, parseDirection(args[4]).value_or(DOWN), m_tilemap.getTileSize(), it->second)});
+    }
+    else if (verb == "despawn") {
+        if (!needs(1)) return;
+        std::erase_if(m_npcs, [&](const Npc& npc) { return npc.id == args[0]; });
+    }
+    else if (verb == "place") {
+        // place <actor> <x> <y> [facing]: teleport
+        if (!needs(3)) return;
+        GridActor* actor = actorOrWarn(args[0]);
+        if (actor == nullptr) return;
+        actor->setTilePosition({toInt(args[1]), toInt(args[2])});
+        if (args.size() >= 4) {
+            if (auto dir = parseDirection(args[3])) actor->setFacing(*dir);
+        }
+    }
+    else if (verb == "speed") {
+        // speed <actor> <factor>: 1 = normal, 2 = running
+        if (!needs(2)) return;
+        if (GridActor* actor = actorOrWarn(args[0])) actor->setSpeedFactor(toFloat(args[1]));
+    }
+    else if (verb == "follow") {
+        // follow <follower> <leader>: from now on the follower steps into every tile the leader leaves
+        if (!needs(2)) return;
+        m_follower_id = args[0];
+        m_leader_id = args[1];
+    }
+    else if (verb == "unfollow") {
+        m_follower_id.clear();
+        m_leader_id.clear();
+    }
+    else if (verb == "walk") {
+        // walk <actor> <direction> <tiles>: straight line, no collision check
+        if (!needs(3)) return;
+        auto dir = parseDirection(args[1]);
+        if (!dir) {
+            std::cerr << "script: unknown direction '" << args[1] << "'\n";
+            return;
+        }
+        m_walker_id = args[0];
+        m_walk_path.assign(static_cast<std::size_t>(std::max(0, toInt(args[2]))), *dir);
+    }
+    else if (verb == "walk_to") {
+        // walk_to <actor> <x> <y>: finds a way around walls, NPCs and doors
+        if (!needs(3)) return;
+        GridActor* actor = actorOrWarn(args[0]);
+        if (actor == nullptr) return;
+        const sf::Vector2i goal{toInt(args[1]), toInt(args[2])};
+        const std::vector<direction> path = findPath(*actor, [goal](sf::Vector2i tile) { return tile == goal; });
+        m_walker_id = args[0];
+        m_walk_path.assign(path.begin(), path.end());
+    }
+    else if (verb == "approach") {
+        // approach <actor> <target>: walks up next to the target and faces it
+        if (!needs(2)) return;
+        GridActor* actor = actorOrWarn(args[0]);
+        GridActor* target = actorOrWarn(args[1]);
+        if (actor == nullptr || target == nullptr) return;
+        const sf::Vector2i target_tile = target->getPosition();
+        const std::vector<direction> path = findPath(*actor, [target_tile](sf::Vector2i tile) {
+            const sf::Vector2i gap = tile - target_tile;
+            return std::abs(gap.x) + std::abs(gap.y) == 1;
+        });
+        m_walker_id = args[0];
+        m_walk_path.assign(path.begin(), path.end());
+        m_face_after_walk = args[1];
+    }
+    else if (verb == "warp") {
+        // warp <map> <x> <y> <facing>: fade out, load the map, fade in
+        if (!needs(4)) return;
+        Warp warp;
+        warp.target_map = args[0];
+        warp.target_tile = {toInt(args[1]), toInt(args[2])};
+        warp.facing = parseDirection(args[3]).value_or(DOWN);
+        m_pending_warp = warp;
+        m_fade_phase = FadePhase::FadingOut;
+        m_fade_timer = 0.f;
+    }
+    else {
+        std::cerr << "script: unknown command '" << verb << "', skipping\n";
+    }
+}
+
+bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
+    const std::string& verb = command.verb;
+
+    if (verb == "say") {
+        // the dialogue scene was pushed and has closed again (Overworld only updates while it's on top)
+        return !m_pending_dialogue;
+    }
+    if (verb == "wait") {
+        m_wait_timer -= dt.asSeconds();
+        return m_wait_timer <= 0.f;
+    }
+    if (verb == "walk" || verb == "walk_to" || verb == "approach") {
+        if (!m_walk_path.empty()) return false;
+        GridActor* walker = findActor(m_walker_id);
+        if (walker != nullptr && walker->isMoving()) return false;
+        GridActor* follower = findActor(m_follower_id);
+        if (follower != nullptr && follower->isMoving()) return false;
+
+        if (!m_face_after_walk.empty()) {
+            GridActor* target = findActor(m_face_after_walk);
+            if (walker != nullptr && target != nullptr) {
+                walker->setFacing(offsetToDirection(target->getPosition() - walker->getPosition()));
+            }
+            m_face_after_walk.clear();
+        }
+        m_walker_id.clear();
+        return true;
+    }
+    if (verb == "warp") {
+        // continue once the new map is loaded, so the next commands run while it fades in
+        return m_fade_phase != FadePhase::FadingOut;
+    }
+    return true; // everything else is instant
+}
+
+void Overworld::updateScriptWalk() {
+    if (m_walk_path.empty()) return;
+
+    GridActor* walker = findActor(m_walker_id);
+    if (walker == nullptr) {
+        m_walk_path.clear();
+        return;
+    }
+    if (walker->isMoving()) return;
+
+    const direction dir = m_walk_path.front();
+    m_walk_path.pop_front();
+    walker->setFacing(dir);
+    walker->startMove(dir);
+}
+
+void Overworld::updateFollower() {
+    if (m_follower_id.empty()) return;
+
+    GridActor* follower = findActor(m_follower_id);
+    GridActor* leader = findActor(m_leader_id);
+    if (follower == nullptr || leader == nullptr) return;
+    if (!leader->isMoving() || follower->isMoving()) return;
+
+    // while the leader steps, getPosition() is still the tile it is leaving
+    const sf::Vector2i gap = leader->getPosition() - follower->getPosition();
+    if (std::abs(gap.x) + std::abs(gap.y) != 1) return;
+
+    const direction dir = offsetToDirection(gap);
+    follower->setFacing(dir);
+    follower->startMove(dir);
+}
+
+// breadth-first search over the map: the shortest way to a tile where is_goal is true.
+// Walls, NPCs and warp tiles (unless the warp is the goal) are avoided, and so is the player,
+// unless the player is the one walking or is following.
+std::vector<direction> Overworld::findPath(const GridActor& mover, const std::function<bool(sf::Vector2i)>& is_goal) const {
+    const int width = static_cast<int>(m_tilemap.getWidthInTiles());
+    const int height = static_cast<int>(m_tilemap.getHeightInTiles());
+    const sf::Vector2i start = mover.getPosition();
+    const bool avoid_player = (&mover != &m_player) && (m_follower_id != "player");
+
+    auto index = [width](sf::Vector2i tile) { return static_cast<std::size_t>(tile.y * width + tile.x); };
+    auto passable = [&](sf::Vector2i tile) {
+        if (isBlocked(tile)) return false; // walls, NPCs, out of bounds
+        if (avoid_player && tile == m_player.getPosition()) return false;
+        if (m_tilemap.findWarpAt(tile) != nullptr && !is_goal(tile)) return false;
+        return true;
+    };
+
+    std::vector<int> came_from(static_cast<std::size_t>(width * height), -1); // direction taken into each tile, -1 = unvisited
+    std::deque<sf::Vector2i> queue{start};
+    came_from[index(start)] = 4; // start marker
+    static constexpr direction all_directions[4] = {UP, DOWN, LEFT, RIGHT};
+
+    while (!queue.empty()) {
+        const sf::Vector2i tile = queue.front();
+        queue.pop_front();
+
+        if (is_goal(tile)) {
+            // walk back to the start to read off the path
+            std::vector<direction> path;
+            sf::Vector2i at = tile;
+            while (at != start) {
+                const direction dir = static_cast<direction>(came_from[index(at)]);
+                path.push_back(dir);
+                at -= directionToOffset(dir);
+            }
+            std::reverse(path.begin(), path.end());
+            return path;
+        }
+
+        for (direction dir : all_directions) {
+            const sf::Vector2i next = tile + directionToOffset(dir);
+            if (next.x < 0 || next.y < 0 || next.x >= width || next.y >= height) continue;
+            if (came_from[index(next)] != -1 || !passable(next)) continue;
+            came_from[index(next)] = static_cast<int>(dir);
+            queue.push_back(next);
+        }
+    }
+
+    std::cerr << "script: no path found\n";
+    return {};
+}
+//claude: scripts done

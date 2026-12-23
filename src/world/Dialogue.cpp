@@ -26,6 +26,7 @@ DialogueTable loadDialogue(const std::string& path) {
     std::string line;
     std::string current_id;
     bool first_line = true;
+    bool need_new_variant = true; //claude: game flags (true right after "[id]", until the first version is started)
 
     while (std::getline(file, line)) {
         // skip the UTF-8 byte order mark some editors put at the start of the file
@@ -43,6 +44,7 @@ DialogueTable loadDialogue(const std::string& path) {
             if (table.count(current_id)) {
                 std::cerr << "dialogue: '" << current_id << "' appears twice in " << path << ", the lines are added together\n";
             }
+            need_new_variant = true; //claude: game flags
             continue;
         }
 
@@ -51,9 +53,53 @@ DialogueTable loadDialogue(const std::string& path) {
             continue;
         }
 
-        table[current_id].push_back(line);
+        //claude: game flags
+        auto& variants = table[current_id];
+
+        // "? condition" starts a new version of this entry
+        if (line[0] == '?') {
+            variants.push_back(DialogueVariant{trim(line.substr(1)), {}, {}});
+            need_new_variant = false;
+            continue;
+        }
+
+        // text or a flag change before any "?" belongs to a version with no condition
+        if (need_new_variant) {
+            variants.push_back(DialogueVariant{});
+            need_new_variant = false;
+        }
+
+        // "> set flag" or "> clear flag"
+        if (line[0] == '>') {
+            const std::string command = trim(line.substr(1));
+            const std::size_t space = command.find(' ');
+            const std::string verb = command.substr(0, space);
+            const std::string flag = (space == std::string::npos) ? "" : trim(command.substr(space + 1));
+
+            if ((verb == "set" || verb == "clear") && !flag.empty()) {
+                variants.back().changes.push_back(FlagChange{flag, verb == "set"});
+            } else {
+                std::cerr << "dialogue: unknown command in [" << current_id << "]: " << line << "\n";
+            }
+            continue;
+        }
+
+        variants.back().lines.push_back(line);
+        //claude: game flags done
     }
 
     return table;
 }
+
+//claude: game flags
+const DialogueVariant* pickDialogue(const DialogueTable& table, const std::string& id, const GameFlags& flags) {
+    const auto found = table.find(id);
+    if (found == table.end()) return nullptr;
+
+    for (const auto& variant : found->second) {
+        if (flags.check(variant.condition)) return &variant;
+    }
+    return nullptr;
+}
+//claude: game flags done
 //claude: npc dialogue done

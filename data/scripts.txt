@@ -1,0 +1,41 @@
+# Cutscene scripts.
+# "[id]" starts a script; a trigger in a map runs it with the string property "script" = id.
+# Every line after it is one command, run top to bottom. The player can't move while a script runs.
+# Actors are "player" or an NPC id on the current map.
+#
+#   say <dialogue_id>                   show a dialogue from data/dialogue.txt, wait until it closes
+#   set <flag> / clear <flag>           change a story flag
+#   wait <seconds>
+#   face <actor> <up|down|left|right>   turn an actor
+#   face <actor> <other_actor>          turn an actor towards another
+#   spawn <id> <sprite> <x> <y> <dir>   add a temporary NPC (gone when the map changes)
+#   despawn <id>                        remove an NPC from the current map
+#   place <actor> <x> <y> [dir]         teleport an actor
+#   speed <actor> <factor>              1 = normal walking, 2 = running
+#   walk <actor> <dir> <tiles>          walk straight, no collision check
+#   walk_to <actor> <x> <y>             walk there, finding a way around walls, NPCs and doors
+#   approach <actor> <other_actor>      walk up next to the other actor and face it
+#   follow <follower> <leader>          the follower steps into every tile the leader leaves
+#   unfollow                            stop following
+#   warp <map> <x> <y> <dir>            fade out, load the map, then the next commands run while it fades in
+
+[professor_stop]
+# Pallet town: the professor stops Marte on the way to Route 1 and takes her to the lab (story.txt)
+set met_professor
+say professor_stop_shout
+face player down
+spawn professor assets/sprites/npcs/firered/professor.png 12 11 up
+speed professor 2
+approach professor player
+speed professor 1
+say professor_stop_talk
+follow player professor
+walk_to professor 16 14
+walk professor up 1
+despawn professor
+unfollow
+walk player up 1
+warp maps/lab.tmx 6 12 up
+place professor 6 11 up
+walk_to professor 6 3
+face professor down

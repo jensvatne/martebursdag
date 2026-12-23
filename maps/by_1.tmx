@@ -154,8 +154,8 @@
    <properties>
     <property name="facing" value="up"/>
     <property name="target_map" value="maps/gym_by_1.tmx"/>
-    <property name="target_x" type="int" value="17"/>
-    <property name="target_y" type="int" value="22"/>
+    <property name="target_x" type="int" value="5"/>
+    <property name="target_y" type="int" value="8"/>
    </properties>
   </object>
   <object id="15" name="to_npc_house_by_1" type="warp" x="400" y="176" width="16" height="16">

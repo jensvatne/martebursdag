@@ -12,4 +12,8 @@ struct Warp {
     //claude solution for fade to black
     bool step_out = false;           // after the fade-in, take one step in the facing direction
     //claude solution for fade to black done
+    //claude: game flags
+    std::string condition;           // GameFlags condition; if it doesn't hold, the door is locked
+    std::string locked_dialogue;     // dialogue id shown when the player walks into the locked door
+    //claude: game flags done
 };

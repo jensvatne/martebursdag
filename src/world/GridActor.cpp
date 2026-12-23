@@ -77,7 +77,7 @@ void GridActor::setTilePosition(sf::Vector2i tile) {
 void GridActor::update(sf::Time dt) {
     if (!m_is_moving) return;
 
-    m_move_progression += m_move_speed * dt.asSeconds();
+    m_move_progression += m_move_speed * m_speed_factor * dt.asSeconds(); //claude: scripts (added the speed factor)
 
     if (m_move_progression >= 1) {
         m_tile_position = m_target_tile;
@@ -98,6 +98,12 @@ void GridActor::setTexture(const sf::Texture& texture) { //claude to toggle outf
     m_sprite.setTexture(texture); //claude to toggle outfits
     refreshSprite(); //claude to toggle outfits
 } //claude to toggle outfits
+
+//claude: scripts
+void GridActor::setSpeedFactor(float factor) {
+    m_speed_factor = factor;
+}
+//claude: scripts done
 
 void GridActor::refreshSprite() {
     int column = 1; // middle column is the standing frame (feet together)
