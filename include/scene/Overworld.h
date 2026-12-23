@@ -137,6 +137,7 @@ class Overworld : public IScene {
         std::unique_ptr<IScene> m_pending_battle;           // a trainer battle to push on the next update
         std::optional<bool> m_battle_won;                   // set by the battle's on_end (true = won)
         bool m_battle_skipped = false;                      // the battle command couldn't start a battle
+        bool m_battle_fled = false;                         // the wild_battle ended by running away (or Teleport/Roar) //claude: run from script battles
         std::string m_emote_actor;                          // who has a "!" over their head, empty = nobody
         float m_emote_timer = 0.f;                          // seconds left of the "!"
         sf::Texture m_emote_texture{"assets/sprites/ui/emote_exclamation.png"};

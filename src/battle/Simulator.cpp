@@ -113,13 +113,19 @@ void Simulator::runTurn(int moveIndex_p1, int moveIndex_p2) {
 //claude: run away
 // the player's turn went to a failed escape: only pokemon 2 moves, then end-of-turn damage as usual
 void Simulator::runEnemyOnlyTurn(int moveIndex_p2) {
+    if (m_sides[1].locked_move >= 0) moveIndex_p2 = m_sides[1].locked_move; //claude: catching (a locked Thrash/two-turn move goes on)
+    m_sides[0].damaged_this_turn = false; //claude: catching
+    m_sides[1].damaged_this_turn = false; //claude: catching
     m_pokemon1.setIsProtected(false);
     m_pokemon2.setIsProtected(false);
 
     executeTurn(m_pokemon2.getMove(moveIndex_p2), m_pokemon2, m_pokemon1);
 
+    if (m_fled) return; //claude: catching
     applyStatusDamage(m_pokemon1);
     applyStatusDamage(m_pokemon2);
+    applyEndOfTurnEffects(m_pokemon1); //claude: catching
+    applyEndOfTurnEffects(m_pokemon2); //claude: catching
 }
 //claude: run away done
 

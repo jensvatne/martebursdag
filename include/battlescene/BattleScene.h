@@ -11,6 +11,7 @@
 #include <functional> //claude: trainers
 #include <string> //claude: trainers
 #include <vector> //claude: trainers
+#include "game/Inventory.h" //claude: catching
 #include <optional> //claude: level-up display
 
 // Fire Red-style battle screen for one 1v1 battle, pushed on top of the overworld.
@@ -30,12 +31,21 @@ class BattleScene : public IScene {
         void handleEvent(const sf::Event& event) override;
         SceneTransition update(sf::Time dt) override;
         void draw(sf::RenderTarget& target) const override;
+        //claude: catching
+        // the items Marte carries (owned by main.cpp); without it the bag is empty
+        void setInventory(Inventory* inventory);
+        //claude: run from script battles
+        // called instead of on_end when the battle ends with nobody winning: you ran away, or Teleport/Roar/Whirlwind
+        void setOnRun(std::function<void()> on_run) { m_on_run = std::move(on_run); }
+        //claude: run from script battles done
+        //claude: catching done
 
     private:
         enum class Phase {
             Messages,   // showing queued messages in the text box
             ChooseAction, // the KAMP/SEKK/POKéMON/LØP menu //claude: action menu
             ChooseMove, // the move menu
+            ChooseItem, // the bag: items that can be used in battle //claude: catching
         };
 
         //claude: action menu
@@ -58,6 +68,15 @@ class BattleScene : public IScene {
 
         void drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const;
         void drawMoveMenu(sf::RenderTarget& target) const;
+        //claude: catching
+        std::vector<std::string> bagItems() const;  // items with a count that can be used in battle (for now only Pokéballs)
+        void openBag();
+        void throwBall();                           // uses one Pokéball on the wild Pokémon
+        void finishThrow();                         // the ball animation is over: caught, or it broke free and the enemy acts
+        bool updateBall(float dt);                  // runs the ball animation; true while it holds up the messages
+        void drawBall(sf::RenderTarget& target) const;
+        void drawItemMenu(sf::RenderTarget& target) const;
+        //claude: catching done
 
         //claude: party
         Party& m_party;                 // owned by main.cpp
@@ -105,6 +124,7 @@ class BattleScene : public IScene {
         std::size_t m_enemy_index = 0;
         std::string m_trainer_name;                 // empty = a wild battle
         std::function<void(bool)> m_on_end;
+        std::function<void()> m_on_run; //claude: run from script battles
         //claude: trainers done
 
         //claude: run away
@@ -118,6 +138,22 @@ class BattleScene : public IScene {
         float m_shown_exp = 0.f;                    // EXP bar fill, 0-1; slides towards the real value
         std::unique_ptr<IScene> m_next_scene;       // the evolution scene that replaces this one when the battle ends
         //claude: exp done
+        //claude: catching
+        enum class BallPhase {
+            None,
+            Thrown,     // "Marte kastet en Pokéball!" is showing; the ball flies once it is dismissed
+            Flying,     // the ball arcs to the enemy
+            Wobbling,   // the enemy is inside, the ball shakes
+            Caught,     // the ball stays closed until the battle ends
+        };
+        Inventory* m_inventory = nullptr;
+        sf::Texture m_ball_texture{"assets/sprites/intro/pokeball.png"};
+        int m_item_cursor = 0;
+        BallPhase m_ball_phase = BallPhase::None;
+        float m_ball_timer = 0.f;
+        int m_ball_shakes = 0;                      // 0-3 shakes, or 4 = caught
+        bool m_caught = false;                      // the battle ends after the catch messages
+        //claude: catching done
         //claude: forget move
         // a queued message with empty text marks where the next of these moves gets the forget-a-move flow
         std::deque<std::string> m_learn_moves;      // moves that didn't fit, in order

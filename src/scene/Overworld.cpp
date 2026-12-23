@@ -1048,6 +1048,10 @@ void Overworld::startCommand(const ScriptCommand& command) {
         m_battle_skipped = false;
         m_pending_battle = std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead),
             std::vector<Pokemon>{*wild}, "", [this](bool won) { m_battle_won = won; });
+        //claude: run from script battles
+        m_battle_fled = false;
+        if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get())) battle->setOnRun([this] { m_battle_fled = true; });
+        //claude: run from script battles done
     }
     //claude: wild battle command done
     else {
@@ -1109,6 +1113,14 @@ bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
             m_battle_skipped = false;
             return true;
         }
+        //claude: run from script battles
+        // ran away (e.g. from Snorlax): no win, no loss, the script just stops here, so nothing after it happens
+        if (!m_pending_battle && m_battle_fled) {
+            m_battle_fled = false;
+            m_script_step = m_script->size() - 1;
+            return true;
+        }
+        //claude: run from script battles done
         if (m_pending_battle || !m_battle_won) return false; // not started yet, or still going
 
         const bool won = *m_battle_won;

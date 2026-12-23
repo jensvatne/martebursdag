@@ -19,6 +19,7 @@
 #   unfollow                            stop following
 #   warp <map> <x> <y> <dir>            fade out, load the map, then the next commands run while it fades in
 #   give_pokemon <species> <level>      add a new Pokémon to the party and say so (species as in the Pokémon data file, one word)
+#   give_item <item> <count>            put items in Marte's inventory (e.g. Pokéball), no text: say it in the dialogue
 #   show_pokemon <species>              show the Pokémon's picture in a box above the text box (hidden when the script ends)
 #   hide_pokemon
 #   name_pokemon                        open the naming screen for the newest party member, wait until it closes
@@ -55,6 +56,7 @@ face professor down
 # Venstre by 1: Jens runs out of his house after Marte and gives her the Pokéflute and 10 Pokéballs
 set has_pokeflute
 set has_pokeballs
+give_item Pokéball 10
 walk player down 2
 say jens_gift_shout
 face player up

@@ -157,7 +157,7 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
 {
     m_font.setSmooth(false);
     m_shadow_font.setSmooth(false);
-    m_simulator.setWildBattle(m_trainer_name.empty() && !m_on_end); //claude: more moves (Teleport/Roar end only ordinary wild battles)
+    m_simulator.setWildBattle(m_trainer_name.empty()); //claude: more moves, run from script battles (every wild battle; grass battles have an on_end now)
 
     // Fire Red's battle text: white with a purple-grey shadow on the dark blue box
     TextBoxStyle style;
@@ -249,9 +249,18 @@ void BattleScene::showNextMessage() {
 }
 
 void BattleScene::afterMessages() {
+    //claude: catching (the wild Pokémon was caught: the battle ends, without EXP)
+    if (m_caught) {
+        saveToParty();
+        if (m_on_end) m_on_end(true);
+        m_leave = true;
+        return;
+    }
+    //claude: catching done
     //claude: run away (got away: no EXP, no win or loss; HP, PP and status go back to the party)
     if (m_escaped) {
         saveToParty();
+        if (m_on_run) m_on_run(); //claude: run from script battles
         m_leave = true;
         return;
     }
@@ -277,7 +286,8 @@ void BattleScene::afterMessages() {
             showNextMessage();
         } else {
             saveToParty(); //claude: party
-            if (m_on_end) m_on_end(m_simulator.getWinner() == 1); //claude: trainers
+            if (m_simulator.hasFled()) { if (m_on_run) m_on_run(); } //claude: run from script battles (fled is neither a win nor a loss)
+            else if (m_on_end) m_on_end(m_simulator.getWinner() == 1); //claude: trainers, run from script battles (added 'else')
             //claude: exp (like Fire Red, a Pokémon that leveled up in a won battle evolves right after it)
             if (m_simulator.getWinner() == 1 && m_leveled_up && !m_player.hasFainted()) {
                 if (std::optional<std::string> into = levelEvolution(m_player.getSpecies(), m_player.getLevel())) {
@@ -323,8 +333,8 @@ void BattleScene::chooseAction(Action action) {
         }
         // placeholders until the bag, switching and running away exist; then back to this menu
         case Action::Bag:
-            queueText("Sekken din er tom!");
-            break;
+            openBag(); //claude: catching (was: the "Sekken din er tom!" placeholder)
+            return; //claude: catching
         case Action::Pokemon:
             queueText("Du kan ikke bytte Pokémon ennå.");
             break;
@@ -332,7 +342,6 @@ void BattleScene::chooseAction(Action action) {
             if (!m_trainer_name.empty()) queueText("Nei! Du kan ikke flykte fra en trenerkamp!");
             //claude: run away
             // a script's wild battle (Snorlax) waits for a win or a loss, so there is no running from it
-            else if (m_on_end) queueText("Du kan ikke flykte fra denne kampen!");
             else if (tryToRun()) {
                 m_escaped = true;
                 queueText("Du kom deg unna!");
@@ -348,6 +357,199 @@ void BattleScene::chooseAction(Action action) {
     showNextMessage();
 }
 //claude: action menu done
+
+//claude: catching
+namespace {
+    // where the thrown ball starts and where it lands (its centre), in the 240x160 view
+    const sf::Vector2f ball_start{24.f, 100.f};
+    const sf::Vector2f ball_rest{176.f, 55.f};
+    constexpr float ball_flight_time = 0.5f;
+    constexpr float ball_settle_time = 0.4f;   // before the first shake, and after the last
+    constexpr float ball_shake_time = 0.6f;    // one wobble (0.4 s) and a pause
+
+    // Fire Red's text after a ball that broke free, by how many times it shook
+    const char* const broke_free_text[4] = {
+        "Å nei! Pokémonen brøt seg løs!",
+        "Æsj! Det så ut som den var fanget!",
+        "Argh! Så nær!",
+        "Pokker! Det var så nære på!",
+    };
+
+    // Gen 3 catch check: how many of the 4 shake checks pass (4 = caught)
+    int rollShakes(const Pokemon& pokemon, double ball_bonus) {
+        const SpeciesData* species = findSpecies(pokemon.getSpecies());
+        const double catch_rate = species ? species->catch_rate : 45.0;
+        const double max_hp = std::max(pokemon.getCalculatedStats().hp, 1);
+        const double hp = pokemon.getCurrHP();
+
+        double status_bonus = 1.0;
+        switch (pokemon.getStatus()) {
+            case Status::Asleep: case Status::Frozen: status_bonus = 2.0; break;
+            case Status::Paralyzed: case Status::Poisoned: case Status::Toxic: case Status::Burned: status_bonus = 1.5; break;
+            default: break;
+        }
+
+        const double a = std::floor(std::floor((3.0 * max_hp - 2.0 * hp) * catch_rate * ball_bonus / (3.0 * max_hp)) * status_bonus);
+        if (a >= 255.0) return 4;
+
+        const double b = std::floor(1048560.0 / std::sqrt(std::sqrt(16711680.0 / std::max(a, 1.0))));
+        static std::mt19937 generator{std::random_device{}()};
+        std::uniform_int_distribution<int> roll(0, 65535);
+        int shakes = 0;
+        while (shakes < 4 && roll(generator) < b) ++shakes;
+        return shakes;
+    }
+}
+
+void BattleScene::setInventory(Inventory* inventory) {
+    m_inventory = inventory;
+}
+
+std::vector<std::string> BattleScene::bagItems() const {
+    std::vector<std::string> items;
+    if (!m_inventory) return items;
+    // the only item that does something in battle yet; later: potions, other balls, ...
+    for (const std::string& item : {pokeball_item}) {
+        if (m_inventory->count(item) > 0) items.push_back(item);
+    }
+    return items;
+}
+
+void BattleScene::openBag() {
+    const std::vector<std::string> items = bagItems();
+    if (items.empty()) {
+        queueText("Sekken din er tom!");
+        showNextMessage();
+        return;
+    }
+    m_item_cursor = std::min(m_item_cursor, static_cast<int>(items.size()) - 1);
+    m_phase = Phase::ChooseItem;
+}
+
+void BattleScene::throwBall() {
+    // like Fire Red: a trainer's Pokémon can't be caught, and the ball isn't used up
+    if (!m_trainer_name.empty()) {
+        queueText("Treneren blokkerte ballen!");
+        queueText("Ikke vær en tyv!");
+        showNextMessage();
+        return;
+    }
+
+    m_inventory->remove(pokeball_item);
+    m_ball_shakes = rollShakes(m_enemy, 1.0);
+    m_ball_phase = BallPhase::Thrown;
+    m_ball_timer = 0.f;
+    queueText("Marte kastet en Pokéball!");
+    showNextMessage();
+}
+
+bool BattleScene::updateBall(float dt) {
+    switch (m_ball_phase) {
+        case BallPhase::Thrown:
+            // the throw text was dismissed: off it goes
+            m_ball_phase = BallPhase::Flying;
+            m_ball_timer = 0.f;
+            return true;
+        case BallPhase::Flying:
+            m_ball_timer += dt;
+            if (m_ball_timer >= ball_flight_time) {
+                m_ball_phase = BallPhase::Wobbling;
+                m_ball_timer = 0.f;
+            }
+            return true;
+        case BallPhase::Wobbling: {
+            m_ball_timer += dt;
+            const int shown_shakes = std::min(m_ball_shakes, 3);
+            if (m_ball_timer >= 2.f * ball_settle_time + shown_shakes * ball_shake_time) finishThrow();
+            return true;
+        }
+        default:
+            return false;
+    }
+}
+
+void BattleScene::finishThrow() {
+    if (m_ball_shakes < 4) {
+        // it broke free, and the throw used the turn: the enemy attacks
+        m_ball_phase = BallPhase::None;
+        queueText(broke_free_text[m_ball_shakes]);
+        m_simulator.runEnemyOnlyTurn(pickEnemyMove());
+        queueMessages(m_simulator.takeBattleMessages());
+        showNextMessage();
+        return;
+    }
+
+    m_ball_phase = BallPhase::Caught;
+    m_caught = true;
+    queueText("Topp! " + m_enemy.getName() + " ble fanget!");
+
+    // it joins the party as it is (HP and status stay), without the battle-only state
+    Pokemon caught = m_enemy;
+    m_simulator.undoTransform(caught);
+    caught.resetBattleStage();
+    caught.setIsConfused(false);
+    caught.setConfuisionCounter(0);
+    caught.setIsFlinched(false);
+    caught.setIsProtected(false);
+    caught.resetConsecutiveProtect();
+    caught.setToxicCounter(0);
+    if (!m_party.add(caught)) queueText("Det er ikke plass til flere Pokémon!"); // no PC yet: it is lost
+    showNextMessage();
+}
+
+void BattleScene::drawBall(sf::RenderTarget& target) const {
+    if (m_ball_phase == BallPhase::None || m_ball_phase == BallPhase::Thrown) return;
+
+    // the text box stays up (empty) while the ball is in the air or shaking
+    if (m_ball_phase == BallPhase::Flying || m_ball_phase == BallPhase::Wobbling) {
+        sf::Sprite box(m_text_box_texture);
+        box.setPosition(bottom_box_position);
+        target.draw(box);
+    }
+
+    sf::Sprite ball(m_ball_texture);
+    const sf::Vector2f size = ball.getLocalBounds().size;
+    ball.setOrigin(size / 2.f);
+
+    if (m_ball_phase == BallPhase::Flying) {
+        // a straight line with an arc on top
+        const float t = std::min(m_ball_timer / ball_flight_time, 1.f);
+        const sf::Vector2f line = ball_start + (ball_rest - ball_start) * t;
+        ball.setPosition({std::round(line.x), std::round(line.y - 40.f * std::sin(t * 3.14159265f))});
+        ball.setRotation(sf::degrees(720.f * t));
+    } else {
+        ball.setPosition(ball_rest);
+        // each shake: a quick left-right wobble, then a pause
+        const float shaking = m_ball_timer - ball_settle_time;
+        if (m_ball_phase == BallPhase::Wobbling && shaking > 0.f && shaking < std::min(m_ball_shakes, 3) * ball_shake_time) {
+            const float local = std::fmod(shaking, ball_shake_time);
+            if (local < 0.4f) ball.setRotation(sf::degrees(25.f * std::sin(local / 0.4f * 2.f * 3.14159265f)));
+        }
+    }
+    target.draw(ball);
+}
+
+void BattleScene::drawItemMenu(sf::RenderTarget& target) const {
+    sf::Sprite box(m_text_box_texture);
+    box.setPosition(bottom_box_position);
+    target.draw(box);
+
+    // two rows fit; the list scrolls with the cursor
+    const sf::Color text_color{248, 248, 248};
+    const sf::Color shadow_color{104, 88, 112};
+    const std::vector<std::string> items = bagItems();
+    const int first = std::max(0, m_item_cursor - 1);
+    for (int row = 0; row < 2 && first + row < static_cast<int>(items.size()); row++) {
+        const int index = first + row;
+        const std::string& item = items[static_cast<std::size_t>(index)];
+        const float y = 117.f + 16.f * static_cast<float>(row);
+        drawGameText(target, m_font, m_shadow_font, utf8(item), {19.f, y}, text_color, shadow_color);
+        const sf::String count = utf8("x" + std::to_string(m_inventory->count(item)));
+        drawGameText(target, m_font, m_shadow_font, count, {221.f - textWidth(m_font, count), y}, text_color, shadow_color);
+        if (index == m_item_cursor) drawGameText(target, m_font, m_shadow_font, utf8("▶"), {11.f, y}, text_color, shadow_color);
+    }
+}
+//claude: catching done
 
 //claude: trainers
 bool BattleScene::sendOutNextEnemy() {
@@ -487,6 +689,19 @@ void BattleScene::handleEvent(const sf::Event& event) {
         return;
     }
 
+    //claude: catching
+    // the bag: up/down picks an item, A uses it, B goes back to the action menu
+    if (m_phase == Phase::ChooseItem) {
+        const std::vector<std::string> items = bagItems();
+        const int count = static_cast<int>(items.size());
+        if (key->code == Key::Up || key->code == Key::W) m_item_cursor = std::max(m_item_cursor - 1, 0);
+        else if (key->code == Key::Down || key->code == Key::S) m_item_cursor = std::min(m_item_cursor + 1, count - 1);
+        else if (b_button) m_phase = Phase::ChooseAction;
+        else if (a_button && m_item_cursor < count && items[static_cast<std::size_t>(m_item_cursor)] == pokeball_item) throwBall();
+        return;
+    }
+    //claude: catching done
+
     //claude: action menu
     // 0 1 / 2 3 like the move menu; all four options are always there
     if (m_phase == Phase::ChooseAction) {
@@ -545,6 +760,7 @@ SceneTransition BattleScene::update(sf::Time dt) {
     const bool bars_still = m_shown_hp_player == static_cast<float>(m_target_hp_player)
                          && m_shown_hp_enemy == static_cast<float>(m_target_hp_enemy)
                          && m_shown_exp >= m_exp_target; //claude: level-up display (wait for the EXP bar too)
+    if (m_phase == Phase::Messages && m_textbox.isFinished() && bars_still && updateBall(step)) return {SceneAction::None, nullptr}; //claude: catching (the ball animation holds up the messages)
     if (m_phase == Phase::Messages && m_textbox.isFinished() && bars_still) {
         if (!m_queue.empty()) showNextMessage();
         else afterMessages();
@@ -559,7 +775,8 @@ void BattleScene::draw(sf::RenderTarget& target) const {
     target.draw(sf::Sprite(m_background_texture));
 
     // a fainted Pokémon disappears once its bar has run out
-    if (m_enemy.getCurrHP() > 0 || m_shown_hp_enemy > 0.f) {
+    const bool enemy_in_ball = m_ball_phase == BallPhase::Wobbling || m_ball_phase == BallPhase::Caught; //claude: catching
+    if ((m_enemy.getCurrHP() > 0 || m_shown_hp_enemy > 0.f) && !enemy_in_ball) { //claude: catching (hidden while inside the ball)
         sf::Sprite enemy(m_pokemon_front_texture);
         enemy.setPosition(enemy_sprite_position);
         target.draw(enemy);
@@ -572,8 +789,10 @@ void BattleScene::draw(sf::RenderTarget& target) const {
 
     drawPokemonInfo(target, m_enemy, m_shown_hp_enemy, false);
     drawPokemonInfo(target, m_player, m_shown_hp_player, true);
+    drawBall(target); //claude: catching
 
     if (m_phase == Phase::ChooseMove) drawMoveMenu(target);
+    else if (m_phase == Phase::ChooseItem) drawItemMenu(target); //claude: catching
     else if (m_phase == Phase::ChooseAction) drawActionMenu(target); //claude: action menu
     else m_textbox.draw(target);
 }
