@@ -91,8 +91,10 @@
   </object>
   <object id="9" name="venstre_by_1_camper" type="npc" x="704" y="112" width="16" height="16">
    <properties>
-    <property name="facing" value="left"/>
+    <property name="facing" value="down"/>
     <property name="id" value="venstre_by_1_camper"/>
+    <property name="sight" type="int" value="2"/>
+    <property name="trainer" value="venstre_by_1_camper"/>
     <property name="sprite" value="assets/sprites/npcs/firered/camper.png"/>
    </properties>
   </object>
@@ -100,6 +102,8 @@
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="venstre_by_1_picnicker"/>
+    <property name="sight" type="int" value="4"/>
+    <property name="trainer" value="venstre_by_1_picnicker"/>
     <property name="sprite" value="assets/sprites/npcs/firered/picnicker.png"/>
    </properties>
   </object>

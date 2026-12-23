@@ -1,129 +1,254 @@
-Dersom jeg har skrivefeil, rett opp det.
+Spillet er laget som Pokémon Fire Red: samme intro og samme type gameplay,
+men med egen historie, egne navn og egne steder.
 
-Jeg går ut ifra at du vet hvordan pokemon fire red spillet er, og hva introen
-og resten av gameplayet er. 
+Hovedperson: Marte.
 
-starten av spillet:
-Intro med proffesor oak, bare at navnet er Thomas de Lange Wenneck, men kalt
-professor Wenneck.
+
+===============================================================================
+STARTEN AV SPILLET
+===============================================================================
+
+Introen er som med professor Oak, bare at professoren heter
+Thomas de Lange Wenneck, kalt professor Wenneck.
+
 Han sier:
 
 Hei der! Godt å møte deg!
 
-Jeg har ikke sett deg før her...
+Jeg har ikke sett deg her før...
 Velkommen til denne Pokémon-verdenen!
 
-Jeg er Thomas de Lange Wenneck, men du kan kalle meg for professor Wenneck.
+Jeg er Thomas de Lange Wenneck, men du kan kalle meg professor Wenneck.
 
-Denne verdenen... 
-(pokemon ball med en pokemon som hopper ut)
-...er bebodd av små finurlige dyr vi kaller for Pokémon!
+Denne verdenen...
+(en Pokéball kastes, og en Pokémon hopper ut)
+...er bebodd av små, finurlige dyr vi kaller Pokémon!
 
-For noen er Pokémon kjeledyr.
-Andre bruker dem til kjemping!
+For noen er Pokémon kjæledyr.
+Andre bruker dem til å kjempe!
 
 Jeg?
 Jeg studerer Pokémon som de utrolige dyrene de er.
-(pokemon går inn i pokeball igjen)
+(Pokémonen går inn i Pokéballen igjen)
 
-(går over til Marte (uten lue og votter))
+(bildet går over til Marte, uten lue og votter)
 Marte!
 
-Ditt helt egne Pokémon eventyr begynner nå! 
+Ditt helt egne Pokémon-eventyr begynner nå!
 
-Lykke til:)
-(Marte krymper og skjerm går i sort)
+Lykke til! :)
+(Marte krymper, og skjermen blir svart)
 
-Spawner i andre etasje i eget hus, foran TVen.
+Marte våkner i andre etasje i sitt eget hus, foran TV-en.
 
 
+===============================================================================
+PALLET TOWN
+===============================================================================
 
-Pallet town:
-historie:----------
-Labben er stengt, og åpner bare dersom spilleren prøver å gå opp til 
-route 1.
-Dersom spilleren prøver å gå til route 1, så kommer dialogboks.
-Professoren: STOOOPP!!!
-Professoren kommer løpende og stopper spilleren. 
-Professoren: Du kan ikke gå ut i verden uten en egen Pokémon! Kom her og bli med meg,
+Historie:
+Labben er stengt. Den åpner seg først når Marte prøver å gå opp til Route 1.
+
+Når Marte prøver å gå til Route 1, kommer en dialogboks:
+Professor Wenneck: STOOOPP!!!
+Professoren kommer løpende og stopper henne.
+Professor Wenneck: Du kan ikke gå ut i verden uten en egen Pokémon! Bli med meg,
 så skal jeg vise deg noe.
-Professoren går nedover mot labben, og spilleren følger etter (animert, ikke spillbart)
-Begge går inn i labben. Professoren går opp til toppen der han står til vanligvis. 
-Når spilleren går opp og snakker med han så sier kommer dialog:
-Professoren: Se her Marte! Her har vi tre pokeballer. 
-I hver pokeball gjemmer det seg en pokemon.
-I mine unge dager var jeg en seriøs pokemon trener, men nå som jeg har blitt eldre
-har jeg bare disse tre pokemonene igjen. 
+
+Professoren går ned til labben, og Marte følger etter (animert, ikke spillbart).
+Begge går inn i labben. Professoren går opp til plassen sin øverst i rommet.
+
+Når Marte går opp og snakker med ham:
+Professor Wenneck: Se her, Marte! Her har vi tre Pokéballer.
+I hver Pokéball gjemmer det seg en Pokémon.
+I mine unge dager var jeg en seriøs Pokémon-trener, men nå som jeg har blitt
+eldre, har jeg bare disse tre Pokémonene igjen.
 Du kan få én! Kom igjen og velg!
 
-Når man går bort til de tre pokeballene kan man se hva som er inni.
-Hver gang man ser på en/interacter med en så sier professoren:
-Professoren: Hm! "pokemon" er ditt valg! Et godt valg. Er du sikker?
+Når Marte går bort til de tre Pokéballene, kan hun se hva som er inni.
+Hver gang hun ser på en av dem, sier professoren:
+Professor Wenneck: Hm! <Pokémon> er ditt valg! Et godt valg. Er du sikker?
 
-Så kan man trykke ja eller nei.
+Så kan man svare JA eller NEI.
 
-Etter man har valgt en pokemon så sier professoren noe spesifikt om 
-pokemonen man har valgt, som feks denne er energisk, du bør være tolmodig.
+Etter valget sier professoren noe om Pokémonen man valgte, for eksempel
+"denne er energisk, du bør være tålmodig".
 
-Så spør spillet om man ønsker å gi pokemonen et navn.
+Så spør spillet om man vil gi Pokémonen et kallenavn.
 
-Hvis man snakker med Oak nå så sier han noe tull som at pokemon er 
-fine dyr og man må behandle dem godt ellerno.
--------
+Snakker man med professoren etterpå, sier han noe koselig, som at Pokémon er
+fine dyr og at man må behandle dem godt.
 
+Marte kan ikke gå ut av labben før hun har valgt en Pokémon.
 
-NPCs i pallet town:
-Mor heter Marianne, sier vanlig mor dialog fra spillet
-Hun som står ute i blomstene heter Lise Lotte. Hun sier Hei Marte! 
-dersom man snakker med henne
-I nabohuset så bor det en baby som heter Oleanne, moren til babyen (som også er
-søsteren til hovedpersonen) Henrikke, og faren som heter snorre. De sier 
-bare noe hyggelig som hei Marte, så fin pokemon du har, eller lykke til
-ellerno. Babyen kan si "abilobi popilabi"
-
-Resten av NPCs kan si noe som jeg har en veldig kul pokemon! eller annet tull
+NPC-er i Pallet town:
+- Mamma heter Marianne og sier vanlig mamma-dialog fra spillet.
+- I nabohuset bor Henrikke (Martes søster), mannen hennes Snorre og babyen
+  deres Oleanne. Henrikke og Snorre sier noe hyggelig, som "Hei Marte!",
+  "Så fin Pokémon du har!" eller "Lykke til!". Babyen sier "Abilobi popilabi!".
+- Lise Lotte bor ikke lenger i Pallet town (hun er lederen for ranerne, se By 2).
+- Resten av NPC-ene sier ting som "Jeg har en kjempekul Pokémon!" eller annet tull.
 
 
-NPCs route 1:
+===============================================================================
+ROUTE 1
+===============================================================================
 
-NPC 1: 
-Når den ser deg gå forbi så reagerer den, du stopper, og den løper bort til deg.
-"Hei! Jeg ser det er første gang du går i høyt gress! Ta denne! (gir spiller potion)
-Pass på at hver gang du går foran en pokemon trener, så utfordrer de deg til kamp!
-Dersom du ikke vil slåss må du nok unngå dem,
-men iblandt er det lurt å ta imot utfordringen, slik at pokemonen din blir sterkere!
-Neste gang du snakker med denne NPCen så sier den, su kan bruke potion for å 
-gi pokemonen din mer liv! og Pass på at hver gang du går foran en pokemon trener, så utfordrer de deg til kamp!
-Dersom du ikke vil slåss må du nok unngå dem,
-men iblandt er det lurt å ta imot utfordringen, slik at pokemonen din blir sterkere!
+NPC 1:
+Når Marte går forbi, reagerer NPC-en. Marte stopper, og NPC-en løper bort til henne.
+"Hei! Jeg ser at det er første gang du går i høyt gress! Ta denne!"
+(Marte får en Potion)
+"Pass på: hver gang du går forbi en Pokémon-trener, utfordrer de deg til kamp!
+Hvis du ikke vil slåss, må du nok unngå dem.
+Men iblant er det lurt å ta imot utfordringen, slik at Pokémonen din blir sterkere!"
 
-NPC 2 (trener, skal se mot venstre så den er uungåelig):
-Stopper deg og sier:
-"Hehehe, jeg har fanget mange insektpokemon, og skal bruke dem til å knuse
-dine pokemon"
-Etter man slår denne treneren sier han at han må gå til pokecenteret,
-det hvite huset med et rødt tak, for å gratis heale pokemonene sine.
+Neste gang man snakker med NPC-en, sier den:
+"Du kan bruke Potion for å gi Pokémonen din mer liv!
+Pass på: hver gang du går forbi en Pokémon-trener, utfordrer de deg til kamp!
+Hvis du ikke vil slåss, må du nok unngå dem.
+Men iblant er det lurt å ta imot utfordringen, slik at Pokémonen din blir sterkere!"
+
+NPC 2 (trener, ser mot venstre så den ikke kan unngås):
+Stopper Marte og sier:
+"Hehehe, jeg har fanget mange insekt-Pokémon, og jeg skal bruke dem til å knuse
+Pokémonene dine!"
+Etter kampen sier han at han må gå til Pokémon-senteret, det hvite huset med
+rødt tak, for å få Pokémonene sine helbredet gratis.
 
 
+===============================================================================
+BY 1
+===============================================================================
 
-By 1:
-Når man ankommer By 1, så kan man ikke gå nordover forbi de NPcene.
-Der skal det stå en snorlax som sover, og når man snakker med
-dem så skal de si at det er en stor pokemon i veien som sover!
-De har ingen anelse hvordan man skal vekke den, og de kommer seg 
-ikke forbi! De skal også si at den som klarer å vekke den kanskje
-kan fange den også.
+Når Marte kommer til By 1, kan hun ikke gå nordover. Der ligger en stor Snorlax
+og sover midt i veien, og ved siden av står noen NPC-er.
+Når man snakker med dem, sier de at det ligger en stor Pokémon i veien og sover!
+De har ingen anelse om hvordan man vekker den, og de kommer seg ikke forbi.
+De sier også at den som klarer å vekke den, kanskje kan fange den.
 
-Derfor må man altså gå på den veien til venstre istedenfor. 
+Derfor må Marte ta veien til venstre i stedet, til Venstre by 1.
 
-Inni byen sp skal det være noen NPCs, og de skal bare si random 
-pokemon facts, som kan hjelpe treneren gjennom spillet 
-(sånn som i vanlig pokemon). De kan si det samme hver gang man snakker med dem.
+Inne i byen står det noen NPC-er som sier tilfeldige Pokémon-fakta som kan hjelpe
+treneren gjennom spillet (som i vanlig Pokémon). De kan si det samme hver gang.
 
-Pokecenteret og pokemarten skal funke som i vanlige spill.
-Der pokemarten selger potions, antidote og pokeballer.
+Pokémon-senteret og Pokémarten fungerer som i de vanlige spillene.
+Pokémarten selger Potion, Antidote og Pokéballer.
 
-Gymen i byen skal være bare et rom, med en person som sier at 
-gymlederen Jens har dratt hjem, fordi gymmen ble ranet. Den skal også
-si at du må gjerne dra å hjelpe han, og at han bor til venstre for 
-byen man er i nå.
+Gymmen i byen er bare ett rom, med en person som forteller at gymlederen Jens
+har dratt hjem, fordi gymmen ble ranet. Personen sier at Marte gjerne må dra og
+hjelpe ham, og at han bor til venstre for byen.
+
+
+===============================================================================
+VENSTRE BY 1
+===============================================================================
+
+På veien bort til Jens står det et par trenere som utfordrer Marte til kamp.
+
+Når Marte kommer fram til huset til Jens og snakker med ham, sier han:
+Jens: Å, hei! Velkommen inn. Ikke se på rotet, er du snill.
+Jens: Jeg er gymlederen i byen ved siden av. Noen brøt seg inn i gymmen og ranet den!
+Jens: Jeg dro hjem for å tenke ut hva jeg skal gjøre. Vil du virkelig hjelpe meg? Tusen takk!
+Jens: Favorittgitaren min ble stjålet! Hvis du finner tyven, får du beholde den.
+Jens: Jeg kan merke at du har musikalsk talent, vet du.
+Jens: Jeg tror raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
+
+Når Marte går ut av huset, kommer Jens løpende etter henne.
+Jens: Vent! Marte! Jeg glemte noe!
+Han gir henne Pokéfløyta og 10 Pokéballer.
+Jens: Med Pokéfløyta kan du vekke Snorlaxen som sover i byen.
+Jens: Og Pokéballene kan du bruke til å fange ville Pokémon!
+Så går han inn igjen.
+
+Snakker man med Jens igjen etterpå:
+Jens: Har du prøvd Pokéfløyta ennå? Spill på den for Snorlaxen i byen, så våkner den nok!
+Jens: Og husk: raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
+
+
+===============================================================================
+TILBAKE I BY 1: SNORLAX
+===============================================================================
+
+Marte går tilbake til By 1 og spiller på Pokéfløyta for Snorlaxen.
+Snorlax våkner og blir sur, og det blir en kamp mot den (vill Pokémon, så den
+kan fanges). Etter kampen er veien nordover åpen.
+
+NPC-ene ved Snorlaxen sier nå noe som "Wow, du klarte å vekke den!" og
+"Nå kan vi endelig gå til skogen... men den er visst skummel!"
+
+Marte går nordover på Route 2, mot den skumle skogen.
+
+
+===============================================================================
+SKOGEN (DEN SKUMLE SKOGEN)
+===============================================================================
+
+Skogen er mørk og skummel. Her står flere trenere som utfordrer Marte til kamp.
+Marte kommer seg gjennom skogen, ut gjennom porthuset øverst, og videre opp
+Route 2 til neste by, By 2.
+
+
+===============================================================================
+BY 2
+===============================================================================
+
+I By 2 er huset ranerne har låst seg inne i: gymmen, huset med brunt tak.
+Døra er låst.
+
+Ved siden av døra står en NPC som forteller:
+"Ranerne har låst seg inne der! Nøkkelen? Jeg hørte at de mistet den da de
+flyktet gjennom Gullskogen. Du må østover, og dypt inn i Gullskogen, for å
+finne den."
+
+Pokémon-senteret og Pokémarten fungerer som i By 1.
+
+
+===============================================================================
+VEIEN TIL GULLSKOGEN
+===============================================================================
+
+Marte må en lang vei:
+Route 3 (østover fra By 2, med trenere) -> Inngang gruve -> gjennom grotten
+(Gruve) -> Utgang gruve -> Route 4 over broen -> Gullskogen.
+
+Innerst inne i Gullskogen ligger nøkkelen i en Pokéball på bakken.
+"Marte fant nøkkelen til gymmen!"
+
+Etter å ha hentet nøkkelen må Marte komme seg tilbake til By 2 samme vei.
+
+
+===============================================================================
+GYMMEN I BY 2: RANERNE
+===============================================================================
+
+Marte låser opp døra med nøkkelen og går inn.
+
+Inne i gymmen må hun slåss mot alle ranerne før hun kan slåss mot lederen:
+- Raner Sigrid
+- Raner Marie
+- Lederen: Lise Lotte (ranersjefen)
+
+Gymguiden forteller at Lise Lotte bare kjemper når Sigrid og Marie er slått.
+Snakker Marte med Lise Lotte før det:
+Lise Lotte: Hvordan kom du deg inn hit?!
+Lise Lotte: Hvis du vil snakke med sjefen, får du slå Sigrid og Marie først!
+
+Når begge er slått:
+Lise Lotte: Så du slo både Sigrid og Marie? Imponerende...
+Lise Lotte: Men gitaren til Jens får du aldri! Jeg er sjefen her!
+(kamp)
+Lise Lotte: Nei! Hvordan er det mulig?
+Lise Lotte: Ta den dumme gitaren, da!
+Marte fikk tilbake gitaren til Jens!
+
+Når Marte går tilbake til Jens med gitaren, sier han:
+Jens: Gitaren min! Du fant den! Tusen, tusen takk!
+Jens: Vet du hva? Behold den du. Jeg merker at du har musikalsk talent, og du kommer til å gjøre mer godt med den enn meg.
+
+Da er historien ferdig så langt.
+
+
+===============================================================================
+ÅPNE SPØRSMÅL (ikke bestemt ennå)
+===============================================================================
+- Lagene til trenerne (Pokémon og nivåer) er foreløpige, se data/trainers.txt.

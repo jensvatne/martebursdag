@@ -73,3 +73,33 @@ Oddish, 13
 name = Insektsamler Kasper
 Caterpie, 11
 Metapod, 11
+
+# ---------- Venstre by 1 ----------
+
+[venstre_by_1_camper]
+name = Speider Petter
+Rattata, 6
+Pidgey, 7
+
+[venstre_by_1_picnicker]
+name = Turjente Ingrid
+Oddish, 7
+Pidgey, 7
+
+# ---------- Gymmen i By 2 (ranerne) ----------
+
+[gym_by_2_sigrid]
+name = Raner Sigrid
+Zubat, 14
+Ekans, 15
+
+[gym_by_2_marie]
+name = Raner Marie
+Rattata, 14
+Koffing, 15
+
+[gym_by_2_lise_lotte]
+name = Ranersjef Lise Lotte
+Koffing, 16
+Raticate, 17
+Arbok, 18

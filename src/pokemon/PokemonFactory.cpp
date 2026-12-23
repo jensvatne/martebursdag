@@ -5,10 +5,11 @@
 #include <iostream>
 #include <vector>
 #include <random> //claude: ivs evs natures
+#include "pokemon/Learnset.h" //claude: learnsets
+#include "pokemon/Leveling.h" //claude: exp
 
 std::optional<Pokemon> makePokemon(const std::string& species, int level) {
     static const std::vector<Pokemon> dex = loadPokemon();
-    static const std::vector<Move> movepool = loadMoves();
 
     for (const Pokemon& entry : dex) {
         if (entry.getName() != species) continue;
@@ -16,13 +17,13 @@ std::optional<Pokemon> makePokemon(const std::string& species, int level) {
         Pokemon pokemon(entry.getName(), entry.getType1(), entry.getType2(), level, entry.getBaseStats(), {});
         pokemon.addMove(entry.getMoves()[0]); // Struggle, always at index 0
 
-        // no learnsets yet: the same fixed moves as the test battle
-        const std::vector<std::string> preset_moves = {"Tackle", "Flamethrower", "Thunderbolt", "Shadow Ball"};
-        for (const std::string& name : preset_moves) {
-            for (const Move& move : movepool) {
-                if (move.getName() == name) pokemon.addMove(move);
-            }
+        //claude: learnsets (replaces the four fixed test moves)
+        // the last four moves of its learnset up to this level (Abra and Ditto have none the engine supports)
+        for (const std::string& name : startingMoves(entry.getName(), level)) {
+            if (const Move* move = findMove(name)) pokemon.addMove(*move);
         }
+        pokemon.setExp(expForLevel(growthRateOf(pokemon), level)); //claude: exp (at the start of its level)
+        //claude: learnsets done
         //claude: ivs evs natures
         // random IVs (0-31 each) and nature; EVs start at 0
         static std::mt19937 random{std::random_device{}()};

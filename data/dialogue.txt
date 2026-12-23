@@ -23,7 +23,10 @@
 #   route_1_helper_talked  the Route 1 helper has given the first explanation
 #   met_jens               Marte has talked to Jens in his house (Venstre by 1)
 #   has_pokeflute          Jens has given Marte the Pokéflute (needed to wake Snorlax in By 1)
-#   has_pokeballs          Jens has given Marte 5 Pokéballs (until there is a bag)
+#   has_pokeballs          Jens has given Marte 10 Pokéballs (until there is a bag)
+#   snorlax_gone           Marte has woken and beaten Snorlax in By 1 (road north to Route 2 open)
+#   has_gym_key            Marte has found the key to By 2's gym deep in Gullskogen (opens the gym door)
+#   has_guitar             Marte has beaten Lise Lotte and got Jens's guitar back
 #   beat_<trainer_id>      Marte has beaten that trainer (data/trainers.txt); set by the battle
 
 # ---------- Pallet town ----------
@@ -31,9 +34,6 @@
 [mom]
 Mamma: Marte! Alle barn drar hjemmefra en dag. Det sa de i hvert fall på TV.
 Mamma: Pass godt på deg selv der ute, og husk å komme hjem innimellom!
-
-[lise_lotte]
-Lise Lotte: Hei Marte!
 
 [test_npc]
 Jeg har en veldig kul Pokémon!
@@ -182,6 +182,9 @@ Hehehe, jeg har fanget mange insekt-Pokémon, og jeg skal bruke dem til å knuse
 # ---------- By 1 ----------
 
 [by_1_old_man]
+? snorlax_gone
+Du klarte å vekke Snorlax! Nå kan vi endelig gå nordover igjen.
+Men pass deg i skogen der oppe. Den er visst skummel...
 ? has_pokeflute
 Er det en Pokéfløyte du har der? Den lager visstnok en lyd som vekker selv den søvnigste Pokémon!
 Kanskje du kan vekke Snorlax med den. Og når den først er våken, kan du jo prøve å fange den...
@@ -191,6 +194,9 @@ Vi har ingen anelse om hvordan man skal flytte den, eller hvordan man skal vekke
 Den som klarer å vekke den, kan kanskje fange den også...
 
 [by_1_girl]
+? snorlax_gone
+Wow, du klarte å vekke den! Nå er veien til skogen åpen.
+Jeg tør ikke gå dit selv, men lykke til!
 ? has_pokeflute
 Har du fått en Pokéfløyte? Da kan du kanskje vekke Snorlax!
 Men pass deg, den blir nok ikke glad for å bli vekket.
@@ -202,13 +208,13 @@ Hvis du skal videre, får du nok ta veien til venstre i stedet.
 
 [snorlax_left]
 ? has_pokeflute
-Snorlax sover tungt. Kanskje Pokéfløyta kan vekke den?
+> script snorlax_wake
 ?
 Snorlax sover tungt. Den rører seg ikke en millimeter.
 
 [snorlax_right]
 ? has_pokeflute
-Snorlax sover tungt. Kanskje Pokéfløyta kan vekke den?
+> script snorlax_wake
 ?
 Snorlax sover tungt. Den rører seg ikke en millimeter.
 
@@ -264,12 +270,21 @@ Jeg går tur her hver dag. Utsikten over vannet er nydelig!
 Jeg har trent hele dagen! Pokémonen min er nesten klar for gymmen.
 
 [venstre_by_1_camper]
+? !beat_venstre_by_1_camper
+Stopp der! Ingen går forbi leiren min uten å kjempe!
+?
 Jeg har bodd i telt her i en uke. Det er overraskende koselig!
 
 [venstre_by_1_picnicker]
+? !beat_venstre_by_1_picnicker
+Skal du til Jens? Da må du forbi meg først!
+?
 Vil du ha en matpakke? Nei? Da spiser jeg den selv.
 
 [jens]
+? has_guitar
+Jens: Gitaren min! Du fant den! Tusen, tusen takk!
+Jens: Vet du hva? Behold den du. Jeg merker at du har musikalsk talent, og du kommer til å gjøre mer godt med den enn meg.
 ? has_pokeflute
 Jens: Har du prøvd Pokéfløyta ennå? Spill på den for Snorlaxen i byen, så våkner den nok!
 Jens: Og husk: raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
@@ -282,6 +297,15 @@ Jens: Favorittgitaren min ble stjålet! Hvis du finner tyven, får du beholde de
 Jens: Jeg kan merke at du har musikalsk talent, vet du.
 Jens: Jeg tror raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
 
+[snorlax_flute]
+# used by the snorlax_wake script in data/scripts.txt
+Marte spilte på Pokéfløyta!
+Snorlax våknet! Den ser sur ut!
+
+[snorlax_leaves]
+Snorlax gned seg i øynene og ruslet av gårde.
+Veien nordover er åpen!
+
 [jens_gift_shout]
 # used by the jens_gift script in data/scripts.txt
 Jens: Vent, Marte! Vent litt!
@@ -292,7 +316,7 @@ Jens: Det ligger visst en Snorlax og sover midt i veien i byen ved siden av. Ute
 Jens: Ta denne Pokéfløyta. Når du spiller på den, våkner selv den søvnigste Pokémon!
 Marte fikk en Pokéfløyte!
 Jens: Og ta med deg noen Pokéballer også.
-Marte fikk 5 Pokéballer!
+Marte fikk 10 Pokéballer!
 Jens: De kan komme godt med. Lykke til, Marte!
 
 # ---------- Route 2 ----------
@@ -347,13 +371,24 @@ Jeg bor nesten her i skogen. Mamma sier jeg må komme hjem til middag.
 Har du vært på museet? Der står det fossiler av Pokémon som levde for lenge siden!
 
 [by_2_lass]
-Gymlederen her er knallhard. Sørg for at Pokémonene dine er godt trent!
+Ranerne i gymmen er knallharde. Sørg for at Pokémonene dine er godt trent!
 
 [by_2_old_man]
 Når jeg var ung, fantes det ikke Pokémon-sentre. Da måtte vi bære Pokémonene hjem!
 
 [by_2_man]
 En Pokémon som er sliten, bør hvile på Pokémon-senteret. Det koster ingenting!
+
+[by_2_gym_watcher]
+? has_gym_key
+Har du funnet nøkkelen?! Da kan du låse deg inn i gymmen og stoppe ranerne!
+?
+Ranerne har låst seg inne i gymmen! Ingen kommer seg inn.
+Nøkkelen? Jeg hørte at de mistet den da de flyktet gjennom Gullskogen.
+Du må østover, gjennom grotta, og dypt inn i Gullskogen for å finne den.
+
+[gym_by_2_locked]
+Døra er låst. Ranerne har låst seg inne!
 
 [by_2_boy]
 Hvis Pokémonen din har lite liv igjen, kan det lønne seg å bytte den ut før den besvimer.
@@ -399,15 +434,44 @@ Her oppe viser vi fram verdensrommet. Noen tror at visse Pokémon kom fra stjern
 [museum_2f_visitor]
 Se på den steinen! Den skal visstnok ha falt ned fra himmelen.
 
-[gym_by_2_leader]
-Jeg er gymlederen her. Kom tilbake når du føler deg klar for en ordentlig kamp!
+[lise_lotte]
+? beat_gym_by_2_lise_lotte
+Lise Lotte: Greit, greit! Du vant. Gitaren er tilbake hos deg.
+Lise Lotte: Hils Jens fra meg. Han spiller uansett altfor høyt.
+? beat_gym_by_2_sigrid, beat_gym_by_2_marie
+> script lise_lotte_battle
+?
+Lise Lotte: Hvordan kom du deg inn hit?!
+Lise Lotte: Hvis du vil snakke med sjefen, får du slå Sigrid og Marie først!
 
-[gym_by_2_trainer]
-Du må slå meg før du får utfordre gymlederen!
+[lise_lotte_challenge]
+# used by the lise_lotte_battle script in data/scripts.txt
+Lise Lotte: Så du slo både Sigrid og Marie? Imponerende...
+Lise Lotte: Men gitaren til Jens får du aldri! Jeg er sjefen her!
+
+[lise_lotte_beaten]
+Lise Lotte: Nei! Hvordan er det mulig?
+Lise Lotte: Ta den dumme gitaren, da!
+Marte fikk tilbake gitaren til Jens!
+
+[gym_by_2_sigrid]
+? !beat_gym_by_2_sigrid
+Raner Sigrid: Hei, hvem slapp deg inn? Du skal ikke forstyrre sjefen!
+?
+Raner Sigrid: Lise Lotte kommer til å bli sur på meg nå...
+
+[gym_by_2_marie]
+? !beat_gym_by_2_marie
+Raner Marie: Du kommer ikke forbi meg! Lise Lotte har bedt oss passe på!
+?
+Raner Marie: Greit, du vant. Men sjefen er mye sterkere enn meg!
 
 [gym_by_2_guide]
-Hei, fremtidige mester!
-Gymlederen her er tøff. Sørg for at Pokémonene dine er godt trent før du utfordrer!
+? beat_gym_by_2_lise_lotte
+Du klarte det! Ranerne er slått, og gitaren er funnet. Jens blir så glad!
+?
+Psst! Jeg er Jens' gymguide. Ranerne har tatt over gymmen!
+Lederen deres heter Lise Lotte. Du må slå Sigrid og Marie før hun vil kjempe mot deg.
 
 # ---------- Route 3 ----------
 
@@ -506,6 +570,11 @@ Pass deg for vann-Pokémon! De dukker opp når du minst venter det.
 
 [gullskogen_girl]
 Denne skogen er så vakker! Det føles nesten magisk her inne.
+
+[gullskogen_key_ball]
+> set has_gym_key
+Det ligger en Pokéball her... Det er en nøkkel inni den!
+Marte fant nøkkelen til gymmen i By 2!
 
 [gullskogen_hiker]
 Jeg har vandret i mange skoger, men ingen som denne.

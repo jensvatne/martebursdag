@@ -88,6 +88,16 @@ class Pokemon {
         //claude: ivs evs natures done
         void fullRestore(); // full HP and PP, no status or battle state //claude: trainers
 
+        //claude: exp
+        int getExp() const;                             // total EXP (see pokemon/Leveling.h)
+        void setExp(int exp);
+        void setLevel(int level);                       // recalculates the stats; HP lost so far stays lost
+        bool knowsMove(const std::string& name) const;
+        // becomes another species: name (unless it has a nickname), types and base stats change;
+        // level, EXP, IVs, EVs, nature, moves, HP lost and status stay
+        void evolveInto(const std::string& species, Type type_1, Type type_2, const BaseStats& base_stats);
+        //claude: exp done
+
     private:
         //claude: ivs evs natures
         void computeStats();        // fills m_calculatedStats from base stats, IVs, EVs, nature and level
@@ -122,4 +132,5 @@ class Pokemon {
         EVs m_evs{};
         Nature m_nature = Nature::Hardy;
         //claude: ivs evs natures done
+        int m_exp = 0; //claude: exp
 };

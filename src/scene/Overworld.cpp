@@ -941,6 +941,26 @@ void Overworld::startCommand(const ScriptCommand& command) {
             found->second.name, [this](bool won) { m_battle_won = won; });
     }
     //claude: trainers done
+    //claude: wild battle command
+    else if (verb == "wild_battle") {
+        // wild_battle <species> <level>: a battle against one wild Pokémon (e.g. Snorlax).
+        // Won: the script goes on. Lost: like "battle", the party is healed and Marte is sent home.
+        if (!needs(2)) return;
+        m_battle_won.reset();
+        m_battle_skipped = true; // until the battle really starts
+
+        std::optional<Pokemon> wild = makePokemon(args[0], toInt(args[1]));
+        const int lead = m_party.firstAbleIndex();
+        if (!wild || lead < 0) {
+            std::cerr << "script: no wild '" << args[0] << "', or the player has no Pokémon that can fight\n";
+            return;
+        }
+
+        m_battle_skipped = false;
+        m_pending_battle = std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead),
+            std::vector<Pokemon>{*wild}, "", [this](bool won) { m_battle_won = won; });
+    }
+    //claude: wild battle command done
     else {
         std::cerr << "script: unknown command '" << verb << "', skipping\n";
     }
@@ -995,7 +1015,7 @@ bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
         m_emote_actor.clear();
         return true;
     }
-    if (verb == "battle") {
+    if (verb == "battle" || verb == "wild_battle") { //claude: wild battle command (waits the same way)
         if (m_battle_skipped) {
             m_battle_skipped = false;
             return true;
@@ -1005,7 +1025,7 @@ bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
         const bool won = *m_battle_won;
         m_battle_won.reset();
         if (won) {
-            m_flags.set(beatenFlag(command.args[0]));
+            if (verb == "battle") m_flags.set(beatenFlag(command.args[0])); //claude: wild battle command (no flag for wild ones)
             return true;
         }
 

@@ -7,6 +7,13 @@
 #include <iostream> //claude: party
 #include <cctype> //claude: pokemon sprites
 #include <filesystem> //claude: pokemon sprites
+//claude: exp
+#include "pokemon/Evolution.h"
+#include "pokemon/Learnset.h"
+#include "pokemon/Leveling.h"
+#include "pokemon/Species.h"
+#include "scene/EvolutionScene.h"
+//claude: exp done
 #include <random>
 #include <string>
 
@@ -28,6 +35,14 @@ namespace {
     const BarColors hp_yellow{{200, 168, 8}, {248, 224, 56}};
     const BarColors hp_red{{168, 64, 72}, {248, 88, 56}};
     const sf::Color hp_empty{80, 104, 88};
+
+    //claude: exp
+    // EXP bar inside the player box: 64x2 pixels, blue on top of the art's empty bar
+    const sf::Vector2f exp_bar_offset{32.f, 33.f};
+    constexpr float exp_bar_width = 64.f;
+    const sf::Color exp_top{64, 200, 248};
+    const sf::Color exp_bottom{40, 168, 232};
+    //claude: exp done
 
     // text colours: main, shadow
     const sf::Color info_text{64, 64, 64};
@@ -154,6 +169,7 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
     m_shown_hp_enemy = static_cast<float>(m_enemy.getCurrHP());
     m_target_hp_player = m_player.getCurrHP();
     m_target_hp_enemy = m_enemy.getCurrHP();
+    m_shown_exp = expProgress(m_player); //claude: exp
 
     //claude: trainers
     if (!m_trainer_name.empty()) {
@@ -198,6 +214,15 @@ void BattleScene::showNextMessage() {
 void BattleScene::afterMessages() {
     if (m_simulator.isOver()) {
         if (!m_end_queued) {
+            //claude: exp (the enemy fainted: first EXP, level-ups and new moves, then the rest as before)
+            if (m_simulator.getWinner() == 1 && !m_exp_given) {
+                m_exp_given = true;
+                if (awardExp()) {
+                    showNextMessage();
+                    return;
+                }
+            }
+            //claude: exp done
             m_end_queued = true;
             const int winner = m_simulator.getWinner();
             if (winner == 1 && sendOutNextEnemy()) { m_end_queued = false; return; } //claude: trainers (the trainer has more Pokémon)
@@ -209,6 +234,13 @@ void BattleScene::afterMessages() {
         } else {
             saveToParty(); //claude: party
             if (m_on_end) m_on_end(m_simulator.getWinner() == 1); //claude: trainers
+            //claude: exp (like Fire Red, a Pokémon that leveled up in a won battle evolves right after it)
+            if (m_simulator.getWinner() == 1 && m_leveled_up && !m_player.hasFainted()) {
+                if (std::optional<std::string> into = levelEvolution(m_player.getSpecies(), m_player.getLevel())) {
+                    m_next_scene = std::make_unique<EvolutionScene>(m_party, m_player_index, *into);
+                }
+            }
+            //claude: exp done
             m_leave = true;
         }
         return;
@@ -231,6 +263,7 @@ bool BattleScene::sendOutNextEnemy() {
 
     ++m_enemy_index;
     m_enemy = m_enemy_team[m_enemy_index]; // same object, so the Simulator's reference stays valid
+    m_exp_given = false; //claude: exp (the next one gives EXP too)
     m_pokemon_front_texture = loadPokemonTexture(m_enemy.getSpecies(), "front", "assets/sprites/intro/pokemon.png"); //claude: nickname (species, not the shown name)
     m_shown_hp_enemy = static_cast<float>(m_enemy.getCurrHP());
     m_target_hp_enemy = m_enemy.getCurrHP();
@@ -240,6 +273,26 @@ bool BattleScene::sendOutNextEnemy() {
     return true;
 }
 //claude: trainers done
+
+//claude: exp
+bool BattleScene::awardExp() {
+    if (m_player.hasFainted()) return false;
+
+    // EVs come even at level 100
+    if (const SpeciesData* species = findSpecies(m_enemy.getSpecies())) m_player.addEVs(species->ev_yield);
+    if (m_player.getLevel() >= max_level) return false;
+
+    const int exp = expReward(m_enemy, !m_trainer_name.empty());
+    queueText(m_player.getName() + " fikk " + std::to_string(exp) + " EXP.-poeng!");
+
+    for (int level : gainExp(m_player, exp)) {
+        m_leveled_up = true;
+        queueText(m_player.getName() + " steg til nivå " + std::to_string(level) + "!");
+        for (const std::string& line : learnLevelUpMoves(m_player, level)) queueText(line);
+    }
+    return true;
+}
+//claude: exp done
 
 std::vector<int> BattleScene::menuMoves() const {
     std::vector<int> indexes;
@@ -320,11 +373,18 @@ void BattleScene::handleEvent(const sf::Event& event) {
 }
 
 SceneTransition BattleScene::update(sf::Time dt) {
+    if (m_leave && m_next_scene) return {SceneAction::Replace, std::move(m_next_scene)}; //claude: exp (evolution)
     if (m_leave) return {SceneAction::Pop, nullptr};
 
     const float step = std::min(dt.asSeconds(), 1.f / 30.f);
     slide(m_shown_hp_player, m_target_hp_player, static_cast<float>(m_player.getCalculatedStats().hp), step);
     slide(m_shown_hp_enemy, m_target_hp_enemy, static_cast<float>(m_enemy.getCalculatedStats().hp), step);
+    //claude: exp
+    // the EXP bar fills up over about a second; after a level-up it starts again from empty
+    const float exp_target = expProgress(m_player);
+    if (exp_target < m_shown_exp) m_shown_exp = 0.f;
+    m_shown_exp = std::min(m_shown_exp + step, exp_target);
+    //claude: exp done
     m_textbox.update(dt);
 
     // next message once this one is dismissed and the bars have stopped
@@ -392,6 +452,13 @@ void BattleScene::drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokem
         const sf::String numbers = utf8(std::to_string(hp) + "/" + std::to_string(pokemon.getCalculatedStats().hp));
         const float right_edge = box.x + 96.f;
         drawGameText(target, m_font, m_shadow_font, numbers, {right_edge - textWidth(m_font, numbers), box.y + 20.f}, info_text, info_shadow);
+
+        //claude: exp
+        const float exp_filled = std::round(exp_bar_width * m_shown_exp);
+        const sf::Vector2f exp_bar = box + exp_bar_offset;
+        drawRect(target, exp_bar, {exp_filled, 1.f}, exp_top);
+        drawRect(target, exp_bar + sf::Vector2f{0.f, 1.f}, {exp_filled, 1.f}, exp_bottom);
+        //claude: exp done
     }
 }
 

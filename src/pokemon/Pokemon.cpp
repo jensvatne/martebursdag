@@ -109,6 +109,33 @@ void Pokemon::fullRestore() {
 }
 //claude: trainers done
 
+//claude: exp
+int Pokemon::getExp() const { return m_exp; }
+void Pokemon::setExp(int exp) { m_exp = std::max(exp, 0); }
+
+void Pokemon::setLevel(int level) {
+    m_level = std::clamp(level, 1, 100);
+    recalculateStats();
+}
+
+bool Pokemon::knowsMove(const std::string& name) const {
+    for (const Move& move : m_moves) {
+        if (move.getName() == name) return true;
+    }
+    return false;
+}
+
+void Pokemon::evolveInto(const std::string& species, Type type_1, Type type_2, const BaseStats& base_stats) {
+    const bool has_nickname = m_name != m_species;
+    m_species = species;
+    if (!has_nickname) m_name = species;
+    m_type_1 = type_1;
+    m_type_2 = type_2;
+    m_baseStats = base_stats;
+    recalculateStats();
+}
+//claude: exp done
+
 //moveset
 void Pokemon::addMove (Move move) {if (m_moves.size() < 5){m_moves.push_back(move);};} //legger til trekk i m_moves-vector
 Move& Pokemon::getMove(int index) {

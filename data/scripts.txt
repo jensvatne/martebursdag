@@ -22,6 +22,8 @@
 #   show_pokemon <species>              show the Pokémon's picture in a box above the text box (hidden when the script ends)
 #   hide_pokemon
 #   name_pokemon                        open the naming screen for the newest party member, wait until it closes
+#   battle <trainer_id>                 battle that trainer from data/trainers.txt (lost = sent home, script stops)
+#   wild_battle <species> <level>       battle one wild Pokémon (lost = sent home, script stops)
 #   ask <dialogue_id> <yes> <no>        show a dialogue whose last page is a JA/NEI question, then go on with the
 #                                       script <yes> or <no> ("-" = carry on with this script's next command)
 #
@@ -49,7 +51,7 @@ walk_to professor 6 3
 face professor down
 
 [jens_gift]
-# Venstre by 1: Jens runs out of his house after Marte and gives her the Pokéflute and 5 Pokéballs
+# Venstre by 1: Jens runs out of his house after Marte and gives her the Pokéflute and 10 Pokéballs
 set has_pokeflute
 set has_pokeballs
 walk player down 2
@@ -110,3 +112,22 @@ name_pokemon
 # stepping on the lab's exit mat without a starter: the professor calls Marte back
 say lab_no_leave
 walk player up 1
+
+# ---------- By 1: Snorlax ----------
+# Talking to Snorlax with the Pokéflute ("> script snorlax_wake" in [snorlax_left]/[snorlax_right]).
+# Won: Snorlax walks off and the road north to Route 2 opens. Lost: Marte is sent home and Snorlax stays.
+
+[snorlax_wake]
+say snorlax_flute
+wild_battle Snorlax 10
+set snorlax_gone
+say snorlax_leaves
+
+# ---------- By 2: the robbers' gym ----------
+# Lise Lotte only fights once Sigrid and Marie are beaten ("> script lise_lotte_battle" in [lise_lotte]).
+
+[lise_lotte_battle]
+say lise_lotte_challenge
+battle gym_by_2_lise_lotte
+say lise_lotte_beaten
+set has_guitar

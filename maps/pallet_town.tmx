@@ -104,13 +104,6 @@
     <property name="sprite" value="assets/sprites/npcs/firered/student.png"/>
    </properties>
   </object>
-  <object id="7" name="lise_lotte" type="npc" x="112" y="208" width="16" height="16">
-   <properties>
-    <property name="facing" value="right"/>
-    <property name="id" value="lise_lotte"/>
-    <property name="sprite" value="assets/sprites/npcs/lise_lotte.png"/>
-   </properties>
-  </object>
   <object id="8" name="pallet_tech_man" type="npc" x="288" y="272" width="16" height="16">
    <properties>
     <property name="facing" value="left"/>

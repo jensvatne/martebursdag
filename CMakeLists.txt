@@ -43,6 +43,11 @@ add_executable(martebursdag
     src/world/Encounters.cpp # claude: encounters
     src/world/Trainers.cpp # claude: trainers
     src/battlescene/BattleScene.cpp # claude: battle scene
+    src/pokemon/Species.cpp # claude: species data
+    src/pokemon/Learnset.cpp # claude: learnsets
+    src/pokemon/Evolution.cpp # claude: evolutions
+    src/pokemon/Leveling.cpp # claude: exp
+    src/scene/EvolutionScene.cpp # claude: evolutions
 )
 
 target_include_directories(martebursdag PRIVATE include)
