@@ -54,6 +54,7 @@ IntroScene::IntroScene(GameFlags& flags) : //claude: game flags
         {BeatKind::Basics, 0.f, {"KONTROLLER",
             "Piltastene eller WASD: Flytt Marte.",
             "Space eller Enter (A-knappen): Bekreft et valg, undersøk ting, snakk med folk og bla videre i tekst.",
+            "Shift (B-knappen): Gå tilbake eller avbryt. Hold inne Shift for å løpe.", //claude: b button
             "Tab: Bytt antrekk."}},
         {BeatKind::Basics, 0.f, {"VELKOMMEN",
             "I verdenen du er på vei inn i, skal du ut på et stort eventyr, med deg selv som helten.",
@@ -113,11 +114,19 @@ float IntroScene::beatProgress() const {
 void IntroScene::handleEvent(const sf::Event& event) {
     const auto* key = event.getIf<sf::Event::KeyPressed>();
     if (!key || m_done) return;
-    if (key->code != sf::Keyboard::Key::Space && key->code != sf::Keyboard::Key::Enter) return;
+    //claude: b button
+    const bool a_button = key->code == sf::Keyboard::Key::Space || key->code == sf::Keyboard::Key::Enter;
+    const bool b_button = key->code == sf::Keyboard::Key::LShift || key->code == sf::Keyboard::Key::RShift;
+    if (!a_button && !b_button) return;
 
     const Beat& beat = m_beats[m_beat];
-    if (beat.kind == BeatKind::Basics) startBeat(m_beat + 1);
-    else if (beat.kind == BeatKind::Text) m_textbox.advance();
+    if (beat.kind == BeatKind::Basics) {
+        // B goes back to the previous basics screen (stays on the first one)
+        if (a_button) startBeat(m_beat + 1);
+        else if (m_beat > 0 && m_beats[m_beat - 1].kind == BeatKind::Basics) startBeat(m_beat - 1);
+    }
+    else if (beat.kind == BeatKind::Text) m_textbox.advance(); // like Fire Red, B also moves the text on
+    //claude: b button done
 }
 
 SceneTransition IntroScene::update(sf::Time dt) {

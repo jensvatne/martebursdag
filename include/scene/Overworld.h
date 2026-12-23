@@ -88,6 +88,7 @@ class Overworld : public IScene {
         std::string m_follower_id;                          // follow: this actor steps after the leader
         std::string m_leader_id;
         //claude: scripts done
+        bool m_battle_keys_down = false; //claude: battle scene (the 4+5+6 debug keys were held last frame)
 
         //claude solution for fade to black
         enum class FadePhase { None, FadingOut, FadingIn };

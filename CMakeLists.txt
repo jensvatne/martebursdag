@@ -35,6 +35,7 @@ add_executable(martebursdag
     src/world/Dialogue.cpp # claude: npc dialogue
     src/game/GameFlags.cpp # claude: game flags
     src/world/Script.cpp # claude: scripts
+    src/battlescene/BattleScene.cpp # claude: battle scene
 )
 
 target_include_directories(martebursdag PRIVATE include)

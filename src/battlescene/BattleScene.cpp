@@ -1,0 +1,367 @@
+//claude: battle scene
+#include "battlescene/BattleScene.h"
+#include "pokemon/Pokemon_loader.h"
+#include "move/Move_loader.h"
+#include <algorithm>
+#include <cmath>
+#include <random>
+#include <string>
+
+namespace {
+    // layout in the 240x160 view, measured from Fire Red's battle screen
+    const sf::Vector2f enemy_box_position{13.f, 16.f};
+    const sf::Vector2f player_box_position{126.f, 74.f};
+    const sf::Vector2f enemy_sprite_position{144.f, 8.f};
+    const sf::Vector2f player_sprite_position{40.f, 48.f};
+    const sf::Vector2f bottom_box_position{0.f, 112.f};
+
+    // HP bar inside each box: 48x3 pixels, top row darker
+    const sf::Vector2f enemy_bar_offset{39.f, 17.f};
+    const sf::Vector2f player_bar_offset{48.f, 17.f};
+    constexpr float bar_width = 48.f;
+
+    struct BarColors { sf::Color top; sf::Color bottom; };
+    const BarColors hp_green{{88, 208, 128}, {112, 248, 168}};
+    const BarColors hp_yellow{{200, 168, 8}, {248, 224, 56}};
+    const BarColors hp_red{{168, 64, 72}, {248, 88, 56}};
+    const sf::Color hp_empty{80, 104, 88};
+
+    // text colours: main, shadow
+    const sf::Color info_text{64, 64, 64};
+    const sf::Color info_shadow{216, 208, 176};
+    const sf::Color menu_text{72, 72, 72};
+    const sf::Color menu_shadow{208, 208, 200};
+
+    sf::String utf8(const std::string& text) {
+        return sf::String::fromUtf8(text.begin(), text.end());
+    }
+
+    float textWidth(const sf::Font& font, const sf::String& text) {
+        sf::Text measure(font, text, 12);
+        return measure.getLocalBounds().size.x;
+    }
+
+    std::string typeName(Type type) {
+        switch (type) {
+            case Type::Normal:   return "Normal";
+            case Type::Fire:     return "Ild";
+            case Type::Water:    return "Vann";
+            case Type::Electric: return "Elektrisk";
+            case Type::Grass:    return "Gress";
+            case Type::Ice:      return "Is";
+            case Type::Fighting: return "Kamp";
+            case Type::Poison:   return "Gift";
+            case Type::Ground:   return "Bakke";
+            case Type::Flying:   return "Flyvende";
+            case Type::Psychic:  return "Psykisk";
+            case Type::Bug:      return "Insekt";
+            case Type::Rock:     return "Stein";
+            case Type::Ghost:    return "Spøkelse";
+            case Type::Dragon:   return "Drage";
+            case Type::Dark:     return "Mørk";
+            case Type::Steel:    return "Stål";
+            default:             return "???";
+        }
+    }
+
+    // moves the shown HP towards the target at a steady speed
+    void slide(float& shown, int target, float max_hp, float dt) {
+        const float speed = std::max(max_hp, 10.f); // a full bar empties in about a second
+        if (shown < target) shown = std::min(shown + speed * dt, static_cast<float>(target));
+        else if (shown > target) shown = std::max(shown - speed * dt, static_cast<float>(target));
+    }
+
+    void drawRect(sf::RenderTarget& target, sf::Vector2f position, sf::Vector2f size, sf::Color color) {
+        sf::RectangleShape rect(size);
+        rect.setPosition(position);
+        rect.setFillColor(color);
+        target.draw(rect);
+    }
+}
+
+BattleScene::BattleScene(const Pokemon& player, const Pokemon& enemy) :
+    m_player{player},
+    m_enemy{enemy},
+    m_simulator{m_player, m_enemy},
+    m_font{"assets/fonts/text.ttf"},
+    m_shadow_font{"assets/fonts/text_shadow.ttf"},
+    m_textbox{m_font, m_shadow_font},
+    m_background_texture{"assets/sprites/battle/background_grass.png"},
+    m_enemy_box_texture{"assets/sprites/battle/hp_box_enemy.png"},
+    m_player_box_texture{"assets/sprites/battle/hp_box_player.png"},
+    m_menu_texture{"assets/sprites/battle/move_menu.png"},
+    m_text_box_texture{"assets/sprites/battle/text_box.png"},
+    m_pokemon_front_texture{"assets/sprites/intro/pokemon.png"},
+    m_pokemon_back_texture{"assets/sprites/intro/pokemon_back.png"}
+{
+    m_font.setSmooth(false);
+    m_shadow_font.setSmooth(false);
+
+    // Fire Red's battle text: white with a purple-grey shadow on the dark blue box
+    TextBoxStyle style;
+    style.box = &m_text_box_texture;
+    style.box_position = bottom_box_position;
+    style.text_start = {11.f, 117.f};
+    style.max_width = 210.f;
+    style.text_color = sf::Color(248, 248, 248);
+    style.shadow_color = sf::Color(104, 88, 112);
+    m_textbox.setStyle(style);
+
+    m_shown_hp_player = static_cast<float>(m_player.getCurrHP());
+    m_shown_hp_enemy = static_cast<float>(m_enemy.getCurrHP());
+    m_target_hp_player = m_player.getCurrHP();
+    m_target_hp_enemy = m_enemy.getCurrHP();
+
+    queueText("En vill " + m_enemy.getName() + " dukket opp!");
+    queueText("Kom igjen, " + m_player.getName() + "!");
+    showNextMessage();
+}
+
+void BattleScene::queueMessages(const std::vector<BattleMessage>& messages) {
+    for (const BattleMessage& message : messages) m_queue.push_back(message);
+}
+
+void BattleScene::queueText(const std::string& text) {
+    m_queue.push_back(BattleMessage{text, m_player.getCurrHP(), m_enemy.getCurrHP()});
+}
+
+void BattleScene::showNextMessage() {
+    if (m_queue.empty()) return;
+
+    const BattleMessage message = m_queue.front();
+    m_queue.pop_front();
+
+    // the bars slide to the HP at the next message (what this message's events led to),
+    // or to the real HP after the last one
+    if (!m_queue.empty()) {
+        m_target_hp_player = m_queue.front().hp1;
+        m_target_hp_enemy = m_queue.front().hp2;
+    } else {
+        m_target_hp_player = m_player.getCurrHP();
+        m_target_hp_enemy = m_enemy.getCurrHP();
+    }
+
+    m_phase = Phase::Messages;
+    m_textbox.setText({message.text});
+}
+
+void BattleScene::afterMessages() {
+    if (m_simulator.isOver()) {
+        if (!m_end_queued) {
+            m_end_queued = true;
+            const int winner = m_simulator.getWinner();
+            if (winner == 1) queueText("Du vant kampen!");
+            else if (winner == 2) queueText("Du tapte kampen...");
+            else queueText("Begge Pokémonene besvimte!");
+            showNextMessage();
+        } else {
+            m_leave = true;
+        }
+        return;
+    }
+
+    // no PP left on any move: Struggle is used without asking
+    if (m_simulator.mustStruggle(m_player)) {
+        playTurn(0);
+        return;
+    }
+
+    m_phase = Phase::ChooseMove;
+    const int move_count = static_cast<int>(menuMoves().size());
+    if (m_cursor >= move_count) m_cursor = 0;
+}
+
+std::vector<int> BattleScene::menuMoves() const {
+    std::vector<int> indexes;
+    const int count = static_cast<int>(m_player.getMoves().size());
+    for (int i = 1; i < count && indexes.size() < 4; i++) indexes.push_back(i);
+    return indexes;
+}
+
+int BattleScene::pickEnemyMove() {
+    const std::vector<Move> moves = m_enemy.getMoves();
+    std::vector<int> usable;
+    for (int i = 1; i < static_cast<int>(moves.size()); i++) {
+        if (moves[i].getCurrPP() > 0) usable.push_back(i);
+    }
+    if (usable.empty()) return 0; // Struggle
+
+    static std::mt19937 generator{std::random_device{}()};
+    std::uniform_int_distribution<std::size_t> pick(0, usable.size() - 1);
+    return usable[pick(generator)];
+}
+
+void BattleScene::playTurn(int player_move) {
+    m_simulator.runTurn(player_move, pickEnemyMove());
+    queueMessages(m_simulator.takeBattleMessages());
+    showNextMessage();
+}
+
+void BattleScene::handleEvent(const sf::Event& event) {
+    const auto* key = event.getIf<sf::Event::KeyPressed>();
+    if (!key) return;
+
+    using Key = sf::Keyboard::Key;
+    const bool a_button = key->code == Key::Space || key->code == Key::Enter;
+    const bool b_button = key->code == Key::LShift || key->code == Key::RShift; //claude: b button
+
+    if (m_phase == Phase::Messages) {
+        if (a_button || b_button) m_textbox.advance(); //claude: b button (like Fire Red, B also moves the text on)
+        return;
+    }
+
+    // move menu: 0 1 / 2 3; flipping bit 0 goes left/right, bit 1 up/down
+    const std::vector<int> moves = menuMoves();
+    const int count = static_cast<int>(moves.size());
+    int next = m_cursor;
+    if (key->code == Key::Left || key->code == Key::A || key->code == Key::Right || key->code == Key::D) next = m_cursor ^ 1;
+    if (key->code == Key::Up || key->code == Key::W || key->code == Key::Down || key->code == Key::S) next = m_cursor ^ 2;
+    if (next != m_cursor && next < count) {
+        m_cursor = next;
+        return;
+    }
+
+    if (a_button && m_cursor < count) {
+        const int move_index = moves[static_cast<std::size_t>(m_cursor)];
+        if (!m_simulator.isValidMoveCheck(m_player, move_index)) {
+            // out of PP: show why, then back to the menu
+            queueMessages(m_simulator.takeBattleMessages());
+            showNextMessage();
+            return;
+        }
+        playTurn(move_index);
+    }
+}
+
+SceneTransition BattleScene::update(sf::Time dt) {
+    if (m_leave) return {SceneAction::Pop, nullptr};
+
+    const float step = std::min(dt.asSeconds(), 1.f / 30.f);
+    slide(m_shown_hp_player, m_target_hp_player, static_cast<float>(m_player.getCalculatedStats().hp), step);
+    slide(m_shown_hp_enemy, m_target_hp_enemy, static_cast<float>(m_enemy.getCalculatedStats().hp), step);
+    m_textbox.update(dt);
+
+    // next message once this one is dismissed and the bars have stopped
+    const bool bars_still = m_shown_hp_player == static_cast<float>(m_target_hp_player)
+                         && m_shown_hp_enemy == static_cast<float>(m_target_hp_enemy);
+    if (m_phase == Phase::Messages && m_textbox.isFinished() && bars_still) {
+        if (!m_queue.empty()) showNextMessage();
+        else afterMessages();
+    }
+
+    return {SceneAction::None, nullptr};
+}
+
+void BattleScene::draw(sf::RenderTarget& target) const {
+    target.setView(sf::View(sf::FloatRect({0.f, 0.f}, {240.f, 160.f})));
+
+    target.draw(sf::Sprite(m_background_texture));
+
+    // a fainted Pokémon disappears once its bar has run out
+    if (m_enemy.getCurrHP() > 0 || m_shown_hp_enemy > 0.f) {
+        sf::Sprite enemy(m_pokemon_front_texture);
+        enemy.setPosition(enemy_sprite_position);
+        target.draw(enemy);
+    }
+    if (m_player.getCurrHP() > 0 || m_shown_hp_player > 0.f) {
+        sf::Sprite player(m_pokemon_back_texture);
+        player.setPosition(player_sprite_position);
+        target.draw(player);
+    }
+
+    drawPokemonInfo(target, m_enemy, m_shown_hp_enemy, false);
+    drawPokemonInfo(target, m_player, m_shown_hp_player, true);
+
+    if (m_phase == Phase::ChooseMove) drawMoveMenu(target);
+    else m_textbox.draw(target);
+}
+
+void BattleScene::drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const {
+    const sf::Vector2f box = is_player ? player_box_position : enemy_box_position;
+    sf::Sprite box_sprite(is_player ? m_player_box_texture : m_enemy_box_texture);
+    box_sprite.setPosition(box);
+    target.draw(box_sprite);
+
+    // name, and the level after the box's own "Lv"
+    const float name_x = is_player ? 16.f : 7.f;
+    const float level_x = is_player ? 90.f : 81.f;
+    drawGameText(target, m_font, m_shadow_font, utf8(pokemon.getName()), box + sf::Vector2f{name_x, 0.f}, info_text, info_shadow);
+    drawGameText(target, m_font, m_shadow_font, utf8(std::to_string(pokemon.getLevel())), box + sf::Vector2f{level_x, 2.f}, info_text, info_shadow);
+
+    // HP bar: coloured part for the HP left, the rest dark
+    const float max_hp = static_cast<float>(std::max(pokemon.getCalculatedStats().hp, 1));
+    const float ratio = std::clamp(shown_hp / max_hp, 0.f, 1.f);
+    float filled = std::round(bar_width * ratio);
+    if (shown_hp > 0.f && filled < 1.f) filled = 1.f; // never look empty while there is HP left
+    const BarColors& colors = ratio > 0.5f ? hp_green : ratio > 0.2f ? hp_yellow : hp_red;
+    const sf::Vector2f bar = box + (is_player ? player_bar_offset : enemy_bar_offset);
+
+    drawRect(target, bar, {bar_width, 3.f}, hp_empty);
+    drawRect(target, bar, {filled, 1.f}, colors.top);
+    drawRect(target, bar + sf::Vector2f{0.f, 1.f}, {filled, 2.f}, colors.bottom);
+
+    // your own Pokémon also shows the numbers, right-aligned under the bar
+    if (is_player) {
+        const int hp = static_cast<int>(std::ceil(shown_hp));
+        const sf::String numbers = utf8(std::to_string(hp) + "/" + std::to_string(pokemon.getCalculatedStats().hp));
+        const float right_edge = box.x + 96.f;
+        drawGameText(target, m_font, m_shadow_font, numbers, {right_edge - textWidth(m_font, numbers), box.y + 20.f}, info_text, info_shadow);
+    }
+}
+
+void BattleScene::drawMoveMenu(sf::RenderTarget& target) const {
+    sf::Sprite menu(m_menu_texture);
+    menu.setPosition(bottom_box_position);
+    target.draw(menu);
+
+    const std::vector<Move> all_moves = m_player.getMoves();
+    const std::vector<int> moves = menuMoves();
+    static constexpr float column_x[2] = {16.f, 88.f};
+    static constexpr float row_y[2] = {121.f, 137.f};
+
+    for (std::size_t i = 0; i < moves.size(); i++) {
+        const sf::Vector2f position{column_x[i % 2], row_y[i / 2]};
+        drawGameText(target, m_font, m_shadow_font, utf8(all_moves[static_cast<std::size_t>(moves[i])].getName()), position, menu_text, menu_shadow);
+        if (static_cast<int>(i) == m_cursor) {
+            drawGameText(target, m_font, m_shadow_font, utf8("▶"), position - sf::Vector2f{8.f, 0.f}, menu_text, menu_shadow);
+        }
+    }
+
+    // PP panel: "PP" and "/" are in the art, the numbers go around the slash; the type goes below
+    if (m_cursor < static_cast<int>(moves.size())) {
+        const Move& move = all_moves[static_cast<std::size_t>(moves[static_cast<std::size_t>(m_cursor)])];
+        const sf::String current = utf8(std::to_string(move.getCurrPP()));
+        const sf::String maximum = utf8(std::to_string(move.getMaxPP()));
+        drawGameText(target, m_font, m_shadow_font, current, {212.f - textWidth(m_font, current), row_y[0]}, menu_text, menu_shadow);
+        drawGameText(target, m_font, m_shadow_font, maximum, {233.f - textWidth(m_font, maximum), row_y[0]}, menu_text, menu_shadow);
+        drawGameText(target, m_font, m_shadow_font, utf8(typeName(move.getType())), {168.f, row_y[1]}, menu_text, menu_shadow);
+    }
+}
+
+std::unique_ptr<BattleScene> makeTestBattle() {
+    static const std::vector<Pokemon> dex = loadPokemon();
+    static const std::vector<Move> movepool = loadMoves();
+
+    static std::mt19937 generator{std::random_device{}()};
+    std::uniform_int_distribution<std::size_t> pick(0, dex.size() - 1);
+    const std::size_t first = pick(generator);
+    std::size_t second = pick(generator);
+    while (dex.size() > 1 && second == first) second = pick(generator);
+
+    Pokemon player = dex[first];
+    Pokemon enemy = dex[second];
+
+    // same fixed moves as the old console harness, so types and effects show up
+    const std::vector<std::string> preset_moves = {"Tackle", "Flamethrower", "Thunderbolt", "Shadow Ball"};
+    for (const std::string& name : preset_moves) {
+        for (const Move& move : movepool) {
+            if (move.getName() == name) {
+                player.addMove(move);
+                enemy.addMove(move);
+            }
+        }
+    }
+
+    return std::make_unique<BattleScene>(player, enemy);
+}
+//claude: battle scene done

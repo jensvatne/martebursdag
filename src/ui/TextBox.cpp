@@ -5,9 +5,7 @@
 
 namespace {
     // box geometry in the 240x160 view; the box art is Fire Red's (230x42, cut from the lecture rip)
-    const sf::Vector2f box_position{5.f, 118.f};
-    const sf::Vector2f text_start{15.f, 123.f};
-    constexpr float text_max_width = 200.f;
+    // (now in TextBoxStyle, so other boxes like the battle one can change it) //claude: battle scene
 
     float textWidth(const sf::Font& font, const sf::String& text) {
         sf::Text measure(font, text, 12);
@@ -94,7 +92,7 @@ void TextBox::setText(const std::vector<std::string>& paragraphs) {
     m_pages.clear();
     for (const std::string& paragraph : paragraphs) {
         const sf::String text = sf::String::fromUtf8(paragraph.begin(), paragraph.end());
-        const std::vector<sf::String> lines = wrapText(m_font, text, text_max_width);
+        const std::vector<sf::String> lines = wrapText(m_font, text, m_style.max_width); //claude: battle scene (width from the style)
         for (std::size_t i = 0; i < lines.size(); i += 2) {
             std::vector<sf::String> page{lines[i]};
             if (i + 1 < lines.size()) page.push_back(lines[i + 1]);
@@ -134,12 +132,19 @@ bool TextBox::isFinished() const {
     return m_finished;
 }
 
+//claude: battle scene
+void TextBox::setStyle(const TextBoxStyle& style) {
+    m_style = style;
+}
+//claude: battle scene done
+
 void TextBox::draw(sf::RenderTarget& target) const {
     if (m_finished) return;
 
-    sf::Sprite box(boxTexture());
-    box.setPosition(box_position);
+    sf::Sprite box(m_style.box != nullptr ? *m_style.box : boxTexture()); //claude: battle scene (box art from the style)
+    box.setPosition(m_style.box_position); //claude: battle scene
     target.draw(box);
+    const sf::Vector2f text_start = m_style.text_start; //claude: battle scene
 
     // typed part of each line
     std::size_t remaining = static_cast<std::size_t>(m_typed);
@@ -148,7 +153,7 @@ void TextBox::draw(sf::RenderTarget& target) const {
         const std::size_t count = std::min(remaining, page[i].getSize());
         remaining -= count;
         drawGameText(target, m_font, m_shadow_font, page[i].substring(0, count),
-                     {text_start.x, text_start.y + line_height * static_cast<float>(i)});
+                     {text_start.x, text_start.y + line_height * static_cast<float>(i)}, m_style.text_color, m_style.shadow_color); //claude: battle scene (colours from the style)
     }
 
     // like Fire Red, the arrow sits right after the last character of the page

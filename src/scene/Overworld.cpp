@@ -1,6 +1,7 @@
 #include "scene/Overworld.h"
 #include "scene/IntroScene.h" //claude: intro
 #include "scene/DialogueScene.h" //claude: dialogue
+#include "battlescene/BattleScene.h" //claude: battle scene
 #include <utility>
 #include <iostream>
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
@@ -158,6 +159,16 @@ SceneTransition Overworld::update(sf::Time dt) {
     }
     //claude: intro done
 
+    //claude: battle scene
+    // debug: holding 4, 5 and 6 together starts a test battle (once per press, not again while still held)
+    const bool battle_keys = sf::Keyboard::isKeyPressed(Key::Num4) && sf::Keyboard::isKeyPressed(Key::Num5) && sf::Keyboard::isKeyPressed(Key::Num6);
+    const bool start_battle = battle_keys && !m_battle_keys_down && !m_script && m_fade_phase == FadePhase::None && !m_player.isMoving();
+    m_battle_keys_down = battle_keys;
+    if (start_battle) {
+        return {SceneAction::Push, makeTestBattle()};
+    }
+    //claude: battle scene done
+
     //claude: dialogue (open the text box asked for by interact)
     if (m_pending_dialogue) {
         std::vector<std::string> lines = std::move(*m_pending_dialogue);
@@ -189,6 +200,11 @@ SceneTransition Overworld::update(sf::Time dt) {
             //claude: already facing: walk now, or after the delay if this press began with a turn
             m_turn_timer += dt.asSeconds(); //claude: count how long the key has been held
             if (!m_turned_this_press || m_turn_timer >= m_turn_delay) { //claude: walk if no turn this press, or the turn delay has passed
+                //claude: running
+                // holding Shift (the B button) runs: each step is taken at twice the walking speed
+                const bool run_held = sf::Keyboard::isKeyPressed(Key::LShift) || sf::Keyboard::isKeyPressed(Key::RShift);
+                m_player.setSpeedFactor(run_held ? 2.f : 1.f);
+                //claude: running done
                 tryMoveActor(m_player, *held); //claude: try to step one tile (collision checked inside)
                 m_turned_this_press = false; //claude: keep walking without pausing between tiles
             } //claude: end of walk check

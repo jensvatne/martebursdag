@@ -1,0 +1,73 @@
+//claude: battle scene
+#pragma once
+#include "scene/IScene.h"
+#include "ui/TextBox.h"
+#include "battle/Simulator.h"
+#include "pokemon/Pokemon.h"
+#include <deque>
+#include <memory>
+
+// Fire Red-style battle screen for one 1v1 battle, pushed on top of the overworld.
+// It shows the intro text, lets the player pick a move, runs the turn in the Simulator
+// and shows its messages one by one while the HP bars go down. Pops itself when someone faints.
+class BattleScene : public IScene {
+    public:
+        BattleScene(const Pokemon& player, const Pokemon& enemy);
+
+        void handleEvent(const sf::Event& event) override;
+        SceneTransition update(sf::Time dt) override;
+        void draw(sf::RenderTarget& target) const override;
+
+    private:
+        enum class Phase {
+            Messages,   // showing queued messages in the text box
+            ChooseMove, // the move menu
+        };
+
+        void queueMessages(const std::vector<BattleMessage>& messages);
+        void queueText(const std::string& text);    // a message that doesn't come from the Simulator
+        void showNextMessage();
+        void afterMessages();                       // what comes when the queue is empty
+        void playTurn(int player_move);             // runs one turn with the player's move index
+        int pickEnemyMove();
+        std::vector<int> menuMoves() const;         // move indexes shown in the menu (Struggle at 0 is left out)
+
+        void drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const;
+        void drawMoveMenu(sf::RenderTarget& target) const;
+
+        // the Pokémon must be declared before the Simulator, which keeps references to them
+        Pokemon m_player;
+        Pokemon m_enemy;
+        Simulator m_simulator;
+
+        // the fonts must be declared before the text box, which keeps references to them
+        sf::Font m_font;
+        sf::Font m_shadow_font;
+        TextBox m_textbox;
+
+        // Fire Red battle art, cut from the rips in assets/battle into assets/sprites/battle
+        sf::Texture m_background_texture;   // grass background with both platforms
+        sf::Texture m_enemy_box_texture;    // enemy name/HP box
+        sf::Texture m_player_box_texture;   // player name/HP/EXP box
+        sf::Texture m_menu_texture;         // move menu with the PP panel
+        sf::Texture m_text_box_texture;     // dark blue battle text box
+        // placeholder Pokémon until real sprites exist: the enemy is seen from the front, yours from behind
+        sf::Texture m_pokemon_front_texture;
+        sf::Texture m_pokemon_back_texture;
+
+        Phase m_phase = Phase::Messages;
+        std::deque<BattleMessage> m_queue;          // messages not shown yet
+        int m_cursor = 0;                           // move menu: 0 1 / 2 3
+        bool m_end_queued = false;                  // the win/lose message has been queued
+        bool m_leave = false;                       // pop on the next update
+
+        // HP bars: the shown value slides towards the target
+        float m_shown_hp_player = 0.f;
+        float m_shown_hp_enemy = 0.f;
+        int m_target_hp_player = 0;
+        int m_target_hp_enemy = 0;
+};
+
+// Debug: a battle between two random Pokémon from the test data, with four fixed moves each.
+std::unique_ptr<BattleScene> makeTestBattle();
+//claude: battle scene done

@@ -15,6 +15,18 @@ std::vector<sf::String> wrapText(const sf::Font& font, const sf::String& text, f
 // the red "press A" arrow, bobbing up and down with the time given
 void drawNextArrow(sf::RenderTarget& target, sf::Vector2f position, float time);
 
+//claude: battle scene
+// how a text box looks; the defaults are the overworld box
+struct TextBoxStyle {
+    const sf::Texture* box = nullptr;               // box art; nullptr = the overworld text box
+    sf::Vector2f box_position{5.f, 118.f};
+    sf::Vector2f text_start{15.f, 123.f};
+    float max_width = 200.f;                        // word-wrap width
+    sf::Color text_color{96, 96, 96};
+    sf::Color shadow_color{208, 208, 200};
+};
+//claude: battle scene done
+
 // Fire Red-style text box at the bottom of the 240x160 screen.
 // Each paragraph is word-wrapped and shown two lines at a time, typed out letter by letter.
 class TextBox {
@@ -26,6 +38,7 @@ class TextBox {
         void update(sf::Time dt);
         void draw(sf::RenderTarget& target) const;
         bool isFinished() const;        // true once the last page has been dismissed
+        void setStyle(const TextBoxStyle& style); // call before setText (wrapping uses the style's width) //claude: battle scene
 
     private:
         bool isPageTyped() const;
@@ -37,6 +50,7 @@ class TextBox {
         float m_typed = 0.f;            // characters typed so far on this page
         float m_time = 0.f;             // for the arrow bob
         bool m_finished = true;
+        TextBoxStyle m_style; //claude: battle scene
 
         static constexpr float chars_per_second = 40.f;
         static constexpr float line_height = 16.f;

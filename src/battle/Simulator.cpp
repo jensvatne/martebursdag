@@ -514,14 +514,24 @@ bool Simulator::isImmuneToStatus(Pokemon& pokemon, Status status) {
 
 //claude: battle log
 void Simulator::log(const std::string& message) {
-    m_messages.push_back(message);
+    m_messages.push_back(BattleMessage{message, m_pokemon1.getCurrHP(), m_pokemon2.getCurrHP()}); //claude: battle scene (stores the HP snapshot)
 }
 
 std::vector<std::string> Simulator::takeMessages() {
-    std::vector<std::string> messages = std::move(m_messages);
+    //claude: battle scene (only the texts, from the messages with snapshots)
+    std::vector<std::string> texts;
+    for (const BattleMessage& message : takeBattleMessages()) texts.push_back(message.text);
+    return texts;
+    //claude: battle scene done
+}
+
+//claude: battle scene
+std::vector<BattleMessage> Simulator::takeBattleMessages() {
+    std::vector<BattleMessage> messages = std::move(m_messages);
     m_messages.clear();
     return messages;
 }
+//claude: battle scene done
 
 bool Simulator::isOver() {
     return m_pokemon1.hasFainted() || m_pokemon2.hasFainted();
