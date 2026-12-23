@@ -39,3 +39,18 @@ warp maps/lab.tmx 6 12 up
 place professor 6 11 up
 walk_to professor 6 3
 face professor down
+
+[jens_gift]
+# Venstre by 1: Jens runs out of his house after Marte and gives her the Pokéflute and 5 Pokéballs
+set has_pokeflute
+set has_pokeballs
+walk player down 2
+say jens_gift_shout
+face player up
+spawn jens assets/sprites/npcs/firered/gym_leader_1.png 20 4 down
+speed jens 2
+approach jens player
+speed jens 1
+say jens_gift_talk
+walk jens up 2
+despawn jens

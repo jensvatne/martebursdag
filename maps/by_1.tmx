@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="24">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="48" height="40" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="26">
  <tileset firstgid="1" source="overworld_tiles.tsx"/>
  <layer id="1" name="Ground" width="48" height="40">
   <data encoding="csv">
@@ -201,7 +201,7 @@
   </object>
   <object id="20" name="by_1_girl" type="npc" x="320" y="160" width="16" height="16">
    <properties>
-    <property name="facing" value="right"/>
+    <property name="facing" value="up"/>
     <property name="id" value="by_1_girl"/>
     <property name="sprite" value="assets/sprites/npcs/firered/girl.png"/>
    </properties>
@@ -225,6 +225,20 @@
     <property name="facing" value="left"/>
     <property name="id" value="by_1_boy"/>
     <property name="sprite" value="assets/sprites/npcs/firered/boy.png"/>
+   </properties>
+  </object>
+  <object id="24" name="snorlax_left" type="npc" x="320" y="144" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="snorlax_left"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/snorlax_left.png"/>
+   </properties>
+  </object>
+  <object id="25" name="snorlax_right" type="npc" x="336" y="144" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="snorlax_right"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/snorlax_right.png"/>
    </properties>
   </object>
  </objectgroup>

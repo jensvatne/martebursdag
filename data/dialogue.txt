@@ -18,6 +18,9 @@
 #   met_professor          the professor has stopped Marte on the way to Route 1 (opens the lab)
 #   has_starter            Marte has a Pokémon (nothing sets it yet: needs starter selection)
 #   route_1_helper_talked  the Route 1 helper has given the first explanation
+#   met_jens               Marte has talked to Jens in his house (Venstre by 1)
+#   has_pokeflute          Jens has given Marte the Pokéflute (needed to wake Snorlax in By 1)
+#   has_pokeballs          Jens has given Marte 5 Pokéballs (until there is a bag)
 
 # ---------- Pallet town ----------
 
@@ -108,14 +111,35 @@ Hehehe, jeg har fanget mange insekt-Pokémon, og jeg skal bruke dem til å knuse
 # ---------- By 1 ----------
 
 [by_1_old_man]
-Hører du den snorkingen? Det ligger en diger Pokémon og sover midt i veien!
-Vi har ingen anelse om hvordan man skal vekke den, og vi kommer oss ikke forbi!
+? has_pokeflute
+Er det en Pokéfløyte du har der? Den lager visstnok en lyd som vekker selv den søvnigste Pokémon!
+Kanskje du kan vekke Snorlax med den. Og når den først er våken, kan du jo prøve å fange den...
+?
+Hører du den snorkingen? En diger Snorlax ligger og sover midt i veien!
+Vi har ingen anelse om hvordan man skal flytte den, eller hvordan man skal vekke den.
 Den som klarer å vekke den, kan kanskje fange den også...
 
 [by_1_girl]
-Vi kommer oss ikke forbi! Den store Pokémonen sover midt i veien.
-Ingenting vekker den. Vi har prøvd alt!
+? has_pokeflute
+Har du fått en Pokéfløyte? Da kan du kanskje vekke Snorlax!
+Men pass deg, den blir nok ikke glad for å bli vekket.
+?
+Vi kommer oss ikke forbi! Snorlaxen har sovet midt i veien i mange dager.
+Vi har prøvd å dytte den, rope til den og kile den. Ingenting hjelper!
+Hvis noen klarte å vekke den, kunne de kanskje fange den.
 Hvis du skal videre, får du nok ta veien til venstre i stedet.
+
+[snorlax_left]
+? has_pokeflute
+Snorlax sover tungt. Kanskje Pokéfløyta kan vekke den?
+?
+Snorlax sover tungt. Den rører seg ikke en millimeter.
+
+[snorlax_right]
+? has_pokeflute
+Snorlax sover tungt. Kanskje Pokéfløyta kan vekke den?
+?
+Snorlax sover tungt. Den rører seg ikke en millimeter.
 
 [by_1_youngster]
 Visste du at et angrep gjør ekstra mye skade når det har samme type som Pokémonen som bruker det?
@@ -175,12 +199,30 @@ Jeg har bodd i telt her i en uke. Det er overraskende koselig!
 Vil du ha en matpakke? Nei? Da spiser jeg den selv.
 
 [jens]
+? has_pokeflute
+Jens: Har du prøvd Pokéfløyta ennå? Spill på den for Snorlaxen i byen, så våkner den nok!
+Jens: Og husk: raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
+?
+> set met_jens
 Jens: Å, hei! Velkommen inn. Ikke se på rotet, er du snill.
 Jens: Jeg er gymlederen i byen ved siden av. Noen brøt seg inn i gymmen og ranet den!
 Jens: Jeg dro hjem for å tenke ut hva jeg skal gjøre. Vil du virkelig hjelpe meg? Tusen takk!
 Jens: Favorittgitaren min ble stjålet! Hvis du finner tyven, får du beholde den.
 Jens: Jeg kan merke at du har musikalsk talent, vet du.
 Jens: Jeg tror raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
+
+[jens_gift_shout]
+# used by the jens_gift script in data/scripts.txt
+Jens: Vent, Marte! Vent litt!
+
+[jens_gift_talk]
+Jens: Puh... Jeg glemte å gi deg noe!
+Jens: Det ligger visst en Snorlax og sover midt i veien i byen ved siden av. Uten å vekke den kommer du deg ikke videre.
+Jens: Ta denne Pokéfløyta. Når du spiller på den, våkner selv den søvnigste Pokémon!
+Marte fikk en Pokéfløyte!
+Jens: Og ta med deg noen Pokéballer også.
+Marte fikk 5 Pokéballer!
+Jens: De kan komme godt med. Lykke til, Marte!
 
 # ---------- Route 2 ----------
 
