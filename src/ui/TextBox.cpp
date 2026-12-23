@@ -138,6 +138,16 @@ void TextBox::setStyle(const TextBoxStyle& style) {
 }
 //claude: battle scene done
 
+//claude: yes no box
+bool TextBox::isLastPageTyped() const {
+    return !m_finished && m_page + 1 == m_pages.size() && isPageTyped();
+}
+
+void TextBox::setShowArrow(bool show) {
+    m_show_arrow = show;
+}
+//claude: yes no box done
+
 void TextBox::draw(sf::RenderTarget& target) const {
     if (m_finished) return;
 
@@ -157,7 +167,7 @@ void TextBox::draw(sf::RenderTarget& target) const {
     }
 
     // like Fire Red, the arrow sits right after the last character of the page
-    if (isPageTyped() && !page.empty()) {
+    if (m_show_arrow && isPageTyped() && !page.empty()) { //claude: yes no box (can be hidden)
         const float last_line_y = text_start.y + line_height * static_cast<float>(page.size() - 1);
         drawNextArrow(target, {text_start.x + textWidth(m_font, page.back()) + 2.f, last_line_y + 4.f}, m_time);
     }

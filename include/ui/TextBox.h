@@ -39,6 +39,10 @@ class TextBox {
         void draw(sf::RenderTarget& target) const;
         bool isFinished() const;        // true once the last page has been dismissed
         void setStyle(const TextBoxStyle& style); // call before setText (wrapping uses the style's width) //claude: battle scene
+        //claude: yes no box
+        bool isLastPageTyped() const;   // the last page is fully shown and waiting for A
+        void setShowArrow(bool show);   // hide the red arrow (while a question waits for an answer)
+        //claude: yes no box done
 
     private:
         bool isPageTyped() const;
@@ -51,6 +55,7 @@ class TextBox {
         float m_time = 0.f;             // for the arrow bob
         bool m_finished = true;
         TextBoxStyle m_style; //claude: battle scene
+        bool m_show_arrow = true; //claude: yes no box
 
         static constexpr float chars_per_second = 40.f;
         static constexpr float line_height = 16.f;

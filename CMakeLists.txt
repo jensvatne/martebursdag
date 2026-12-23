@@ -35,6 +35,7 @@ add_executable(martebursdag
     src/world/Dialogue.cpp # claude: npc dialogue
     src/game/GameFlags.cpp # claude: game flags
     src/game/Party.cpp # claude: party
+    src/ui/YesNoBox.cpp # claude: yes no box
     src/world/Script.cpp # claude: scripts
     src/world/Encounters.cpp # claude: encounters
     src/battlescene/BattleScene.cpp # claude: battle scene
