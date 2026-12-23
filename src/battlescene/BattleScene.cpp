@@ -213,6 +213,13 @@ void BattleScene::showNextMessage() {
 }
 
 void BattleScene::afterMessages() {
+    //claude: run away (got away: no EXP, no win or loss; HP, PP and status go back to the party)
+    if (m_escaped) {
+        saveToParty();
+        m_leave = true;
+        return;
+    }
+    //claude: run away done
     if (m_simulator.isOver()) {
         if (!m_end_queued) {
             //claude: exp (the enemy fainted: first EXP, level-ups and new moves, then the rest as before)
@@ -279,7 +286,19 @@ void BattleScene::chooseAction(Action action) {
             break;
         case Action::Run:
             if (!m_trainer_name.empty()) queueText("Nei! Du kan ikke flykte fra en trenerkamp!");
-            else queueText("Du kan ikke flykte ennå!");
+            //claude: run away
+            // a script's wild battle (Snorlax) waits for a win or a loss, so there is no running from it
+            else if (m_on_end) queueText("Du kan ikke flykte fra denne kampen!");
+            else if (tryToRun()) {
+                m_escaped = true;
+                queueText("Du kom deg unna!");
+            } else {
+                // the enemy gets a free turn
+                queueText("Du kom deg ikke unna!");
+                m_simulator.runEnemyOnlyTurn(pickEnemyMove());
+                queueMessages(m_simulator.takeBattleMessages());
+            }
+            //claude: run away done
             break;
     }
     showNextMessage();
@@ -302,6 +321,22 @@ bool BattleScene::sendOutNextEnemy() {
     return true;
 }
 //claude: trainers done
+
+//claude: run away
+// Gen 3: a faster (or equally fast) Pokémon always gets away; otherwise
+// F = (your speed * 128 / enemy speed + 30 * tries) mod 256, and you get away if a roll 0-255 is below F
+bool BattleScene::tryToRun() {
+    ++m_run_attempts; // like Fire Red, this try counts too
+    const int player_speed = m_player.getCalculatedStats().speed;
+    const int enemy_speed = m_enemy.getCalculatedStats().speed;
+    if (player_speed >= enemy_speed) return true;
+
+    const int odds = (player_speed * 128 / enemy_speed + 30 * m_run_attempts) % 256;
+    static std::mt19937 generator{std::random_device{}()};
+    std::uniform_int_distribution<int> roll(0, 255);
+    return roll(generator) < odds;
+}
+//claude: run away done
 
 //claude: exp
 bool BattleScene::awardExp() {

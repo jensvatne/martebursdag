@@ -52,6 +52,7 @@ class BattleScene : public IScene {
         void saveToParty();                         // writes your Pokémon back, without the battle-only state //claude: party
         std::vector<int> menuMoves() const;         // move indexes shown in the menu (Struggle at 0 is left out)
         bool sendOutNextEnemy();                    // trainer battles: the next team member comes out; false if there is none //claude: trainers
+        bool tryToRun();                            // Fire Red's escape roll; true = got away //claude: run away
         bool awardExp();                            // EVs and EXP for the fainted enemy, level-ups and new moves; false if no message was queued //claude: exp
 
         void drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const;
@@ -104,6 +105,11 @@ class BattleScene : public IScene {
         std::string m_trainer_name;                 // empty = a wild battle
         std::function<void(bool)> m_on_end;
         //claude: trainers done
+
+        //claude: run away
+        int m_run_attempts = 0;                     // escape tries this battle (each adds 30 to the odds)
+        bool m_escaped = false;                     // "Du kom deg unna!" is shown; the battle ends after it
+        //claude: run away done
 
         //claude: exp
         bool m_exp_given = false;                   // the current enemy's EXP has been handed out

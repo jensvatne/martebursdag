@@ -89,6 +89,7 @@ class Simulator {
         int getWinner();                            // 1 or 2; 0 while the battle goes on, or if both fainted
         bool mustStruggle(Pokemon& pokemon);        // true if no move except index 0 (Struggle) has PP left
         //claude: battle log done
+        void runEnemyOnlyTurn(int moveIndex_p2);    // a turn where only pokemon 2 acts (the player failed to run away) //claude: run away
 
         //claude: more moves
         void setWildBattle(bool wild);              // Teleport, Roar and Whirlwind end a wild battle; elsewhere they fail

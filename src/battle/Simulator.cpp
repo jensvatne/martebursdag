@@ -96,6 +96,19 @@ void Simulator::runTurn(int moveIndex_p1, int moveIndex_p2) {
 
 }
 
+//claude: run away
+// the player's turn went to a failed escape: only pokemon 2 moves, then end-of-turn damage as usual
+void Simulator::runEnemyOnlyTurn(int moveIndex_p2) {
+    m_pokemon1.setIsProtected(false);
+    m_pokemon2.setIsProtected(false);
+
+    executeTurn(m_pokemon2.getMove(moveIndex_p2), m_pokemon2, m_pokemon1);
+
+    applyStatusDamage(m_pokemon1);
+    applyStatusDamage(m_pokemon2);
+}
+//claude: run away done
+
 MoveResult Simulator::applyMove(Move& move, Pokemon& pokemon1, Pokemon& pokemon2){
 
     std::string moveName = move.getName();
