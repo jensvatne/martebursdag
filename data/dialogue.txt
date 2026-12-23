@@ -27,6 +27,7 @@
 #   snorlax_gone           Marte has woken and beaten Snorlax in By 1 (road north to Route 2 open)
 #   has_gym_key            Marte has found the key to By 2's gym deep in Gullskogen (opens the gym door)
 #   has_guitar             Marte has beaten Lise Lotte and got Jens's guitar back
+#   seen_credits           Marte has brought the guitar back to Jens and seen the credits (script jens_thanks)
 #   beat_<trainer_id>      Marte has beaten that trainer (data/trainers.txt); set by the battle
 #   (mom heals once has_starter is set: script mom_heal; nurses heal with script nurse_heal)
 
@@ -260,7 +261,7 @@ Visste du at et angrep gjør ekstra mye skade når det har samme type som Pokém
 Vann-angrep er supereffektive mot ild-Pokémon. Lær deg typene, så vinner du flere kamper!
 
 [by_1_boy]
-En forgiftet Pokémon mister liv hver runde i kamp. Hvil deg på Pokémon-senteret, så blir den frisk igjen!
+En forgiftet Pokémon mister liv hver runde i kamp. Kjøp Motgift i Pokémarten, eller hvil deg på Pokémon-senteret!
 
 [pokemon_center_by_1_nurse]
 > script nurse_heal
@@ -315,6 +316,9 @@ Skal du til Jens? Da må du forbi meg først!
 Vil du ha en matpakke? Nei? Da spiser jeg den selv.
 
 [jens]
+? has_guitar, !seen_credits
+> set seen_credits
+> script jens_thanks
 ? has_guitar
 Jens: Gitaren min! Du fant den! Og du slo ranerne?! Tusen, tusen takk!
 Jens: Nå tør jeg endelig å gå ut igjen.
@@ -344,6 +348,16 @@ Veien nordover er åpen!
 ?
 Snorlax gned seg i øynene og ruslet av gårde.
 Veien nordover er åpen!
+
+[jens_thanks_talk]
+# used by the jens_thanks script in data/scripts.txt (the end of the story, then the credits)
+Jens: Gitaren min! Du fant den! Og du slo ranerne?! Tusen, tusen takk!
+Jens: Nå tør jeg endelig å gå ut igjen.
+Jens: Vet du hva? Behold den du. Jeg merker at du har musikalsk talent, og du kommer til å gjøre mer godt med den enn meg.
+Marte fikk Jens' gitar!
+
+[after_credits]
+Marte kan fortsatt utforske verden og fange flere Pokémon!
 
 [jens_gift_shout]
 # used by the jens_gift script in data/scripts.txt
@@ -396,7 +410,7 @@ Jeg har fortsatt en hel boks full av insekt-Pokémon. Du får se dem en annen ga
 ? !beat_skogen_bug_catcher_4
 Noen insekt-Pokémon kan forgifte deg. Vil du prøve?
 ?
-Noen insekt-Pokémon kan forgifte deg. Ha med deg noen Potions!
+Noen insekt-Pokémon kan forgifte deg. Ha med deg litt Motgift!
 
 [skogen_bug_catcher_5]
 ? !beat_skogen_bug_catcher_5

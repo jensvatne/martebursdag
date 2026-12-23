@@ -84,7 +84,7 @@ class BattleScene : public IScene {
         std::vector<std::string> bagItems() const;  // items with a count that can be used in battle (for now only Pokéballs)
         void openBag();
         void throwBall();                           // uses one Pokéball on the wild Pokémon
-        void usePotion(); //claude: potion (heal 20 HP, then the enemy's free turn)
+        void useMedicine(const std::string& item, int move_index); //claude: medicine (on the active Pokémon, then the enemy's free turn; replaces usePotion)
         void finishThrow();                         // the ball animation is over: caught, or it broke free and the enemy acts
         bool updateBall(float dt);                  // runs the ball animation; true while it holds up the messages
         void drawBall(sf::RenderTarget& target) const;
@@ -164,6 +164,7 @@ class BattleScene : public IScene {
         Inventory* m_inventory = nullptr;
         sf::Texture m_ball_texture{"assets/sprites/intro/pokeball.png"};
         int m_item_cursor = 0;
+        std::string m_ether_item; //claude: medicine (Ether/Max Ether: the move menu picks the move; "" = normal move menu)
         BallPhase m_ball_phase = BallPhase::None;
         float m_ball_timer = 0.f;
         int m_ball_shakes = 0;                      // 0-3 shakes, or 4 = caught

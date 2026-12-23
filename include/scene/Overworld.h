@@ -129,11 +129,24 @@ class Overworld : public IScene {
         //claude: starter selection done
         //claude: pokemon preview
         PokemonPreview m_preview;                           // show_pokemon/hide_pokemon: a Pokémon's picture above the text box
+        bool m_pending_credits = false; //claude: credits (show the credits on the next update)
+        bool m_credits_open = false;    //claude: credits
         bool m_pending_mart = false; //claude: mart (open the buy screen on the next update)
         bool m_mart_open = false;    //claude: mart (pushed; false again once Overworld updates)
         std::optional<std::size_t> m_pending_naming;        // name_pokemon: party index to open the naming screen for on the next update
         //claude: pokemon preview done
         bool m_battle_keys_down = false; //claude: battle scene (the 4+5+6 debug keys were held last frame)
+        //claude: debug menu (F1)
+        int m_debug_menu_to_open = -1;                          // 0 main, 1 story steps, 2 maps; pushed on the next update
+        std::optional<std::pair<int, int>> m_debug_pick;        // (menu, option) picked; done on the next update
+        bool m_debug_no_wild = false;
+        bool m_debug_no_trainers = false;
+        bool m_debug_noclip = false;
+        std::unique_ptr<IScene> makeDebugMenu(int menu);
+        void applyDebugPick(int menu, int index);
+        void debugRaiseParty(int level);                        // no party: a Charmander; everyone below the level is remade at it
+        void debugWarp(const std::string& map, sf::Vector2i tile, direction facing);
+        //claude: debug menu done
         bool m_open_start_menu = false; //claude: start menu (Escape/X was pressed; the menu is pushed on the next update)
         //claude: trainers
         TrainerTable m_trainers = loadTrainers("data/trainers.txt");

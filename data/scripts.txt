@@ -29,6 +29,7 @@
 #                                       script <yes> or <no> ("-" = carry on with this script's next command)
 #   heal                                heal the whole party: full HP and PP, status cleared
 #   set_respawn                         losing a battle from now on brings Marte back to where she stands (nurses)
+#   credits                             show the end credits (data/credits.txt); waits until they are over
 #   mart                                open the Pokémart's buy screen (Pokéballs and Potions); waits until it closes
 #   clear_respawn                       losing a battle sends Marte home again (mom)
 #
@@ -171,3 +172,13 @@ say nurse_bye
 say mart_welcome
 mart
 say mart_bye
+
+# ---------- The end ----------
+# Bringing the guitar back to Jens ends the story ("> script jens_thanks" in [jens]); then the credits roll
+# and Marte can go on playing.
+
+[jens_thanks]
+say jens_thanks_talk
+wait 0.5
+credits
+say after_credits

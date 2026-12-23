@@ -4,6 +4,7 @@
 #include "game/Inventory.h"
 #include "ui/TextBox.h"
 #include "ui/YesNoBox.h"
+#include <map> //claude: medicine
 #include <string>
 #include <vector>
 
@@ -24,10 +25,11 @@ class MartScene : public IScene {
     private:
         enum class State { Browse, Quantity, Confirm, Message };
 
-        void showPrompt();                              // back to the list with "Hva vil du kjøpe?"
+        void showPrompt();                              // back to the list, showing the picked item's description //claude: medicine
         void showMessage(const std::string& text);      // a text the player clicks away, then back to the list
         int maxQuantity() const;                        // how many of the picked item the money pays for (max 99)
         const std::string& pickedItem() const;
+        void keepCursorVisible(); //claude: medicine (scrolls the list so the cursor is on screen)
 
         Inventory& m_inventory;
         std::vector<std::string> m_items;
@@ -40,6 +42,10 @@ class MartScene : public IScene {
         State m_state = State::Browse;
         int m_cursor = 0;           // 0..size-1 = an item, size = AVBRYT
         int m_quantity = 1;
+        //claude: medicine
+        int m_scroll = 0;                               // first item row shown
+        std::map<std::string, sf::Texture> m_icons;     // item -> icon (items without an icon are left out)
+        //claude: medicine done
         bool m_close = false;
 };
 //claude: mart done

@@ -1,0 +1,11 @@
+# The end credits (CreditsScene). One page per line: "Title | line | line".
+# The title is orange, the other lines white. "@party Title" shows Marte's Pokémon instead of Marte.
+# Lines starting with '#' are comments.
+
+Martes Pokémon-eventyr
+Historie og idé | Jens
+Motivasjon | Marte
+Kart og grafikk | Basert på Pokémon Fire Red | (Game Freak / Nintendo)
+Marte og familie | Tegnet om for dette spillet
+Takk for at du spilte!
+God jul, Marte! | Elsker deg <3

@@ -8,6 +8,9 @@
 #include "game/Inventory.h" //claude: inventory
 #include <utility>
 #include <SFML/Graphics.hpp>
+#ifdef __EMSCRIPTEN__ //claude: web port
+#include <emscripten.h>
+#endif //claude: web port done
 
 int main() {
     std::vector<Pokemon> dex = loadPokemon();
@@ -28,7 +31,13 @@ int main() {
     SceneStack sceneStack;
     sceneStack.seedStack(std::make_unique<Overworld>(flags, party, inventory, start_map, start_tile, start_facing)); //claude: intro (start on 2F in front of the TV), game flags (passes the flags), party (passes the party) //claude: inventory (passes the inventory)
 
+#ifdef __EMSCRIPTEN__ //claude: web port
+    // the browser can't run an endless loop: it calls this once per frame instead
+    auto frame = [&]() {
+        if (sceneStack.shouldQuit()) { emscripten_cancel_main_loop(); return; }
+#else
     while (window.isOpen() && !sceneStack.shouldQuit()) {
+#endif //claude: web port done
         sf::Time frameTime = dt.restart();
 
         while (const std::optional<sf::Event> event = window.pollEvent()) {
@@ -44,7 +53,12 @@ int main() {
         window.clear();
         sceneStack.draw(window);
         window.display();
+#ifdef __EMSCRIPTEN__ //claude: web port
+    };
+    emscripten_set_main_loop_arg([](void* f) { (*static_cast<decltype(frame)*>(f))(); }, &frame, 0, true);
+#else
     }
+#endif //claude: web port done
 
     return 0;
 }

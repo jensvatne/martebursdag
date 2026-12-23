@@ -1,5 +1,6 @@
 //claude: battle scene
 #include "battlescene/BattleScene.h"
+#include "game/Items.h" //claude: medicine
 #include "pokemon/Pokemon_loader.h"
 #include "move/Move_loader.h"
 #include <algorithm>
@@ -437,10 +438,12 @@ void BattleScene::setInventory(Inventory* inventory) {
 std::vector<std::string> BattleScene::bagItems() const {
     std::vector<std::string> items;
     if (!m_inventory) return items;
-    // the only item that does something in battle yet; later: potions, other balls, ...
-    for (const std::string& item : {pokeball_item, potion_item}) { //claude: potion (added potion_item)
-        if (m_inventory->count(item) > 0) items.push_back(item);
+    //claude: medicine (Pokéballs + every medicine except Revive, which only works on fainted Pokémon)
+    if (m_inventory->count(pokeball_item) > 0) items.push_back(pokeball_item);
+    for (const std::string& item : medicineItems()) {
+        if (!isReviveItem(item) && m_inventory->count(item) > 0) items.push_back(item);
     }
+    //claude: medicine done
     return items;
 }
 
@@ -455,24 +458,23 @@ void BattleScene::openBag() {
     m_phase = Phase::ChooseItem;
 }
 
-//claude: potion
-// a Potion heals your active Pokémon 20 HP; using it takes your turn, so the enemy gets a free one
-void BattleScene::usePotion() {
-    if (m_player.getCurrHP() >= m_player.getCalculatedStats().hp) {
-        queueText("Det vil ikke ha noen effekt.");
+//claude: medicine
+// a medicine on your active Pokémon (game/Items.h decides what it does); using it takes your turn, so the enemy gets a free one
+void BattleScene::useMedicine(const std::string& item, int move_index) {
+    const std::optional<std::string> result = applyItem(item, m_player, move_index);
+    if (!result) {
+        queueText(no_effect_text);
         showNextMessage();
         return;
     }
-    m_inventory->remove(potion_item);
-    const int before = m_player.getCurrHP();
-    queueText("Marte brukte en Potion!");
-    m_player.healDamage(20);
-    queueText(m_player.getName() + " fikk tilbake " + std::to_string(m_player.getCurrHP() - before) + " HP!");
+    m_inventory->remove(item);
+    queueText("Marte brukte " + item + "!");
+    queueText(*result);
     m_simulator.runEnemyOnlyTurn(pickEnemyMove());
     queueMessages(m_simulator.takeBattleMessages());
     showNextMessage();
 }
-//claude: potion done
+//claude: medicine done
 
 void BattleScene::throwBall() {
     // like Fire Red: a trainer's Pokémon can't be caught, and the ball isn't used up
@@ -843,7 +845,18 @@ void BattleScene::handleEvent(const sf::Event& event) {
         else if (key->code == Key::Down || key->code == Key::S) m_item_cursor = std::min(m_item_cursor + 1, count - 1);
         else if (b_button) m_phase = Phase::ChooseAction;
         else if (a_button && m_item_cursor < count && items[static_cast<std::size_t>(m_item_cursor)] == pokeball_item) throwBall();
-        else if (a_button && m_item_cursor < count && items[static_cast<std::size_t>(m_item_cursor)] == potion_item) usePotion(); //claude: potion
+        //claude: medicine
+        else if (a_button && m_item_cursor < count) {
+            const std::string& item = items[static_cast<std::size_t>(m_item_cursor)];
+            if (itemNeedsMove(item)) {
+                m_ether_item = item;
+                m_cursor = 0;
+                m_phase = Phase::ChooseMove;
+            } else {
+                useMedicine(item, -1);
+            }
+        }
+        //claude: medicine done
         return;
     }
     //claude: catching done
@@ -857,6 +870,14 @@ void BattleScene::handleEvent(const sf::Event& event) {
         return;
     }
 
+    //claude: medicine
+    // the move menu is picking which move an Ether goes to: B goes back to the bag, A uses it
+    if (!m_ether_item.empty() && b_button) {
+        m_ether_item.clear();
+        m_phase = Phase::ChooseItem;
+        return;
+    }
+    //claude: medicine done
     // B in the move menu goes back to the action menu
     if (b_button) {
         m_phase = Phase::ChooseAction;
@@ -877,6 +898,14 @@ void BattleScene::handleEvent(const sf::Event& event) {
 
     if (a_button && m_cursor < count) {
         const int move_index = moves[static_cast<std::size_t>(m_cursor)];
+        //claude: medicine
+        if (!m_ether_item.empty()) {
+            const std::string item = m_ether_item;
+            m_ether_item.clear();
+            useMedicine(item, move_index);
+            return;
+        }
+        //claude: medicine done
         if (!m_simulator.isValidMoveCheck(m_player, move_index)) {
             // out of PP: show why, then back to the menu
             m_back_to_moves = true; //claude: action menu

@@ -209,6 +209,7 @@ bool TileMap::loadFromFile(const std::string& path) {
                         else if (prop.getName() == "condition") npc.condition = prop.getStringValue(); //claude: npc conditions
                         else if (prop.getName() == "trainer") npc.trainer = prop.getStringValue(); //claude: trainers
                         else if (prop.getName() == "sight") npc.sight = prop.getIntValue(); //claude: trainers
+                        else if (prop.getName() == "stationary") npc.stationary = prop.getBoolValue(); //claude: stationary trainer
                     }
 
                     if (npc.sprite_path.empty()) {

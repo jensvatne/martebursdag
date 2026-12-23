@@ -1,0 +1,56 @@
+<!doctype html>
+<!--claude: web port-->
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Martebursdag</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+           font: 14px/1.4 system-ui, -apple-system, sans-serif; color: #8a8a8a; }
+    canvas { display: block; image-rendering: pixelated; image-rendering: crisp-edges; outline: none; background: #000; }
+    #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ccc; pointer-events: none; }
+    #hint { text-align: center; padding: 0 16px; }
+    #hint kbd { color: #ccc; font: inherit; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" width="720" height="480" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+  <div id="hint">
+    <kbd>Piltaster</kbd> gå &nbsp;·&nbsp; <kbd>Mellomrom</kbd> velg &nbsp;·&nbsp; <kbd>Shift</kbd> tilbake / løp &nbsp;·&nbsp; <kbd>Esc</kbd> meny
+  </div>
+  <div id="status">Laster …</div>
+  <script>
+    const canvas = document.getElementById('canvas');
+    const hint = document.getElementById('hint');
+    const status = document.getElementById('status');
+    const size = document.head.appendChild(document.createElement('style'));
+
+    // whole-number scale of the 240x160 Game Boy screen, so every pixel stays the same size
+    function fit() {
+      const room = window.innerHeight - (hint.offsetHeight + 24);
+      const exact = Math.min(window.innerWidth / 240, room / 160);
+      const scale = exact >= 2 ? Math.floor(exact) : Math.max(exact, 0.5);
+      // a stylesheet rule with !important, so SDL's own inline size can't override it
+      size.textContent = '#canvas { width: ' + (240 * scale) + 'px !important; height: ' + (160 * scale) + 'px !important; }';
+    }
+    window.addEventListener('resize', fit);
+    fit();
+
+    var Module = {
+      canvas: canvas,
+      setStatus: function (text) {
+        const match = text.match(/\((\d+(\.\d+)?)\/(\d+)\)/);
+        if (match) status.textContent = 'Laster … ' + Math.round(100 * match[1] / match[3]) + ' %';
+        else status.textContent = text ? 'Laster …' : '';
+        if (!text) { status.style.display = 'none'; fit(); canvas.focus(); }
+      },
+      onAbort: function () { status.style.display = 'flex'; status.textContent = 'Noe gikk galt. Prøv å laste siden på nytt.'; },
+    };
+    window.addEventListener('click', function () { canvas.focus(); });
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>
+<!--claude: web port done-->

@@ -1,5 +1,6 @@
 //claude: inventory
 #include "game/Inventory.h"
+#include "game/Items.h" //claude: medicine
 
 void Inventory::add(const std::string& item, int count) {
     if (count <= 0) return;
@@ -38,9 +39,10 @@ bool Inventory::spendMoney(int amount) {
 }
 
 int itemPrice(const std::string& item) {
-    if (item == pokeball_item) return 200;
-    if (item == potion_item) return 300;
-    return 0;
+    //claude: medicine (prices live in the item table in game/Items.cpp)
+    const ItemData* data = findItem(item);
+    return data ? data->price : 0;
+    //claude: medicine done
 }
 //claude: money done
 //claude: inventory done

@@ -1378,17 +1378,7 @@
    <property name="solid" type="bool" value="true"/>
   </properties>
  </tile>
- <tile id="412">
-  <properties>
-   <property name="solid" type="bool" value="true"/>
-  </properties>
- </tile>
  <tile id="413">
-  <properties>
-   <property name="solid" type="bool" value="true"/>
-  </properties>
- </tile>
- <tile id="417">
   <properties>
    <property name="solid" type="bool" value="true"/>
   </properties>

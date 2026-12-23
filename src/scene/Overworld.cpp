@@ -6,7 +6,11 @@
 #include "battlescene/BattleTransition.h" //claude: battle transition
 #include "pokemon/PokemonFactory.h" //claude: give pokemon
 #include "scene/StartMenuScene.h" //claude: start menu
+#include "game/Items.h" //claude: medicine
 #include "scene/MartScene.h" //claude: mart
+#include "scene/DebugMenuScene.h" //claude: debug menu
+#include "scene/CreditsScene.h" //claude: credits
+#include "world/Trainers.h" //claude: debug menu (beatenFlag)
 #include <utility>
 #include <iostream>
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
@@ -60,6 +64,13 @@ void Overworld::handleEvent(const sf::Event& event) {
     }
     //claude: bike done
 
+
+    //claude: debug menu
+    if (key->code == sf::Keyboard::Key::F1) {
+        m_debug_menu_to_open = 0;
+        return;
+    }
+    //claude: debug menu done
 
     //claude: start menu
     if (key->code == sf::Keyboard::Key::Escape || key->code == sf::Keyboard::Key::X) {
@@ -326,6 +337,20 @@ SceneTransition Overworld::update(sf::Time dt) {
     }
     //claude: trainers done
 
+    //claude: debug menu
+    if (m_debug_pick) {
+        const auto [menu, index] = *m_debug_pick;
+        m_debug_pick.reset();
+        applyDebugPick(menu, index);
+    }
+    if (m_debug_menu_to_open >= 0 && !m_script && m_fade_phase == FadePhase::None && !m_player.isMoving()) {
+        const int menu = m_debug_menu_to_open;
+        m_debug_menu_to_open = -1;
+        setRunning(false);
+        return {SceneAction::Push, makeDebugMenu(menu)};
+    }
+    //claude: debug menu done
+
     //claude: start menu
     if (m_open_start_menu) {
         m_open_start_menu = false;
@@ -360,10 +385,22 @@ SceneTransition Overworld::update(sf::Time dt) {
     if (m_pending_mart) {
         m_pending_mart = false;
         m_mart_open = true;
-        return {SceneAction::Push, std::make_unique<MartScene>(m_inventory, std::vector<std::string>{pokeball_item, potion_item})};
+        //claude: medicine (Pokéball + every medicine)
+        std::vector<std::string> wares{pokeball_item};
+        wares.insert(wares.end(), medicineItems().begin(), medicineItems().end());
+        return {SceneAction::Push, std::make_unique<MartScene>(m_inventory, std::move(wares))};
+        //claude: medicine done
     }
     m_mart_open = false; // updating again: the buy screen has closed
     //claude: mart done
+    //claude: credits (a "credits" command: show the end credits)
+    if (m_pending_credits) {
+        m_pending_credits = false;
+        m_credits_open = true;
+        return {SceneAction::Push, std::make_unique<CreditsScene>(m_party)};
+    }
+    m_credits_open = false;
+    //claude: credits done
     refreshNpcs(); // flags may have changed (dialogue, script) //claude: npc conditions
     updateHeldDirections(); // every frame, so presses during a step are tracked in order
     if (m_script) updateScript(dt); //claude: scripts
@@ -533,6 +570,14 @@ void Overworld::tryMoveActor(GridActor& actor, direction dir) {
         return;
     }
     //claude: ledges done
+    //claude: debug menu (walking through walls: only the map edge stops the player)
+    const bool inside_map = target.x >= 0 && target.y >= 0
+        && target.x < static_cast<int>(m_tilemap.getWidthInTiles()) && target.y < static_cast<int>(m_tilemap.getHeightInTiles());
+    if (m_debug_noclip && &actor == &m_player && inside_map) {
+        actor.startMove(dir);
+        return;
+    }
+    //claude: debug menu done
     if (isBlocked(target)) return;
 
     //claude: game flags (a locked door blocks the player and says why, once per key press)
@@ -624,6 +669,7 @@ bool Overworld::canChallenge(const NpcSpawn& spawn) const {
 // a step just ended: an unbeaten trainer who looks straight at the player, with nothing in between
 // and within its sight, stops the player, walks up and starts a battle
 void Overworld::checkForTrainers() {
+    if (m_debug_no_trainers) return; //claude: debug menu
     if (m_script || m_fade_phase != FadePhase::None || m_pending_dialogue || m_pending_warp) return; // something else took over this step
 
     for (const auto& spawn : m_tilemap.getNpcSpawns()) {
@@ -647,12 +693,13 @@ void Overworld::checkForTrainers() {
 //claude: trainers look around
 // unbeaten trainers turn to a random direction every 1-2.5 s; if that turn puts the player in sight, they are spotted
 void Overworld::updateTrainerLooks(sf::Time dt) {
+    if (m_debug_no_trainers) return; //claude: debug menu
     if (m_script || m_fade_phase != FadePhase::None || m_pending_dialogue || m_pending_warp) return;
 
     bool turned = false;
     for (auto& npc : m_npcs) {
         const NpcSpawn* spawn = findSpawn(npc.id);
-        if (spawn == nullptr || spawn->sight <= 0 || !canChallenge(*spawn) || npc.actor.isMoving()) continue;
+        if (spawn == nullptr || spawn->sight <= 0 || spawn->stationary || !canChallenge(*spawn) || npc.actor.isMoving()) continue; //claude: stationary trainer (added stationary)
 
         npc.look_timer -= dt.asSeconds();
         if (npc.look_timer > 0.f) continue;
@@ -689,6 +736,7 @@ void Overworld::startTrainerScript(const std::string& npc_id, const std::string&
 // a step just ended: in tall grass, maybe a wild Pokémon jumps out (the battle starts on the next update)
 void Overworld::checkForEncounter() {
     if (m_script || m_fade_phase != FadePhase::None || m_pending_dialogue || m_pending_warp) return; // something else took over this step
+    if (m_debug_no_wild) return; //claude: debug menu
     if (!m_tilemap.isGrass(m_player.getPosition()) && !m_tilemap.isCave()) return; //claude: cave encounters (caves: every step)
     if (m_party.firstAbleIndex() < 0) return; // nobody who can fight (or no Pokémon yet)
 
@@ -1032,6 +1080,11 @@ void Overworld::startCommand(const ScriptCommand& command) {
     else if (verb == "mart") {
         m_pending_mart = true;
     }
+    //claude: credits
+    else if (verb == "credits") {
+        m_pending_credits = true;
+    }
+    //claude: credits done
     //claude: mart done
     else if (verb == "clear_respawn") {
         m_respawn.reset();
@@ -1128,6 +1181,7 @@ bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
         // the dialogue scene was pushed and has closed again (Overworld only updates while it's on top)
         return !m_pending_dialogue;
     }
+    if (verb == "credits") return !m_pending_credits && !m_credits_open; //claude: credits
     if (verb == "mart") return !m_pending_mart && !m_mart_open; //claude: mart (pushed, and closed again once Overworld updates)
     if (verb == "name_pokemon") return !m_pending_naming; //claude: naming (pushed, and closed again once Overworld updates)
     //claude: starter selection
@@ -1310,3 +1364,150 @@ std::vector<direction> Overworld::findPath(const GridActor& mover, const std::fu
     return {};
 }
 //claude: scripts done
+
+//claude: debug menu
+namespace {
+    struct DebugStep {
+        std::string label;
+        int flags;                  // how many of debug_story_flags are set (in story order)
+        int level;
+        std::string map;
+        sf::Vector2i tile;
+        direction facing;
+    };
+
+    const std::vector<std::string> debug_story_flags = {
+        "met_professor", "talked_to_professor", "has_starter", "took_ball_2", "route_1_helper_talked",
+        "met_jens", "has_pokeflute", "has_pokeballs", "snorlax_gone", "has_gym_key"};
+
+    const std::vector<DebugStep> debug_steps = {
+        {"1 Pallet, med starter (nv. 6)",     5,  6, "maps/pallet_town.tmx",   {12, 10}, DOWN},
+        {"2 Venstre by 1, til Jens (nv. 10)", 5, 10, "maps/venstre_by_1.tmx",  {70, 6},  LEFT},
+        {"3 By 1 med fløyta (nv. 12)",        8, 12, "maps/by_1.tmx",          {22, 38}, UP},
+        {"4 Route 2, Snorlax borte (nv. 14)", 9, 14, "maps/route_2.tmx",       {7, 78},  UP},
+        {"5 By 2 (nv. 16)",                   9, 16, "maps/by_2.tmx",          {20, 38}, UP},
+        {"6 Gruve (nv. 18)",                  9, 18, "maps/gruve.tmx",         {3, 3},   DOWN},
+        {"7 Route 4 (nv. 25)",                9, 25, "maps/route_4.tmx",       {94, 7},  LEFT},
+        {"8 Gullskogen (nv. 30)",             9, 30, "maps/gullskogen.tmx",    {42, 45}, UP},
+        {"9 Gymmen i By 2 (nv. 36)",         10, 36, "maps/gym_by_2.tmx",      {6, 13},  UP},
+    };
+
+    struct DebugPlace { std::string label; std::string map; sf::Vector2i tile; direction facing; };
+    const std::vector<DebugPlace> debug_places = {
+        {"Pallet town", "maps/pallet_town.tmx", {12, 10}, DOWN},
+        {"Lab", "maps/lab.tmx", {6, 11}, UP},
+        {"Route 1", "maps/route_1.tmx", {12, 38}, UP},
+        {"By 1", "maps/by_1.tmx", {22, 38}, UP},
+        {"Venstre by 1", "maps/venstre_by_1.tmx", {70, 6}, LEFT},
+        {"Huset til Jens", "maps/bill_house.tmx", {7, 8}, UP},
+        {"Route 2", "maps/route_2.tmx", {7, 78}, UP},
+        {"Skogen", "maps/skogen.tmx", {28, 61}, UP},
+        {"By 2", "maps/by_2.tmx", {20, 38}, UP},
+        {"Route 3", "maps/route_3.tmx", {68, 1}, DOWN},
+        {"Inngang gruve", "maps/inngang_gruve.tmx", {8, 18}, UP},
+        {"Gruve", "maps/gruve.tmx", {3, 3}, DOWN},
+        {"Utgang gruve", "maps/utgang_gruve.tmx", {1, 8}, RIGHT},
+        {"Route 4", "maps/route_4.tmx", {94, 7}, LEFT},
+        {"Gullskogen", "maps/gullskogen.tmx", {42, 45}, UP},
+        {"Gymmen i By 2", "maps/gym_by_2.tmx", {6, 13}, UP},
+    };
+
+    std::string onOff(bool on) { return on ? "PÅ" : "AV"; }
+}
+
+std::unique_ptr<IScene> Overworld::makeDebugMenu(int menu) {
+    std::vector<std::string> options;
+    std::string title;
+    if (menu == 1) {
+        title = "HOPP TIL HISTORIESTEG";
+        for (const DebugStep& step : debug_steps) options.push_back(step.label);
+    } else if (menu == 2) {
+        title = "REIS TIL KART";
+        for (const DebugPlace& place : debug_places) options.push_back(place.label);
+    } else {
+        title = "DEBUG (F1)";
+        options = {
+            "Hopp til historiesteg...",
+            "Reis til kart...",
+            "Alle Pokémon +5 nivåer",
+            "Baller, Potions, penger, sykkel",
+            "Helbred alle",
+            "Ville Pokémon: " + onOff(!m_debug_no_wild),
+            "Trenere: " + onOff(!m_debug_no_trainers),
+            "Gå gjennom vegger: " + onOff(m_debug_noclip),
+            "Slå alle trenere på kartet",
+            "Vis rulleteksten",
+        };
+    }
+    return std::make_unique<DebugMenuScene>(title, options, [this, menu](int index) { m_debug_pick = std::make_pair(menu, index); });
+}
+
+void Overworld::applyDebugPick(int menu, int index) {
+    if (menu == 1) {
+        const DebugStep& step = debug_steps.at(static_cast<std::size_t>(index));
+        for (int i = 0; i < step.flags; i++) m_flags.set(debug_story_flags[static_cast<std::size_t>(i)]);
+        if (m_inventory.count(pokeball_item) < 10) m_inventory.add(pokeball_item, 10);
+        debugRaiseParty(step.level);
+        m_party.healAll();
+        debugWarp(step.map, step.tile, step.facing);
+        return;
+    }
+    if (menu == 2) {
+        const DebugPlace& place = debug_places.at(static_cast<std::size_t>(index));
+        debugWarp(place.map, place.tile, place.facing);
+        return;
+    }
+    switch (index) {
+        case 0: m_debug_menu_to_open = 1; break;
+        case 1: m_debug_menu_to_open = 2; break;
+        case 2: {
+            int lowest = 100;
+            for (std::size_t i = 0; i < m_party.size(); i++) lowest = std::min(lowest, m_party.get(i).getLevel());
+            debugRaiseParty(m_party.isEmpty() ? 5 : std::min(lowest + 5, 100));
+            break;
+        }
+        case 3:
+            m_inventory.add(pokeball_item, 99);
+            m_inventory.add(potion_item, 20);
+            m_inventory.addMoney(10000);
+            m_flags.set("has_bike");
+            break;
+        case 4: m_party.healAll(); break;
+        case 5: m_debug_no_wild = !m_debug_no_wild; m_debug_menu_to_open = 0; break;
+        case 6: m_debug_no_trainers = !m_debug_no_trainers; m_debug_menu_to_open = 0; break;
+        case 7: m_debug_noclip = !m_debug_noclip; m_debug_menu_to_open = 0; break;
+        case 8:
+            for (const auto& spawn : m_tilemap.getNpcSpawns()) {
+                if (!spawn.trainer.empty()) m_flags.set(beatenFlag(spawn.trainer));
+            }
+            break;
+        case 9: m_pending_credits = true; break;
+        default: break;
+    }
+}
+
+void Overworld::debugRaiseParty(int level) {
+    if (m_party.isEmpty()) {
+        if (std::optional<Pokemon> starter = makePokemon("Charmander", level)) m_party.add(*starter);
+        m_flags.set("has_starter");
+    }
+    for (std::size_t i = 0; i < m_party.size(); i++) {
+        Pokemon& member = m_party.get(i);
+        if (member.getLevel() >= level) continue;
+        std::optional<Pokemon> remade = makePokemon(member.getSpecies(), level);
+        if (!remade) continue;
+        if (member.getName() != member.getSpecies()) remade->setNickname(member.getName());
+        member = *remade;
+    }
+}
+
+void Overworld::debugWarp(const std::string& map, sf::Vector2i tile, direction facing) {
+    Warp warp;
+    warp.target_map = map;
+    warp.target_tile = tile;
+    warp.facing = facing;
+    m_pending_warp = warp;
+    m_fade_phase = FadePhase::FadingOut;
+    m_fade_timer = 0.f;
+}
+//claude: debug menu done
