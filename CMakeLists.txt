@@ -52,6 +52,7 @@ add_executable(martebursdag
     src/ui/MenuBox.cpp # claude: party screen
     src/scene/PartyScene.cpp # claude: party screen
     src/scene/StartMenuScene.cpp # claude: start menu
+    src/scene/MoveLearnScene.cpp # claude: forget move
 )
 
 target_include_directories(martebursdag PRIVATE include)

@@ -93,7 +93,7 @@ const Move* findMove(const std::string& name) {
     return nullptr;
 }
 
-std::vector<std::string> learnLevelUpMoves(Pokemon& pokemon, int level) {
+std::vector<std::string> learnLevelUpMoves(Pokemon& pokemon, int level, std::vector<std::string>* waiting) { //claude: forget move (added waiting)
     std::vector<std::string> messages;
     for (const std::string& name : movesLearnedAt(pokemon.getSpecies(), level)) {
         if (pokemon.knowsMove(name)) continue;
@@ -106,6 +106,8 @@ std::vector<std::string> learnLevelUpMoves(Pokemon& pokemon, int level) {
         if (pokemon.getMoves().size() < max_moves_with_struggle) {
             pokemon.addMove(*move);
             messages.push_back(pokemon.getName() + " lærte " + name + "!");
+        } else if (waiting) { //claude: forget move
+            waiting->push_back(name); //claude: forget move
         } else {
             messages.push_back(pokemon.getName() + " prøver å lære " + name + ".");
             messages.push_back("Men " + pokemon.getName() + " kan ikke lære mer enn fire trekk!");

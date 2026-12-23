@@ -27,5 +27,7 @@ const Move* findMove(const std::string& name);
 
 // Teaches the Pokémon the moves its species learns at this level and returns the messages to show.
 // With four moves already it doesn't learn the new one yet (there's no "forget a move" menu).
-std::vector<std::string> learnLevelUpMoves(Pokemon& pokemon, int level);
+// With `waiting` given, such moves are added to it instead (no message), so the caller can start //claude: forget move
+// the forget-a-move flow (MoveLearnScene) for them. //claude: forget move
+std::vector<std::string> learnLevelUpMoves(Pokemon& pokemon, int level, std::vector<std::string>* waiting = nullptr); //claude: forget move (added waiting)
 //claude: learnsets done
