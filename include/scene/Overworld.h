@@ -72,6 +72,7 @@ class Overworld : public IScene {
         const NpcSpawn* findSpawn(const std::string& npc_id) const;
         bool canChallenge(const NpcSpawn& spawn) const;     // an unbeaten trainer, and the player has a Pokémon that can fight
         void startTrainerScript(const std::string& npc_id, const std::string& trainer_id, bool spotted);
+        void whiteOut(); //claude: wild whiteout (a battle was lost: heal, "skyndte seg hjem", warp home after the text)
         //claude: trainers done
         std::vector<direction> findPath(const GridActor& mover, const std::function<bool(sf::Vector2i)>& is_goal) const;
         //claude: scripts done
@@ -136,6 +137,7 @@ class Overworld : public IScene {
         EncounterTables m_encounters = loadEncounters("data/encounters.txt");
         std::mt19937 m_random{std::random_device{}()};
         std::optional<Pokemon> m_pending_wild;          // the wild Pokémon to fight on the next update
+        bool m_wild_lost = false; //claude: wild whiteout (set by a grass battle's on_end; handled on the next update)
         //claude: encounters done
 
         //claude solution for fade to black
