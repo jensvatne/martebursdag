@@ -52,8 +52,10 @@ bool TileMap::loadFromFile(const std::string& path) {
     m_grassOverlays.assign(static_cast<std::size_t>(m_width) * m_height, -1); //claude: grass overlay
     m_counters.assign(static_cast<std::size_t>(m_width) * m_height, false); //claude: counters
     m_encounterTable.clear();
+    m_cave = false; //claude: cave encounters
     for (const auto& prop : map.getProperties()) {
         if (prop.getName() == "encounters") m_encounterTable = prop.getStringValue();
+        if (prop.getName() == "cave" && prop.getType() == tmx::Property::Type::Boolean) m_cave = prop.getBoolValue(); //claude: cave encounters
     }
     //claude: encounters done
     //claude: bike

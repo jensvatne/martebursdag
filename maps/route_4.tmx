@@ -91,6 +91,8 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="route_4_swimmer_1"/>
+    <property name="sight" type="int" value="5"/>
+    <property name="trainer" value="route_4_swimmer_1"/>
     <property name="sprite" value="assets/sprites/npcs/firered/swimmer.png"/>
    </properties>
   </object>
@@ -98,6 +100,8 @@
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="route_4_swimmer_2"/>
+    <property name="sight" type="int" value="5"/>
+    <property name="trainer" value="route_4_swimmer_2"/>
     <property name="sprite" value="assets/sprites/npcs/firered/swimmer.png"/>
    </properties>
   </object>
@@ -105,6 +109,8 @@
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="route_4_fisher"/>
+    <property name="sight" type="int" value="5"/>
+    <property name="trainer" value="route_4_fisher"/>
     <property name="sprite" value="assets/sprites/npcs/firered/fisher.png"/>
    </properties>
   </object>
@@ -112,6 +118,8 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="route_4_swimmer_3"/>
+    <property name="sight" type="int" value="5"/>
+    <property name="trainer" value="route_4_swimmer_3"/>
     <property name="sprite" value="assets/sprites/npcs/firered/swimmer.png"/>
    </properties>
   </object>

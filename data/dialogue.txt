@@ -53,6 +53,13 @@ Velkommen til Pokémon-senteret!
 Her helbreder vi Pokémonene dine helt gratis.
 Vil du at vi skal helbrede Pokémonene dine?
 
+[mart_welcome]
+# used by the mart_shop script in data/scripts.txt
+Velkommen til Pokémarten! Hva kan jeg hjelpe deg med?
+
+[mart_bye]
+Takk for handelen! Velkommen tilbake!
+
 [nurse_take]
 Ok, jeg tar Pokémonene dine et øyeblikk.
 
@@ -204,7 +211,8 @@ Husk: hver gang du går foran en Pokémon-trener, utfordrer de deg til kamp!
 Dersom du ikke vil slåss, må du nok unngå dem. Men iblant er det lurt å ta imot utfordringen, slik at Pokémonen din blir sterkere!
 
 [route_1_youngster]
-Hehehe, jeg har fanget mange insekt-Pokémon, og jeg skal bruke dem til å knuse dine Pokémon!
+Ser du de små kantene i gresset? Det er avsatser!
+Du kan hoppe ned fra en avsats, men du kommer deg ikke opp igjen samme vei. Det er en fin snarvei når du skal tilbake til byen!
 
 # ---------- By 1 ----------
 
@@ -252,7 +260,7 @@ Visste du at et angrep gjør ekstra mye skade når det har samme type som Pokém
 Vann-angrep er supereffektive mot ild-Pokémon. Lær deg typene, så vinner du flere kamper!
 
 [by_1_boy]
-En forgiftet Pokémon mister liv hver runde i kamp. Kjøp Antidote i Pokémarten, så er du trygg!
+En forgiftet Pokémon mister liv hver runde i kamp. Hvil deg på Pokémon-senteret, så blir den frisk igjen!
 
 [pokemon_center_by_1_nurse]
 > script nurse_heal
@@ -261,8 +269,7 @@ En forgiftet Pokémon mister liv hver runde i kamp. Kjøp Antidote i Pokémarten
 Pokémon-senteret er det hvite huset med rødt tak. Det finnes ett i nesten hver by!
 
 [mart_by_1_clerk]
-Velkommen til Pokémarten!
-Vi selger Potion, Antidote og Pokéballer.
+> script mart_shop
 
 [mart_by_1_customer]
 Jeg kjøper alltid noen ekstra Potions. Man vet aldri hva som venter i det høye gresset!
@@ -309,19 +316,22 @@ Vil du ha en matpakke? Nei? Da spiser jeg den selv.
 
 [jens]
 ? has_guitar
-Jens: Gitaren min! Du fant den! Tusen, tusen takk!
+Jens: Gitaren min! Du fant den! Og du slo ranerne?! Tusen, tusen takk!
+Jens: Nå tør jeg endelig å gå ut igjen.
 Jens: Vet du hva? Behold den du. Jeg merker at du har musikalsk talent, og du kommer til å gjøre mer godt med den enn meg.
 ? has_pokeflute
+Jens: Å! Det er deg... Jeg trodde det var ranerne som kom tilbake!
 Jens: Har du prøvd Pokéfløyta ennå? Spill på den for Snorlaxen i byen, så våkner den nok!
-Jens: Og husk: raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
+Jens: Og vær forsiktig i gymmen i neste by. Ranerne er farlige!
 ?
 > set met_jens
-Jens: Å, hei! Velkommen inn. Ikke se på rotet, er du snill.
-Jens: Jeg er gymlederen i byen ved siden av. Noen brøt seg inn i gymmen og ranet den!
-Jens: Jeg dro hjem for å tenke ut hva jeg skal gjøre. Vil du virkelig hjelpe meg? Tusen takk!
-Jens: Favorittgitaren min ble stjålet! Hvis du finner tyven, får du beholde den.
-Jens: Jeg kan merke at du har musikalsk talent, vet du.
-Jens: Jeg tror raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
+Jens: Hæ?! Hvem der?! Å... puh. Det er bare deg. Du skremte vettet av meg!
+Jens: Unnskyld rotet. Jeg har ikke turt å gå ut siden det skjedde...
+Jens: Jeg er gymlederen i byen ved siden av. Noen brøt seg inn i gymmen og ranet den! De var så mange, og de var så slemme...
+Jens: Jeg løp hjem og låste døra. Jeg skjelver fortsatt!
+Jens: De tok favorittgitaren min! Den betyr alt for meg...
+Jens: Vil du virkelig hjelpe meg? Å, tusen takk! Men vær forsiktig, er du snill!
+Jens: Jeg tror ranerne gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
 
 [snorlax_flute]
 # used by the snorlax_wake script in data/scripts.txt
@@ -329,21 +339,24 @@ Marte spilte på Pokéfløyta!
 Snorlax våknet! Den ser sur ut!
 
 [snorlax_leaves]
+? caught_snorlax
+Veien nordover er åpen!
+?
 Snorlax gned seg i øynene og ruslet av gårde.
 Veien nordover er åpen!
 
 [jens_gift_shout]
 # used by the jens_gift script in data/scripts.txt
-Jens: Vent, Marte! Vent litt!
+Jens: V-vent, Marte! Ikke gå fra meg!
 
 [jens_gift_talk]
-Jens: Puh... Jeg glemte å gi deg noe!
+Jens: Puh... Jeg turte nesten ikke å gå ut døra... Men jeg glemte å gi deg noe!
 Jens: Det ligger visst en Snorlax og sover midt i veien i byen ved siden av. Uten å vekke den kommer du deg ikke videre.
 Jens: Ta denne Pokéfløyta. Når du spiller på den, våkner selv den søvnigste Pokémon!
 Marte fikk en Pokéfløyte!
 Jens: Og ta med deg noen Pokéballer også.
 Marte fikk 10 Pokéballer!
-Jens: De kan komme godt med. Lykke til, Marte!
+Jens: De kan komme godt med. Lykke til, Marte! Jeg... jeg venter her inne.
 
 # ---------- Route 2 ----------
 
@@ -383,7 +396,7 @@ Jeg har fortsatt en hel boks full av insekt-Pokémon. Du får se dem en annen ga
 ? !beat_skogen_bug_catcher_4
 Noen insekt-Pokémon kan forgifte deg. Vil du prøve?
 ?
-Noen insekt-Pokémon kan forgifte deg. Ha med Antidote!
+Noen insekt-Pokémon kan forgifte deg. Ha med deg noen Potions!
 
 [skogen_bug_catcher_5]
 ? !beat_skogen_bug_catcher_5
@@ -426,8 +439,7 @@ Hvis Pokémonen din har lite liv igjen, kan det lønne seg å bytte den ut før 
 Jeg tar alltid en pause her før jeg drar videre. Det er så fredelig!
 
 [mart_by_2_clerk]
-Velkommen til Pokémarten!
-Vi selger Potion, Antidote og Pokéballer.
+> script mart_shop
 
 [mart_by_2_customer]
 Pokéballer er billige her! Jeg kjøper ti om gangen.
@@ -563,10 +575,16 @@ Fortsett bare rett fram, så kommer du ut på andre siden til slutt!
 
 # ---------- Utgang gruve ----------
 
-[utgang_gruve_hiker]
-Velkommen ut i dagslyset! Kom du gjennom hele grotta?
+[utgang_gruve_hiker_1]
+? !beat_utgang_gruve_hiker_1
+Velkommen ut i dagslyset! Kom du gjennom hele grotta? Da må du være sterk. La oss se!
+?
+Pokémonene mine er harde som stein, men du var hardere. Lykke til videre!
 
-[utgang_gruve_pokemaniac]
+[utgang_gruve_pokemaniac_1]
+? !beat_utgang_gruve_pokemaniac_1
+Jeg samler på sjeldne Pokémon! Vil du se samlingen min? Den er best i kamp!
+?
 Jeg samler på sjeldne Pokémon! Har du sett noen spesielle i det siste?
 
 [pokemon_center_utgang_gruve_nurse]
@@ -578,20 +596,35 @@ Det er så godt å komme seg ut av grotta. Pokémonene mine trengte virkelig en 
 # ---------- Route 4 ----------
 
 [route_4_swimmer_1]
-Vannet er perfekt i dag! Hopp uti!
+? !beat_route_4_swimmer_1
+Pass deg for vann-Pokémon! Mine er de sterkeste her!
+?
+Pass deg for vann-Pokémon! De dukker opp når du minst venter det.
 
 [route_4_swimmer_2]
-Jeg har svømt helt fra den andre siden av broen!
+? !beat_route_4_swimmer_2
+Jeg har svømt helt fra den andre siden av broen! Jeg er klar for kamp!
+?
+Jeg trenger visst litt mer trening, både i vannet og i kamp.
 
 [route_4_fisher]
+? !beat_route_4_fisher
+Endelig napp! Å, det var bare deg... Vel, da tar vi en kamp!
+?
 Jeg har ikke fått napp på hele dagen... Men det gjør ingenting. Jeg liker å sitte her.
 
 [route_4_swimmer_3]
-Pass deg for vann-Pokémon! De dukker opp når du minst venter det.
+? !beat_route_4_swimmer_3
+Vannet er perfekt i dag! Men først en kamp!
+?
+Vannet er perfekt i dag! Hopp uti!
 
 # ---------- Gullskogen ----------
 
 [gullskogen_girl]
+? !beat_gullskogen_girl
+Denne skogen gjør Pokémonene mine sterke! Vil du se?
+?
 Denne skogen er så vakker! Det føles nesten magisk her inne.
 
 [gullskogen_key_ball]
@@ -600,4 +633,27 @@ Det ligger en Pokéball her... Det er en nøkkel inni den!
 Marte fant nøkkelen til gymmen i By 2!
 
 [gullskogen_hiker]
+? !beat_gullskogen_hiker
+Jeg har vandret i mange skoger! Nå skal du få kjenne styrken min!
+?
 Jeg har vandret i mange skoger, men ingen som denne.
+
+# ---------- Gruve trainers ----------
+
+[gruve_worker_1]
+? !beat_gruve_worker_1
+Hei! Ingen kommer seg forbi meg uten å kjempe!
+?
+Pass deg for steinras lenger inne i gruven.
+
+[gruve_blackbelt_1]
+? !beat_gruve_blackbelt_1
+Jeg trener i mørket for å bli sterkere! Kjemp mot meg!
+?
+Du er sterk! Jeg må trene enda hardere.
+
+[gruve_hiker_1]
+? !beat_gruve_hiker_1
+Jeg har gått i denne gruven i årevis! Pokémonene mine er harde som stein!
+?
+Utgangen er like her borte. Lykke til der ute!

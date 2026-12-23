@@ -89,6 +89,8 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="gullskogen_girl"/>
+    <property name="sight" type="int" value="5"/>
+    <property name="trainer" value="gullskogen_girl"/>
     <property name="sprite" value="assets/sprites/npcs/firered/girl.png"/>
    </properties>
   </object>
@@ -96,6 +98,8 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="gullskogen_hiker"/>
+    <property name="sight" type="int" value="5"/>
+    <property name="trainer" value="gullskogen_hiker"/>
     <property name="sprite" value="assets/sprites/npcs/firered/hiker.png"/>
    </properties>
   </object>

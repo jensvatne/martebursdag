@@ -44,7 +44,7 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="gym_by_2_sigrid"/>
-    <property name="sight" type="int" value="4"/>
+    <property name="sight" type="int" value="5"/>
     <property name="trainer" value="gym_by_2_sigrid"/>
     <property name="sprite" value="assets/sprites/npcs/firered/lass.png"/>
    </properties>

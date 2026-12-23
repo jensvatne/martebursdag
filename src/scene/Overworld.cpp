@@ -3,13 +3,16 @@
 #include "scene/DialogueScene.h" //claude: dialogue
 #include "scene/NamingScene.h" //claude: naming
 #include "battlescene/BattleScene.h" //claude: battle scene
+#include "battlescene/BattleTransition.h" //claude: battle transition
 #include "pokemon/PokemonFactory.h" //claude: give pokemon
 #include "scene/StartMenuScene.h" //claude: start menu
+#include "scene/MartScene.h" //claude: mart
 #include <utility>
 #include <iostream>
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
 #include <cstdlib> //claude: scripts (std::abs)
 #include <cmath> //claude: ledges (std::round)
+#include <cctype> //claude: snorlax caught (std::tolower)
 //claude solution for fade to black
 #include <algorithm>
 #include <cstdint>
@@ -28,6 +31,7 @@ Overworld::Overworld(GameFlags& flags, Party& party, Inventory& inventory, const
     m_player{start_tile, start_facing, 16, m_player_texture} //claude: intro (uses the start tile and facing)
 {
     m_tilemap.loadFromFile(filepath);
+    m_map_path = filepath; //claude: respawn point
     spawnNpcs();
     updateCamera();
 }
@@ -276,7 +280,7 @@ SceneTransition Overworld::update(sf::Time dt) {
     if (start_battle) {
         std::unique_ptr<BattleScene> battle = makeTestBattle(m_party); //claude: party
         if (battle) battle->setInventory(&m_inventory); //claude: catching
-        if (battle) return {SceneAction::Push, std::move(battle)}; //claude: party (nullptr: nobody can fight)
+        if (battle) return {SceneAction::Push, std::make_unique<BattleTransitionScene>(std::move(battle))}; //claude: party (nullptr: nobody can fight) //claude: battle transition
     }
     //claude: battle scene done
 
@@ -308,7 +312,7 @@ SceneTransition Overworld::update(sf::Time dt) {
             auto battle = std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead), std::vector<Pokemon>{wild}, "", //claude: wild whiteout (the constructor that takes on_end; "" = wild)
                 [this](bool won) { if (!won) m_wild_lost = true; }); //claude: wild whiteout
             battle->setInventory(&m_inventory);
-            return {SceneAction::Push, std::move(battle)};
+            return {SceneAction::Push, std::make_unique<BattleTransitionScene>(std::move(battle))}; //claude: battle transition
             //claude: catching done
         }
     }
@@ -318,7 +322,7 @@ SceneTransition Overworld::update(sf::Time dt) {
     if (m_pending_battle) {
         setRunning(false);
         if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get())) battle->setInventory(&m_inventory); //claude: catching
-        return {SceneAction::Push, std::move(m_pending_battle)};
+        return {SceneAction::Push, std::make_unique<BattleTransitionScene>(std::move(m_pending_battle))}; //claude: battle transition
     }
     //claude: trainers done
 
@@ -327,7 +331,7 @@ SceneTransition Overworld::update(sf::Time dt) {
         m_open_start_menu = false;
         if (!m_script && !m_pending_dialogue && m_fade_phase == FadePhase::None && !m_player.isMoving()) {
             setRunning(false);
-            return {SceneAction::Push, std::make_unique<StartMenuScene>(m_party)};
+            return {SceneAction::Push, std::make_unique<StartMenuScene>(m_party, m_inventory)}; //claude: bag (start menu gets the inventory)
         }
     }
     //claude: start menu done
@@ -352,6 +356,14 @@ SceneTransition Overworld::update(sf::Time dt) {
         if (index < m_party.size()) return {SceneAction::Push, std::make_unique<NamingScene>(m_party.get(index))};
     }
     //claude: naming done
+    //claude: mart (a "mart" command: open the buy screen)
+    if (m_pending_mart) {
+        m_pending_mart = false;
+        m_mart_open = true;
+        return {SceneAction::Push, std::make_unique<MartScene>(m_inventory, std::vector<std::string>{pokeball_item, potion_item})};
+    }
+    m_mart_open = false; // updating again: the buy screen has closed
+    //claude: mart done
     refreshNpcs(); // flags may have changed (dialogue, script) //claude: npc conditions
     updateHeldDirections(); // every frame, so presses during a step are tracked in order
     if (m_script) updateScript(dt); //claude: scripts
@@ -402,6 +414,7 @@ SceneTransition Overworld::update(sf::Time dt) {
         checkForEncounter(); // after warps/triggers, which win
     }
     //claude: encounters done
+    else if (!m_player.isMoving()) updateTrainerLooks(dt); //claude: trainers look around
     //claude: running
     // a run ends when the step is over and the next frame won't start another run step
     // (Shift or the direction let go, a turn coming, or a warp/trigger/script/outfit change taking over)
@@ -631,6 +644,30 @@ void Overworld::checkForTrainers() {
     }
 }
 
+//claude: trainers look around
+// unbeaten trainers turn to a random direction every 1-2.5 s; if that turn puts the player in sight, they are spotted
+void Overworld::updateTrainerLooks(sf::Time dt) {
+    if (m_script || m_fade_phase != FadePhase::None || m_pending_dialogue || m_pending_warp) return;
+
+    bool turned = false;
+    for (auto& npc : m_npcs) {
+        const NpcSpawn* spawn = findSpawn(npc.id);
+        if (spawn == nullptr || spawn->sight <= 0 || !canChallenge(*spawn) || npc.actor.isMoving()) continue;
+
+        npc.look_timer -= dt.asSeconds();
+        if (npc.look_timer > 0.f) continue;
+        npc.look_timer = std::uniform_real_distribution<float>(1.f, 2.5f)(m_random);
+
+        const direction dirs[] = {UP, DOWN, LEFT, RIGHT};
+        direction next = dirs[std::uniform_int_distribution<int>(0, 3)(m_random)];
+        if (next == npc.actor.getFacing()) next = dirs[std::uniform_int_distribution<int>(0, 3)(m_random)];
+        npc.actor.setFacing(next);
+        turned = true;
+    }
+    if (turned) checkForTrainers();
+}
+//claude: trainers look around done
+
 // the trainer's challenge as a script: ["!", walk up,] say its lines, battle
 void Overworld::startTrainerScript(const std::string& npc_id, const std::string& trainer_id, bool spotted) {
     m_trainer_script.clear();
@@ -652,7 +689,7 @@ void Overworld::startTrainerScript(const std::string& npc_id, const std::string&
 // a step just ended: in tall grass, maybe a wild Pokémon jumps out (the battle starts on the next update)
 void Overworld::checkForEncounter() {
     if (m_script || m_fade_phase != FadePhase::None || m_pending_dialogue || m_pending_warp) return; // something else took over this step
-    if (!m_tilemap.isGrass(m_player.getPosition())) return;
+    if (!m_tilemap.isGrass(m_player.getPosition()) && !m_tilemap.isCave()) return; //claude: cave encounters (caves: every step)
     if (m_party.firstAbleIndex() < 0) return; // nobody who can fight (or no Pokémon yet)
 
     const auto table = m_encounters.find(m_tilemap.getEncounterTable());
@@ -676,6 +713,7 @@ void Overworld::performWarp() {
         return; // fade back in on the old map //claude: fade to black (comment only)
     }
     m_tilemap = std::move(new_map);
+    m_map_path = warp.target_map; //claude: respawn point
     spawnNpcs();
     if (m_biking && m_tilemap.isIndoor()) setBike(false); //claude: bike (no biking indoors)
 
@@ -981,6 +1019,24 @@ void Overworld::startCommand(const ScriptCommand& command) {
         m_party.healAll();
     }
     //claude: heal done
+    //claude: respawn point
+    else if (verb == "set_respawn") {
+        // set_respawn: losing a battle from now on brings Marte back here (where she stands, facing the way she faces)
+        Warp here;
+        here.target_map = m_map_path;
+        here.target_tile = m_player.getPosition();
+        here.facing = m_player.getFacing();
+        m_respawn = here;
+    }
+    //claude: mart
+    else if (verb == "mart") {
+        m_pending_mart = true;
+    }
+    //claude: mart done
+    else if (verb == "clear_respawn") {
+        m_respawn.reset();
+    }
+    //claude: respawn point done
     //claude: starter selection
     else if (verb == "ask") {
         // ask <dialogue_id> <yes_script> <no_script>: the dialogue's last page is a JA/NEI question,
@@ -1052,6 +1108,12 @@ void Overworld::startCommand(const ScriptCommand& command) {
         m_battle_fled = false;
         if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get())) battle->setOnRun([this] { m_battle_fled = true; });
         //claude: run from script battles done
+        //claude: snorlax caught (sets caught_<species, lowercase>, so later dialogue can tell a catch from a win)
+        std::string caught_flag = "caught_" + args[0];
+        for (char& c : caught_flag) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get()))
+            battle->setOnCaught([this, caught_flag] { m_flags.set(caught_flag); });
+        //claude: snorlax caught done
     }
     //claude: wild battle command done
     else {
@@ -1066,6 +1128,7 @@ bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
         // the dialogue scene was pushed and has closed again (Overworld only updates while it's on top)
         return !m_pending_dialogue;
     }
+    if (verb == "mart") return !m_pending_mart && !m_mart_open; //claude: mart (pushed, and closed again once Overworld updates)
     if (verb == "name_pokemon") return !m_pending_naming; //claude: naming (pushed, and closed again once Overworld updates)
     //claude: starter selection
     if (verb == "ask") {
@@ -1142,6 +1205,15 @@ bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
 // a battle was lost: like Fire Red, the party is healed and Marte goes home (to mom) once the text closes
 void Overworld::whiteOut() {
     m_party.healAll();
+    //claude: respawn point (the last Pokémon Center if Marte has healed at one, else home)
+    if (m_respawn) {
+        m_pending_dialogue = std::vector<std::string>{
+            "Marte har ingen Pokémon som kan kjempe!",
+            "Marte skyndte seg til Pokémon-senteret..."};
+        m_warp_after_dialogue = *m_respawn;
+        return;
+    }
+    //claude: respawn point done
     m_pending_dialogue = std::vector<std::string>{
         "Marte har ingen Pokémon som kan kjempe!",
         "Marte skyndte seg hjem..."};

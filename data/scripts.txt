@@ -28,6 +28,9 @@
 #   ask <dialogue_id> <yes> <no>        show a dialogue whose last page is a JA/NEI question, then go on with the
 #                                       script <yes> or <no> ("-" = carry on with this script's next command)
 #   heal                                heal the whole party: full HP and PP, status cleared
+#   set_respawn                         losing a battle from now on brings Marte back to where she stands (nurses)
+#   mart                                open the Pokémart's buy screen (Pokéballs and Potions); waits until it closes
+#   clear_respawn                       losing a battle sends Marte home again (mom)
 #
 # A dialogue version in data/dialogue.txt can also start a script with "> script <id>" (e.g. talking to a Pokéball).
 
@@ -142,6 +145,7 @@ set has_guitar
 say mom_heal_rest
 wait 0.5
 heal
+clear_respawn
 say mom_heal_done
 
 # Every Pokémon Center nurse runs this ("> script nurse_heal" in data/dialogue.txt), Fire Red's flow.
@@ -153,8 +157,17 @@ ask nurse_welcome nurse_heal_yes nurse_heal_no
 say nurse_take
 wait 1
 heal
+set_respawn
 say nurse_done
 say nurse_bye
 
 [nurse_heal_no]
 say nurse_bye
+
+# ---------- Pokémart ----------
+# Every Mart clerk runs this ("> script mart_shop" in data/dialogue.txt).
+
+[mart_shop]
+say mart_welcome
+mart
+say mart_bye

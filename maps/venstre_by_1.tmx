@@ -102,7 +102,7 @@
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="venstre_by_1_picnicker"/>
-    <property name="sight" type="int" value="4"/>
+    <property name="sight" type="int" value="5"/>
     <property name="trainer" value="venstre_by_1_picnicker"/>
     <property name="sprite" value="assets/sprites/npcs/firered/picnicker.png"/>
    </properties>

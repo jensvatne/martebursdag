@@ -145,7 +145,7 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="skogen_bug_catcher_1"/>
-    <property name="sight" type="int" value="4"/>
+    <property name="sight" type="int" value="5"/>
     <property name="trainer" value="skogen_bug_catcher_1"/>
     <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
@@ -154,7 +154,7 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="skogen_bug_catcher_2"/>
-    <property name="sight" type="int" value="4"/>
+    <property name="sight" type="int" value="5"/>
     <property name="trainer" value="skogen_bug_catcher_2"/>
     <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
@@ -163,7 +163,7 @@
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="skogen_bug_catcher_3"/>
-    <property name="sight" type="int" value="4"/>
+    <property name="sight" type="int" value="5"/>
     <property name="trainer" value="skogen_bug_catcher_3"/>
     <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
@@ -172,7 +172,7 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="skogen_bug_catcher_4"/>
-    <property name="sight" type="int" value="4"/>
+    <property name="sight" type="int" value="5"/>
     <property name="trainer" value="skogen_bug_catcher_4"/>
     <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
@@ -181,7 +181,7 @@
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="skogen_bug_catcher_5"/>
-    <property name="sight" type="int" value="4"/>
+    <property name="sight" type="int" value="5"/>
     <property name="trainer" value="skogen_bug_catcher_5"/>
     <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>

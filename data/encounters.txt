@@ -7,68 +7,100 @@
 # Lines starting with '#' are comments. Species, levels and rates are Fire Red's (FireRed version)
 # for the place each map was made from; weights are the summed slot chances (out of 100).
 
-# Fire Red: Route 1
+# Tables rewritten 2026-12-23 for more variety: each map has mostly its own species and one or two rare ones.
+
+# Fire Red's Route 1 plus some
 [route_1]
 rate = 12
-Pidgey, 2, 5, 50
-Rattata, 2, 4, 50
+Pidgey, 2, 5, 25
+Rattata, 2, 5, 25
+Nidoran♀, 3, 5, 12
+Nidoran♂, 3, 5, 12
+Meowth, 3, 5, 10
+Oddish, 3, 5, 10
+Eevee, 4, 5, 3
 
-# Fire Red: Route 2
 [route_2]
 rate = 12
-Rattata, 2, 5, 45
-Pidgey, 2, 5, 45
-Caterpie, 4, 5, 5
-Weedle, 4, 5, 5
+Spearow, 3, 6, 25
+Ekans, 3, 6, 20
+Caterpie, 3, 5, 15
+Weedle, 3, 5, 15
+Bellsprout, 4, 6, 12
+Sandshrew, 4, 6, 8
+Vulpix, 5, 6, 3
 
-# Fire Red: Viridian Forest
 [skogen]
 rate = 8
-Caterpie, 3, 5, 40
-Weedle, 3, 5, 40
-Kakuna, 4, 6, 10
-Metapod, 5, 5, 5
-Pikachu, 3, 5, 5
+Caterpie, 3, 6, 20
+Weedle, 3, 6, 20
+Metapod, 5, 7, 10
+Kakuna, 5, 7, 10
+Paras, 5, 8, 12
+Venonat, 5, 8, 10
+Pikachu, 4, 7, 5
+Butterfree, 10, 10, 2
+Beedrill, 10, 10, 2
 
-# Fire Red: Route 3
 [route_3]
 rate = 12
-Spearow, 6, 8, 35
-Pidgey, 6, 7, 30
-Nidoran♂, 6, 7, 14
-Mankey, 7, 7, 10
-Jigglypuff, 3, 7, 10
-Nidoran♀, 6, 6, 1
+Mankey, 7, 10, 20
+Jigglypuff, 7, 10, 15
+Doduo, 7, 10, 15
+Machop, 7, 10, 15
+Zubat, 7, 9, 10
+Growlithe, 8, 10, 7
+Clefairy, 8, 10, 5
+Farfetch'd, 9, 10, 3
 
-# Fire Red: Route 10
 [utgang_gruve]
 rate = 12
-Voltorb, 14, 17, 40
-Spearow, 13, 17, 35
-Ekans, 11, 17, 25
+Voltorb, 18, 21, 20
+Magnemite, 18, 21, 20
+Ponyta, 18, 21, 15
+Ekans, 17, 20, 12
+Spearow, 17, 19, 10
+Raticate, 20, 21, 10
+Electabuzz, 20, 21, 3
 
-# Fire Red: Bond Bridge
+# cave: every step, lower rate; only Ground and Rock Pokémon
+[gruve]
+rate = 6
+Diglett, 15, 19, 35
+Geodude, 15, 19, 30
+Sandshrew, 16, 19, 12
+Onix, 17, 19, 10
+Cubone, 16, 19, 8
+Rhyhorn, 17, 20, 5
+Dugtrio, 20, 20, 3
+
 [route_4]
 rate = 12
-Pidgey, 29, 32, 30
-Oddish, 31, 31, 20
-Pidgeotto, 34, 40, 15
-Gloom, 36, 36, 10
-Meowth, 31, 31, 10
-Venonat, 34, 34, 5
-Psyduck, 31, 31, 5
-Persian, 37, 40, 5
+Psyduck, 23, 27, 15
+Poliwag, 23, 26, 12
+Tentacool, 23, 27, 12
+Meowth, 23, 26, 10
+Krabby, 23, 27, 10
+Slowpoke, 24, 27, 8
+Seel, 24, 27, 6
+Horsea, 24, 27, 6
+Staryu, 25, 28, 5
+Poliwhirl, 26, 29, 5
+Lapras, 29, 29, 1
 
-# Fire Red: Berry Forest
 [gullskogen]
 rate = 12
-Pidgeotto, 37, 37, 20
-Gloom, 35, 35, 20
-Pidgey, 32, 32, 10
-Oddish, 30, 30, 10
-Venonat, 34, 34, 10
-Drowzee, 34, 34, 10
-Exeggcute, 35, 35, 5
-Psyduck, 31, 31, 5
-Venomoth, 37, 40, 5
-Hypno, 37, 40, 5
+Gloom, 27, 31, 15
+Exeggcute, 27, 31, 12
+Parasect, 27, 31, 10
+Venonat, 27, 30, 10
+Drowzee, 27, 31, 10
+Weepinbell, 27, 31, 10
+Tangela, 28, 31, 8
+Pidgeotto, 28, 31, 5
+Nidorino, 28, 31, 5
+Nidorina, 28, 31, 5
+Venomoth, 31, 33, 5
+Hypno, 31, 33, 3
+Scyther, 30, 33, 3
+Pinsir, 30, 33, 3

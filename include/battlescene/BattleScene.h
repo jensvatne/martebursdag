@@ -38,6 +38,10 @@ class BattleScene : public IScene {
         // called instead of on_end when the battle ends with nobody winning: you ran away, or Teleport/Roar/Whirlwind
         void setOnRun(std::function<void()> on_run) { m_on_run = std::move(on_run); }
         //claude: run from script battles done
+        //claude: snorlax caught
+        // called just before on_end(true) when the wild Pokémon was caught
+        void setOnCaught(std::function<void()> on_caught) { m_on_caught = std::move(on_caught); }
+        //claude: snorlax caught done
         //claude: catching done
 
     private:
@@ -80,6 +84,7 @@ class BattleScene : public IScene {
         std::vector<std::string> bagItems() const;  // items with a count that can be used in battle (for now only Pokéballs)
         void openBag();
         void throwBall();                           // uses one Pokéball on the wild Pokémon
+        void usePotion(); //claude: potion (heal 20 HP, then the enemy's free turn)
         void finishThrow();                         // the ball animation is over: caught, or it broke free and the enemy acts
         bool updateBall(float dt);                  // runs the ball animation; true while it holds up the messages
         void drawBall(sf::RenderTarget& target) const;
@@ -112,6 +117,7 @@ class BattleScene : public IScene {
         sf::Texture m_pokemon_back_texture;
 
         Phase m_phase = Phase::Messages;
+        float m_fade_in_timer = 0.f; // the battle fades in from black after the transition //claude: battle transition
         std::deque<BattleMessage> m_queue;          // messages not shown yet
         int m_cursor = 0;                           // move menu: 0 1 / 2 3
         //claude: action menu
@@ -133,6 +139,7 @@ class BattleScene : public IScene {
         std::string m_trainer_name;                 // empty = a wild battle
         std::function<void(bool)> m_on_end;
         std::function<void()> m_on_run; //claude: run from script battles
+        std::function<void()> m_on_caught; //claude: snorlax caught
         //claude: trainers done
 
         //claude: run away

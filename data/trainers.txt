@@ -90,16 +90,87 @@ Pidgey, 7
 
 [gym_by_2_sigrid]
 name = Raner Sigrid
-Zubat, 14
-Ekans, 15
+Golbat, 33
+Arbok, 34
+Ekans, 33
 
 [gym_by_2_marie]
 name = Raner Marie
-Rattata, 14
-Koffing, 15
+Raticate, 33
+Weezing, 34
+Grimer, 33
 
 [gym_by_2_lise_lotte]
 name = Ranersjef Lise Lotte
-Koffing, 16
-Raticate, 17
-Arbok, 18
+Persian, 37
+Golbat, 37
+Nidoking, 38
+Gengar, 39
+Weezing, 40
+
+[utgang_gruve_hiker_1]
+name = Fjellvandrer Kåre
+Geodude, 20
+Machop, 21
+Onix, 22
+
+[utgang_gruve_pokemaniac_1]
+name = Pokémaniak Viktor
+Cubone, 21
+Slowpoke, 22
+Rhyhorn, 23
+
+# ---------- Gruve (levels 14-20, between Route 3 and Utgang gruve) ----------
+
+[gruve_worker_1]
+name = Arbeider Trond
+Geodude, 14
+Diglett, 15
+
+[gruve_blackbelt_1]
+name = Karatemester Bjørn
+Machop, 16
+Mankey, 17
+Geodude, 17
+
+[gruve_hiker_1]
+name = Fjellvandrer Sverre
+Onix, 18
+Rhyhorn, 19
+Dugtrio, 20
+
+# ---------- Route 4 and Gullskogen (levels 24-32, 2026-12-23) ----------
+
+[route_4_swimmer_3]
+name = Svømmer Mia
+Tentacool, 24
+Horsea, 24
+
+[route_4_fisher]
+name = Fisker Arne
+Poliwag, 25
+Goldeen, 25
+Krabby, 26
+
+[route_4_swimmer_2]
+name = Svømmer Jonas
+Seel, 26
+Staryu, 26
+Psyduck, 27
+
+[route_4_swimmer_1]
+name = Svømmer Hanne
+Poliwhirl, 27
+Tentacruel, 28
+
+[gullskogen_girl]
+name = Jente Sofie
+Weepinbell, 29
+Gloom, 29
+Butterfree, 30
+
+[gullskogen_hiker]
+name = Fjellvandrer Gunnar
+Graveler, 30
+Machoke, 31
+Sandslash, 32

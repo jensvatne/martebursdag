@@ -1,5 +1,6 @@
 //claude: party screen
 #include "scene/PartyScene.h"
+#include "scene/SummaryScene.h" //claude: summary
 #include "ui/MenuBox.h"
 #include "ui/PokemonPreview.h"
 #include "ui/TextBox.h"
@@ -20,8 +21,8 @@ namespace {
     const sf::Vector2f cancel_size{62.f, 22.f};
     const sf::Vector2f text_box_position{1.f, 128.f};
     const sf::Vector2f text_box_size{170.f, 31.f};
-    const sf::Vector2f submenu_position{172.f, 114.f};
-    const sf::Vector2f submenu_size{66.f, 44.f};
+    const sf::Vector2f submenu_position{164.f, 98.f}; //claude: summary
+    const sf::Vector2f submenu_size{74.f, 60.f}; //claude: summary
     constexpr float bar_width = 48.f;
     constexpr float icon_scale = 0.5f;  // the 64x64 front sprite as a 32x32 icon
 
@@ -47,7 +48,7 @@ namespace {
     const sf::Color hp_empty{80, 104, 88};
     const sf::Color hp_frame{40, 48, 48};
 
-    const std::vector<std::string> submenu_options{"BYTT", "AVBRYT"};
+    const std::vector<std::string> submenu_options{"SE INFO", "BYTT", "AVBRYT"}; //claude: summary
 
     sf::String utf8(const std::string& text) {
         return sf::String::fromUtf8(text.begin(), text.end());
@@ -148,7 +149,11 @@ void PartyScene::moveCursor(sf::Keyboard::Key key) {
 
 void PartyScene::pressA() {
     if (m_state == State::Submenu) {
-        if (submenu_options[static_cast<std::size_t>(m_submenu_cursor)] == "BYTT") {
+        const std::string& option = submenu_options[static_cast<std::size_t>(m_submenu_cursor)]; //claude: summary
+        if (option == "SE INFO") { //claude: summary
+            m_open_summary = true; //claude: summary
+            m_state = State::Browse; //claude: summary
+        } else if (option == "BYTT") { //claude: summary
             m_state = State::Swap;
             m_swap_from = m_cursor;
         } else {
@@ -203,6 +208,12 @@ void PartyScene::close(int picked) {
 
 SceneTransition PartyScene::update(sf::Time) {
     if (m_closing) return {SceneAction::Pop, nullptr};
+    //claude: summary
+    if (m_open_summary) {
+        m_open_summary = false;
+        return {SceneAction::Push, std::make_unique<SummaryScene>(m_party, m_cursor)};
+    }
+    //claude: summary done
     return {SceneAction::None, nullptr};
 }
 

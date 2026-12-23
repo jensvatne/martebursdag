@@ -146,12 +146,14 @@ VENSTRE BY 1
 På veien bort til Jens står det et par trenere som utfordrer Marte til kamp.
 
 Når Marte kommer fram til huset til Jens og snakker med ham, sier han:
-Jens: Å, hei! Velkommen inn. Ikke se på rotet, er du snill.
-Jens: Jeg er gymlederen i byen ved siden av. Noen brøt seg inn i gymmen og ranet den!
-Jens: Jeg dro hjem for å tenke ut hva jeg skal gjøre. Vil du virkelig hjelpe meg? Tusen takk!
-Jens: Favorittgitaren min ble stjålet! Hvis du finner tyven, får du beholde den.
-Jens: Jeg kan merke at du har musikalsk talent, vet du.
-Jens: Jeg tror raneren gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
+Jens: Hæ?! Hvem der?! Å... puh. Det er bare deg. Du skremte vettet av meg!
+Jens: Unnskyld rotet. Jeg har ikke turt å gå ut siden det skjedde...
+Jens: Jeg er gymlederen i byen ved siden av. Noen brøt seg inn i gymmen og ranet den! De var så mange, og de var så slemme...
+Jens: Jeg løp hjem og låste døra. Jeg skjelver fortsatt!
+Jens: De tok favorittgitaren min! Den betyr alt for meg...
+Jens: Vil du virkelig hjelpe meg? Å, tusen takk! Men vær forsiktig, er du snill!
+Jens: Jeg tror ranerne gjemmer seg inne i gymmen i neste by. Det er huset med brunt tak.
+(Jens er redd og nervøs. Han sier ikke at Marte får gitaren; det kommer først på slutten.)
 
 Når Marte går ut av huset, kommer Jens løpende etter henne.
 Jens: Vent! Marte! Jeg glemte noe!

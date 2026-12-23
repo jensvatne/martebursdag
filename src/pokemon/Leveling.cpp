@@ -39,6 +39,7 @@ int expReward(const Pokemon& defeated, bool trainer_battle) {
 
     int exp = yield * defeated.getLevel() / 7;
     if (trainer_battle) exp = exp * 3 / 2;
+    exp = exp * 3 / 2; //claude: faster leveling (all EXP x1.5, user's choice 2026-12-23)
     return std::max(exp, 1);
 }
 

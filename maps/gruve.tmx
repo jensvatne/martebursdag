@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="85" height="80" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="4">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="85" height="80" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="7">
+ <properties>
+  <property name="cave" type="bool" value="true"/>
+  <property name="encounters" value="gruve"/>
+ </properties>
  <tileset firstgid="1" source="overworld_tiles.tsx"/>
  <layer id="1" name="Ground" width="85" height="80">
   <data encoding="csv">
@@ -111,6 +115,33 @@
     <property name="facing" value="down"/>
     <property name="id" value="gruve_hiker"/>
     <property name="sprite" value="assets/sprites/npcs/firered/hiker.png"/>
+   </properties>
+  </object>
+  <object id="4" name="gruve_worker_1" type="npc" x="416" y="336" width="16" height="16">
+   <properties>
+    <property name="facing" value="down"/>
+    <property name="id" value="gruve_worker_1"/>
+    <property name="sight" type="int" value="5"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/worker.png"/>
+    <property name="trainer" value="gruve_worker_1"/>
+   </properties>
+  </object>
+  <object id="5" name="gruve_blackbelt_1" type="npc" x="768" y="704" width="16" height="16">
+   <properties>
+    <property name="facing" value="up"/>
+    <property name="id" value="gruve_blackbelt_1"/>
+    <property name="sight" type="int" value="5"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/blackbelt.png"/>
+    <property name="trainer" value="gruve_blackbelt_1"/>
+   </properties>
+  </object>
+  <object id="6" name="gruve_hiker_1" type="npc" x="1136" y="848" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="id" value="gruve_hiker_1"/>
+    <property name="sight" type="int" value="5"/>
+    <property name="sprite" value="assets/sprites/npcs/firered/hiker.png"/>
+    <property name="trainer" value="gruve_hiker_1"/>
    </properties>
   </object>
  </objectgroup>

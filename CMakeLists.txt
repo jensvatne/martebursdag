@@ -44,6 +44,7 @@ add_executable(martebursdag
     src/world/Encounters.cpp # claude: encounters
     src/world/Trainers.cpp # claude: trainers
     src/battlescene/BattleScene.cpp # claude: battle scene
+    src/battlescene/BattleTransition.cpp # claude: battle transition
     src/pokemon/Species.cpp # claude: species data
     src/pokemon/Learnset.cpp # claude: learnsets
     src/pokemon/Evolution.cpp # claude: evolutions
@@ -51,6 +52,9 @@ add_executable(martebursdag
     src/scene/EvolutionScene.cpp # claude: evolutions
     src/ui/MenuBox.cpp # claude: party screen
     src/scene/PartyScene.cpp # claude: party screen
+    src/scene/MartScene.cpp # claude: mart
+    src/scene/BagScene.cpp # claude: bag
+    src/scene/SummaryScene.cpp # claude: summary
     src/scene/StartMenuScene.cpp # claude: start menu
     src/scene/MoveLearnScene.cpp # claude: forget move
 )

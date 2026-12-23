@@ -20,6 +20,7 @@ class TileMap {
         bool isGrass(sf::Vector2i tile) const;                  // tall grass (bool tile property "grass"); false outside the map
         const std::string& getEncounterTable() const;           // the map's "encounters" property, empty = no wild Pokémon
         //claude: encounters done
+        bool isCave() const { return m_cave; } //claude: cave encounters (map bool property "cave": wild Pokémon on every walkable tile)
         bool isIndoor() const; //claude: bike (the map uses the interiors tileset, or has map bool property "indoor"; no biking here)
         std::optional<direction> getLedge(sf::Vector2i tile) const; //claude: ledges (the jump direction of a ledge tile, empty = no ledge or outside the map)
         bool isCounter(sf::Vector2i tile) const; //claude: counters (bool tile property "counter": interact reaches across it to the NPC behind)
@@ -45,6 +46,7 @@ class TileMap {
         //claude: encounters
         std::vector<bool> m_grass;          // same layout as m_collision
         std::string m_encounterTable;
+        bool m_cave = false; //claude: cave encounters
         //claude: encounters done
         std::vector<std::optional<direction>> m_ledges; //claude: ledges (same layout as m_collision)
         std::vector<int> m_grassOverlays; //claude: grass overlay (same layout as m_collision; local id of the tile drawn over the feet, -1 = none)

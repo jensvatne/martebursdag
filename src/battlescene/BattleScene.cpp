@@ -266,6 +266,7 @@ void BattleScene::afterMessages() {
     //claude: catching (the wild Pokémon was caught: the battle ends, without EXP)
     if (m_caught) {
         saveToParty();
+        if (m_on_caught) m_on_caught(); //claude: snorlax caught
         if (m_on_end) m_on_end(true);
         m_leave = true;
         return;
@@ -301,6 +302,13 @@ void BattleScene::afterMessages() {
             const int winner = m_simulator.getWinner();
             if (winner == 1 && sendOutNextEnemy()) { m_end_queued = false; return; } //claude: trainers (the trainer has more Pokémon)
             if (winner == 1 && !m_trainer_name.empty()) queueText("Du beseiret " + m_trainer_name + "!"); //claude: trainers
+            //claude: money (prize for beating a trainer: 40 kr per level of their last Pokémon)
+            if (winner == 1 && !m_trainer_name.empty() && m_inventory) {
+                const int prize = 40 * m_enemy.getLevel();
+                m_inventory->addMoney(prize);
+                queueText("Marte fikk " + std::to_string(prize) + " kr for seieren!");
+            }
+            //claude: money done
             else if (winner == 1) queueText("Du vant kampen!"); //claude: trainers (added 'else')
             else if (winner == 2) queueText("Du tapte kampen...");
             else queueText("Begge Pokémonene besvimte!");
@@ -430,7 +438,7 @@ std::vector<std::string> BattleScene::bagItems() const {
     std::vector<std::string> items;
     if (!m_inventory) return items;
     // the only item that does something in battle yet; later: potions, other balls, ...
-    for (const std::string& item : {pokeball_item}) {
+    for (const std::string& item : {pokeball_item, potion_item}) { //claude: potion (added potion_item)
         if (m_inventory->count(item) > 0) items.push_back(item);
     }
     return items;
@@ -446,6 +454,25 @@ void BattleScene::openBag() {
     m_item_cursor = std::min(m_item_cursor, static_cast<int>(items.size()) - 1);
     m_phase = Phase::ChooseItem;
 }
+
+//claude: potion
+// a Potion heals your active Pokémon 20 HP; using it takes your turn, so the enemy gets a free one
+void BattleScene::usePotion() {
+    if (m_player.getCurrHP() >= m_player.getCalculatedStats().hp) {
+        queueText("Det vil ikke ha noen effekt.");
+        showNextMessage();
+        return;
+    }
+    m_inventory->remove(potion_item);
+    const int before = m_player.getCurrHP();
+    queueText("Marte brukte en Potion!");
+    m_player.healDamage(20);
+    queueText(m_player.getName() + " fikk tilbake " + std::to_string(m_player.getCurrHP() - before) + " HP!");
+    m_simulator.runEnemyOnlyTurn(pickEnemyMove());
+    queueMessages(m_simulator.takeBattleMessages());
+    showNextMessage();
+}
+//claude: potion done
 
 void BattleScene::throwBall() {
     // like Fire Red: a trainer's Pokémon can't be caught, and the ball isn't used up
@@ -791,9 +818,12 @@ void BattleScene::playTurn(int player_move) {
     showNextMessage();
 }
 
+constexpr float battle_fade_in = 0.3f; // seconds //claude: battle transition
+
 void BattleScene::handleEvent(const sf::Event& event) {
     const auto* key = event.getIf<sf::Event::KeyPressed>();
     if (!key) return;
+    if (m_fade_in_timer < battle_fade_in) return; // still fading in from black //claude: battle transition
 
     using Key = sf::Keyboard::Key;
     const bool a_button = key->code == Key::Space || key->code == Key::Enter;
@@ -813,6 +843,7 @@ void BattleScene::handleEvent(const sf::Event& event) {
         else if (key->code == Key::Down || key->code == Key::S) m_item_cursor = std::min(m_item_cursor + 1, count - 1);
         else if (b_button) m_phase = Phase::ChooseAction;
         else if (a_button && m_item_cursor < count && items[static_cast<std::size_t>(m_item_cursor)] == pokeball_item) throwBall();
+        else if (a_button && m_item_cursor < count && items[static_cast<std::size_t>(m_item_cursor)] == potion_item) usePotion(); //claude: potion
         return;
     }
     //claude: catching done
@@ -858,6 +889,12 @@ void BattleScene::handleEvent(const sf::Event& event) {
 }
 
 SceneTransition BattleScene::update(sf::Time dt) {
+    //claude: battle transition
+    if (m_fade_in_timer < battle_fade_in) {
+        m_fade_in_timer += std::min(dt.asSeconds(), 1.f / 30.f);
+        return {SceneAction::None, nullptr};
+    }
+    //claude: battle transition done
     if (m_learn_scene) return {SceneAction::Push, std::move(m_learn_scene)}; //claude: forget move
     //claude: switching
     if (m_party_scene) return {SceneAction::Push, std::move(m_party_scene)};
@@ -918,6 +955,14 @@ void BattleScene::draw(sf::RenderTarget& target) const {
     else if (m_phase == Phase::ChooseItem) drawItemMenu(target); //claude: catching
     else if (m_phase == Phase::ChooseAction) drawActionMenu(target); //claude: action menu
     else m_textbox.draw(target);
+
+    //claude: battle transition
+    if (m_fade_in_timer < battle_fade_in) {
+        sf::RectangleShape black({240.f, 160.f});
+        black.setFillColor(sf::Color(0, 0, 0, static_cast<std::uint8_t>(255.f * (1.f - m_fade_in_timer / battle_fade_in))));
+        target.draw(black);
+    }
+    //claude: battle transition done
 }
 
 //claude: action menu

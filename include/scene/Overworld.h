@@ -27,6 +27,7 @@
 struct Npc {
     std::string id;
     GridActor actor;
+    float look_timer = 0.f; //claude: trainers look around (seconds until an unbeaten trainer turns again)
 };
 
 class Overworld : public IScene {
@@ -70,6 +71,7 @@ class Overworld : public IScene {
         void updateFollower();                              // the follower steps into the tile the leader just left
         GridActor* findActor(const std::string& id);        // "player" or an NPC id; nullptr if there is none
         //claude: trainers
+        void updateTrainerLooks(sf::Time dt); //claude: trainers look around (unbeaten trainers turn now and then, and spot the player right away)
         void checkForTrainers();                            // a step just ended: does an unbeaten trainer see the player?
         const NpcSpawn* findSpawn(const std::string& npc_id) const;
         bool canChallenge(const NpcSpawn& spawn) const;     // an unbeaten trainer, and the player has a Pokémon that can fight
@@ -127,6 +129,8 @@ class Overworld : public IScene {
         //claude: starter selection done
         //claude: pokemon preview
         PokemonPreview m_preview;                           // show_pokemon/hide_pokemon: a Pokémon's picture above the text box
+        bool m_pending_mart = false; //claude: mart (open the buy screen on the next update)
+        bool m_mart_open = false;    //claude: mart (pushed; false again once Overworld updates)
         std::optional<std::size_t> m_pending_naming;        // name_pokemon: party index to open the naming screen for on the next update
         //claude: pokemon preview done
         bool m_battle_keys_down = false; //claude: battle scene (the 4+5+6 debug keys were held last frame)
@@ -146,6 +150,10 @@ class Overworld : public IScene {
         EncounterTables m_encounters = loadEncounters("data/encounters.txt");
         std::mt19937 m_random{std::random_device{}()};
         std::optional<Pokemon> m_pending_wild;          // the wild Pokémon to fight on the next update
+        //claude: respawn point
+        std::string m_map_path;             // the map the player is on now
+        std::optional<Warp> m_respawn;      // where a lost battle sends Marte (set by "set_respawn" at a nurse); none = home
+        //claude: respawn point done
         bool m_wild_lost = false; //claude: wild whiteout (set by a grass battle's on_end; handled on the next update)
         //claude: encounters done
 

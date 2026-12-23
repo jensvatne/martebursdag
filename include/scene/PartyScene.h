@@ -8,7 +8,7 @@
 #include <vector>
 
 enum class PartyMode {
-    Overworld,  // A on a Pokémon opens a small menu (BYTT = swap places with another one, AVBRYT)
+    Overworld,  // A on a Pokémon opens a small menu (SE INFO = summary, BYTT = swap places with another one, AVBRYT) //claude: summary
     Choose      // A on a Pokémon picks it: on_pick(index) is called and the screen closes (battle switching)
 };
 
@@ -62,5 +62,6 @@ class PartyScene : public IScene {
         std::string m_prompt = "Velg en Pokémon.";
         std::string m_message;          // a refused pick's message, shown instead of the prompt until the next key
         bool m_closing = false;
+        bool m_open_summary = false; //claude: summary
 };
 //claude: party screen done
