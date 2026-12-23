@@ -50,6 +50,10 @@ class Pokemon {
         // get-funksjoner:
         // basis
         std::string getName() const;
+        //claude: nickname
+        std::string getSpecies() const;                 // the species from the data file; getName() is the shown name (nickname or species)
+        void setNickname(const std::string& nickname);  // empty = go back to the species name
+        //claude: nickname done
         Type getType1() const;
         Type getType2() const;
         int getCurrHP() const;
@@ -73,8 +77,24 @@ class Pokemon {
         CalculatedStats getCalculatedStats() const;
         BattleStages getBattleStages() const;
 
+        //claude: ivs evs natures
+        // each of these recalculates the stats; HP lost so far stays lost (a fainted Pokémon stays at 0)
+        void setIVs(const IVs& ivs);        // clamped to 0-31
+        void setNature(Nature nature);
+        void addEVs(const EVs& gained);     // each stat up to 252, never more than 510 in total
+        IVs getIVs() const;
+        EVs getEVs() const;
+        Nature getNature() const;
+        //claude: ivs evs natures done
+        void fullRestore(); // full HP and PP, no status or battle state //claude: trainers
+
     private:
+        //claude: ivs evs natures
+        void computeStats();        // fills m_calculatedStats from base stats, IVs, EVs, nature and level
+        void recalculateStats();    // computeStats, keeping the HP lost
+        //claude: ivs evs natures done
         std::string m_name;
+        std::string m_species; //claude: nickname (m_name is what's shown, this stays the species)
         Type m_type_1;
         Type m_type_2;
         int m_curr_HP;
@@ -97,4 +117,9 @@ class Pokemon {
         BaseStats m_baseStats;
         CalculatedStats m_calculatedStats;
         BattleStages m_battleStages;
+        //claude: ivs evs natures
+        IVs m_ivs{};
+        EVs m_evs{};
+        Nature m_nature = Nature::Hardy;
+        //claude: ivs evs natures done
 };

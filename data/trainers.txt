@@ -1,0 +1,75 @@
+# Trainers that battle the player. Test content: names and teams are provisional.
+#
+# [trainer_id]            starts a trainer; an NPC uses it through its string property "trainer"
+#                         (the NPC's int property "sight" = how many tiles ahead it spots the player)
+# name = ...              the name shown in battle ("<name> vil kjempe!")
+# Species, level          one Pokémon on the team, sent out in this order (names as in data/test_pokemonv1.txt)
+#
+# Beating a trainer sets the flag beat_<trainer_id>; use "? !beat_<id>" / "?" versions in data/dialogue.txt
+# for what the NPC says before and after. The script command "battle <trainer_id>" starts the same battle.
+# Lines starting with '#' are comments.
+
+# ---------- Skogen ----------
+
+[skogen_bug_catcher_1]
+name = Insektsamler Ola
+Weedle, 6
+Caterpie, 6
+
+[skogen_bug_catcher_2]
+name = Insektsamler Emil
+Weedle, 7
+Kakuna, 7
+
+[skogen_bug_catcher_3]
+name = Insektsamler Jonas
+Caterpie, 7
+Metapod, 7
+Caterpie, 7
+
+[skogen_bug_catcher_4]
+name = Insektsamler Filip
+Kakuna, 8
+Weedle, 8
+
+[skogen_bug_catcher_5]
+name = Insektsamler Lars
+Metapod, 9
+
+# ---------- Route 3 ----------
+
+[route_3_bug_catcher_1]
+name = Insektsamler Mats
+Caterpie, 10
+Weedle, 10
+Caterpie, 10
+
+[route_3_youngster_1]
+name = Unggutt Sander
+Rattata, 11
+Ekans, 11
+
+[route_3_lass_1]
+name = Frøken Ida
+Jigglypuff, 14
+
+[route_3_bug_catcher_2]
+name = Insektsamler Henrik
+Weedle, 9
+Kakuna, 9
+Caterpie, 9
+Metapod, 9
+
+[route_3_youngster_2]
+name = Unggutt Tobias
+Spearow, 14
+
+[route_3_lass_2]
+name = Frøken Nora
+Pidgey, 13
+Oddish, 13
+
+[route_3_bug_catcher_3]
+name = Insektsamler Kasper
+Caterpie, 11
+Metapod, 11

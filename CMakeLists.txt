@@ -16,6 +16,7 @@ add_executable(martebursdag
     src/pokemon/Pokemon.cpp
     src/pokemon/Pokemon_loader.cpp
     src/pokemon/Stats.cpp
+    src/pokemon/PokemonFactory.cpp # claude: give pokemon
     src/move/Move.cpp
     src/move/Move_loader.cpp
     src/move/Move_display.cpp
@@ -36,8 +37,11 @@ add_executable(martebursdag
     src/game/GameFlags.cpp # claude: game flags
     src/game/Party.cpp # claude: party
     src/ui/YesNoBox.cpp # claude: yes no box
+    src/ui/PokemonPreview.cpp # claude: pokemon preview
+    src/scene/NamingScene.cpp # claude: naming
     src/world/Script.cpp # claude: scripts
     src/world/Encounters.cpp # claude: encounters
+    src/world/Trainers.cpp # claude: trainers
     src/battlescene/BattleScene.cpp # claude: battle scene
 )
 

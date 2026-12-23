@@ -148,6 +148,15 @@ void GridActor::refreshSprite() {
 
 // i dont understand draw() so claude did it
 void GridActor::draw(sf::RenderTarget& target, sf::RenderStates states) const {
+    //claude: jump shadow
+    // while hopping a ledge, a shadow stays on the ground under the lifted sprite
+    if (m_is_jumping) {
+        static const sf::Texture shadow_texture("assets/sprites/players/shared/jump_shadow.png");
+        sf::Sprite shadow(shadow_texture);
+        shadow.setPosition({std::round(m_pixel_position.x), std::round(m_pixel_position.y) + 6.f});
+        target.draw(shadow, states);
+    }
+    //claude: jump shadow done
     target.draw(m_sprite, states);
 };
 

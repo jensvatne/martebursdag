@@ -27,6 +27,12 @@ const Pokemon& Party::get(std::size_t index) const {
     return m_pokemon.at(index);
 }
 
+//claude: trainers
+void Party::healAll() {
+    for (Pokemon& pokemon : m_pokemon) pokemon.fullRestore();
+}
+//claude: trainers done
+
 int Party::firstAbleIndex() const {
     for (std::size_t i = 0; i < m_pokemon.size(); i++) {
         if (!m_pokemon[i].hasFainted()) return static_cast<int>(i);

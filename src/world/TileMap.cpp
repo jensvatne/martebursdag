@@ -9,6 +9,7 @@
 //claude solution for above-layer rows
 #include <algorithm>
 //claude solution for above-layer rows done
+#include <cmath> //claude: grass overlay
 
 static direction stringToDirection(const std::string& s) {
     if (s == "up") return UP;
@@ -48,6 +49,7 @@ bool TileMap::loadFromFile(const std::string& path) {
     //claude: encounters
     m_grass.assign(static_cast<std::size_t>(m_width) * m_height, false);
     m_ledges.assign(static_cast<std::size_t>(m_width) * m_height, std::nullopt); //claude: ledges
+    m_grassOverlays.assign(static_cast<std::size_t>(m_width) * m_height, -1); //claude: grass overlay
     m_encounterTable.clear();
     for (const auto& prop : map.getProperties()) {
         if (prop.getName() == "encounters") m_encounterTable = prop.getStringValue();
@@ -69,9 +71,17 @@ bool TileMap::loadFromFile(const std::string& path) {
     std::vector<bool> solidIds(tileset.getTileCount(), false);
     std::vector<bool> grassIds(tileset.getTileCount(), false);
     std::vector<std::optional<direction>> ledgeIds(tileset.getTileCount()); //claude: ledges
+    std::vector<int> overlayIds(tileset.getTileCount(), -1); //claude: grass overlay
     for (const auto& tile : tileset.getTiles()) {
         if (tile.ID >= tileset.getTileCount()) continue;
         for (const auto& prop : tile.properties) {
+            //claude: grass overlay
+            // int property "grass_overlay" = local id of the tile drawn over an actor's feet on this tile
+            if (prop.getName() == "grass_overlay" && prop.getType() == tmx::Property::Type::Int) {
+                overlayIds[tile.ID] = prop.getIntValue();
+                continue;
+            }
+            //claude: grass overlay done
             //claude: ledges
             // string property "ledge" = the direction you jump over the tile (down/left/right/up)
             if (prop.getName() == "ledge" && prop.getType() == tmx::Property::Type::String) {
@@ -160,6 +170,7 @@ bool TileMap::loadFromFile(const std::string& path) {
                     if (solidIds[localId]) m_collision[y * m_width + x] = true;
                     if (grassIds[localId]) m_grass[y * m_width + x] = true;
                     if (ledgeIds[localId]) m_ledges[y * m_width + x] = ledgeIds[localId]; //claude: ledges
+                    if (overlayIds[localId] >= 0) m_grassOverlays[y * m_width + x] = overlayIds[localId]; //claude: grass overlay
                 }
                 //claude: encounters done
             }
@@ -183,6 +194,8 @@ bool TileMap::loadFromFile(const std::string& path) {
                         else if (prop.getName() == "sprite") npc.sprite_path = prop.getStringValue();
                         else if (prop.getName() == "facing") npc.facing = stringToDirection(prop.getStringValue());
                         else if (prop.getName() == "condition") npc.condition = prop.getStringValue(); //claude: npc conditions
+                        else if (prop.getName() == "trainer") npc.trainer = prop.getStringValue(); //claude: trainers
+                        else if (prop.getName() == "sight") npc.sight = prop.getIntValue(); //claude: trainers
                     }
 
                     if (npc.sprite_path.empty()) {
@@ -365,3 +378,29 @@ void TileMap::drawAboveRows(sf::RenderTarget& target, int firstRow, int lastRow)
     }
     //claude solution for above-layer rows done
 }
+
+//claude: grass overlay
+// Fire Red-style: an actor standing in tall grass has its feet hidden by the lower half of the grass.
+// The tile used is the one the actor is closest to, so the grass covers the feet halfway through a step into it.
+void TileMap::drawGrassOverlay(sf::RenderTarget& target, sf::Vector2f actorPixelPosition) const {
+    if (m_tileSize == 0) return;
+
+    const float size = static_cast<float>(m_tileSize);
+    const int x = static_cast<int>(std::round(actorPixelPosition.x / size));
+    const int y = static_cast<int>(std::round(actorPixelPosition.y / size));
+    if (x < 0 || y < 0 || static_cast<unsigned int>(x) >= m_width || static_cast<unsigned int>(y) >= m_height) return;
+
+    const int overlayId = m_grassOverlays[static_cast<std::size_t>(y) * m_width + x];
+    if (overlayId < 0) return;
+
+    const unsigned int columns = m_tilesetTexture.getSize().x / m_tileSize;
+    if (columns == 0) return;
+    const int tileSize = static_cast<int>(m_tileSize);
+
+    sf::Sprite overlay(m_tilesetTexture);
+    overlay.setTextureRect(sf::IntRect({(overlayId % static_cast<int>(columns)) * tileSize,
+        (overlayId / static_cast<int>(columns)) * tileSize}, {tileSize, tileSize}));
+    overlay.setPosition({x * size, y * size});
+    target.draw(overlay);
+}
+//claude: grass overlay done

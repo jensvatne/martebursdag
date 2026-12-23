@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.12.2" name="route_1_tiles" tilewidth="16" tileheight="16" tilecount="50" columns="16">
+<tileset version="1.10" tiledversion="1.12.2" name="route_1_tiles" tilewidth="16" tileheight="16" tilecount="51" columns="16">
  <image source="../assets/tilesets/route_1_tiles.png" width="256" height="64"/>
  <tile id="0">
   <properties>
@@ -92,6 +92,7 @@
  <tile id="33">
   <properties>
    <property name="grass" type="bool" value="true"/>
+   <property name="grass_overlay" type="int" value="50"/>
   </properties>
  </tile>
  <tile id="37">

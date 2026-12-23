@@ -11,16 +11,19 @@
 #   "? a, !b"        ...when all of them hold
 #   "?"              a version with no condition (put it last, as the fallback)
 #   "> set flag"     sets a flag when this version is shown ("> clear flag" clears it)
+#   "> script id"    runs that script from data/scripts.txt when this version is picked (not from inside a script)
 # The first version whose condition holds is used. Lines before any "?" form a version with no condition.
 # Ids that aren't NPCs (triggers, locked doors) work the same way.
 #
 # Flags in use:
 #   met_professor          the professor has stopped Marte on the way to Route 1 (opens the lab)
-#   has_starter            Marte has a Pokémon (nothing sets it yet: needs starter selection)
+#   has_starter            Marte has picked her Pokémon from the lab table (starter_N_take in data/scripts.txt)
+#   took_ball_1/2/3        that Pokéball has been taken from the lab table (the ball disappears)
 #   route_1_helper_talked  the Route 1 helper has given the first explanation
 #   met_jens               Marte has talked to Jens in his house (Venstre by 1)
 #   has_pokeflute          Jens has given Marte the Pokéflute (needed to wake Snorlax in By 1)
 #   has_pokeballs          Jens has given Marte 5 Pokéballs (until there is a bag)
+#   beat_<trainer_id>      Marte has beaten that trainer (data/trainers.txt); set by the battle
 
 # ---------- Pallet town ----------
 
@@ -91,6 +94,61 @@ Jeg sorterer forskningsnotater. Det er mer spennende enn det høres ut som!
 
 [lab_aide_3]
 Pokémon blir sterkere av å kjempe. Noen forandrer til og med form når de har trent nok!
+
+# Starter selection: the three Pokéballs on the lab table. Before Marte has a starter, talking to a ball
+# runs the starter_N script (data/scripts.txt): starter_N_ask (JA/NEI), then starter_N_chosen and starter_N_nickname.
+
+[lab_ball_1]
+? !has_starter
+> script starter_1
+?
+Det er en Pokéball. Professor Wenneck passer godt på den.
+
+[lab_ball_2]
+? !has_starter
+> script starter_2
+?
+Det er en Pokéball. Professor Wenneck passer godt på den.
+
+[lab_ball_3]
+? !has_starter
+> script starter_3
+?
+Det er en Pokéball. Professor Wenneck passer godt på den.
+
+[starter_1_ask]
+Professor Wenneck: Hm! Bulbasaur er ditt valg! Et godt valg.
+Professor Wenneck: Er du sikker?
+
+[starter_2_ask]
+Professor Wenneck: Hm! Charmander er ditt valg! Et godt valg.
+Professor Wenneck: Er du sikker?
+
+[starter_3_ask]
+Professor Wenneck: Hm! Squirtle er ditt valg! Et godt valg.
+Professor Wenneck: Er du sikker?
+
+[starter_1_chosen]
+Professor Wenneck: Bulbasaur er rolig og trofast. Gi den litt tid, så vokser den seg sterk!
+
+[starter_2_chosen]
+Professor Wenneck: Charmander er full av energi! Du må være tålmodig med den.
+
+[starter_3_chosen]
+Professor Wenneck: Squirtle er litt av en rampe, men den er modig og gir seg aldri!
+
+[starter_1_nickname]
+Professor Wenneck: Vil du gi Bulbasaur et kallenavn?
+
+[starter_2_nickname]
+Professor Wenneck: Vil du gi Charmander et kallenavn?
+
+[starter_3_nickname]
+Professor Wenneck: Vil du gi Squirtle et kallenavn?
+
+[lab_no_leave]
+Professor Wenneck: Vent, Marte! Du kan ikke gå uten en Pokémon!
+Professor Wenneck: Kom og velg en av Pokéballene på bordet.
 
 # ---------- Route 1 ----------
 
@@ -241,18 +299,33 @@ Jeg gikk meg nesten vill i skogen. Pass på at du ikke gjør det samme!
 Det er så lett å gå seg vill her inne! Alle trærne ser like ut.
 
 [skogen_bug_catcher_1]
+? !beat_skogen_bug_catcher_1
+Hysj! Jeg prøver å fange en insekt-Pokémon! ...Nå skremte du den bort! Det må du betale for!
+?
 Hysj! Jeg prøver å fange en insekt-Pokémon!
 
 [skogen_bug_catcher_2]
+? !beat_skogen_bug_catcher_2
+Insekt-Pokémonene mine har vokst seg store og sterke! Skal vi se hvem som vinner?
+?
 Insekt-Pokémon vokser fort opp. Snart blir de store og sterke!
 
 [skogen_bug_catcher_3]
-Jeg har en hel boks full av insekt-Pokémon! Vil du se?
+? !beat_skogen_bug_catcher_3
+Jeg har en hel boks full av insekt-Pokémon! Vil du se? Her kommer de!
+?
+Jeg har fortsatt en hel boks full av insekt-Pokémon. Du får se dem en annen gang.
 
 [skogen_bug_catcher_4]
+? !beat_skogen_bug_catcher_4
+Noen insekt-Pokémon kan forgifte deg. Vil du prøve?
+?
 Noen insekt-Pokémon kan forgifte deg. Ha med Antidote!
 
 [skogen_bug_catcher_5]
+? !beat_skogen_bug_catcher_5
+Jeg bor nesten her i skogen! Ingen kommer seg forbi meg!
+?
 Jeg bor nesten her i skogen. Mamma sier jeg må komme hjem til middag.
 
 # ---------- By 2 ----------
@@ -326,24 +399,45 @@ Gymlederen her er tøff. Sørg for at Pokémonene dine er godt trent før du utf
 # ---------- Route 3 ----------
 
 [route_3_bug_catcher_1]
+? !beat_route_3_bug_catcher_1
+Insekt-Pokémon er de beste! Det skal jeg vise deg!
+?
 Insekt-Pokémon er de beste! Det kan ingen få meg til å tro noe annet om.
 
 [route_3_youngster_1]
-Jeg har ventet her hele dagen på noen å kjempe mot!
+? !beat_route_3_youngster_1
+Jeg har ventet her hele dagen på noen å kjempe mot! Endelig!
+?
+Jeg må trene mer før neste gang.
 
 [route_3_lass_1]
+? !beat_route_3_lass_1
+Pokémonen min er så søt! Men den biter litt. Vil du kjenne?
+?
 Pokémonen min er så søt! Men den biter litt.
 
 [route_3_bug_catcher_2]
+? !beat_route_3_bug_catcher_2
+Jeg fanget disse i skogen. De er mye sterkere nå! Se selv!
+?
 Jeg fanget denne i skogen. Den er mye sterkere nå!
 
 [route_3_youngster_2]
+? !beat_route_3_youngster_2
+Fjellet der borte har en grotte. Men først må du forbi meg!
+?
 Fjellet der borte har en grotte. Det sies at den er full av Pokémon!
 
 [route_3_lass_2]
+? !beat_route_3_lass_2
+Jeg er på vei til Pokémon-senteret, men én kamp til klarer vi!
+?
 Jeg er på vei til Pokémon-senteret. Pokémonene mine er helt utslitt!
 
 [route_3_bug_catcher_3]
+? !beat_route_3_bug_catcher_3
+Vet du hva det beste med insekt-Pokémon er? Det skal du få se!
+?
 Vet du hva det beste med insekt-Pokémon er? Alt!
 
 # ---------- Inngang gruve ----------

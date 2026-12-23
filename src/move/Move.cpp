@@ -73,6 +73,12 @@ void Move::unUse() {
     m_curr_PP += 1;
 }
 
+//claude: trainers
+void Move::restorePP() {
+    m_curr_PP = m_max_PP;
+}
+//claude: trainers done
+
 
 //get-funksjoner
 // basis

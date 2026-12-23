@@ -1,7 +1,9 @@
 #include "scene/Overworld.h"
 #include "scene/IntroScene.h" //claude: intro
 #include "scene/DialogueScene.h" //claude: dialogue
+#include "scene/NamingScene.h" //claude: naming
 #include "battlescene/BattleScene.h" //claude: battle scene
+#include "pokemon/PokemonFactory.h" //claude: give pokemon
 #include <utility>
 #include <iostream>
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
@@ -159,6 +161,13 @@ void Overworld::interact() {
     for (auto& npc: m_npcs) {
         if (npc.actor.getPosition() == facing_tile) {
             npc.actor.setFacing(oppositeDirection(m_player.getFacing()));
+            //claude: trainers (an unbeaten trainer challenges you instead of just talking)
+            const NpcSpawn* spawn = findSpawn(npc.id);
+            if (spawn != nullptr && canChallenge(*spawn)) {
+                startTrainerScript(npc.id, spawn->trainer, false);
+                return;
+            }
+            //claude: trainers done
             //claude: npc dialogue (this NPC's lines, or a placeholder if it has none)
             if (!startDialogue(npc.id)) { //claude: game flags (picks the version that fits the flags)
                 m_pending_dialogue = std::vector<std::string>{"Hei! Jeg er " + npc.id + "."};
@@ -178,6 +187,18 @@ bool Overworld::startDialogue(const std::string& id) {
         if (change.value) m_flags.set(change.flag);
         else m_flags.clear(change.flag);
     }
+
+    //claude: starter selection
+    // "> script id": this version runs a script (not from inside another script, that would cut it off)
+    if (!variant->script.empty()) {
+        if (m_script) {
+            std::cerr << "dialogue '" << id << "': can't start script '" << variant->script << "' while a script runs\n";
+        } else {
+            startScript(variant->script);
+            if (variant->lines.empty()) return true;
+        }
+    }
+    //claude: starter selection done
 
     if (variant->lines.empty()) return false;
     m_pending_dialogue = variant->lines;
@@ -228,13 +249,33 @@ SceneTransition Overworld::update(sf::Time dt) {
     }
     //claude: encounters done
 
+    //claude: trainers (the battle command of a running script started a trainer battle)
+    if (m_pending_battle) {
+        setRunning(false);
+        return {SceneAction::Push, std::move(m_pending_battle)};
+    }
+    //claude: trainers done
+
     //claude: dialogue (open the text box asked for by interact)
     if (m_pending_dialogue) {
         std::vector<std::string> lines = std::move(*m_pending_dialogue);
         m_pending_dialogue.reset();
+        //claude: starter selection (an ask command: the last page is a JA/NEI question, the answer goes to m_script_answer)
+        if (m_pending_question) {
+            m_pending_question = false;
+            return {SceneAction::Push, std::make_unique<DialogueScene>(lines, [this](bool yes) { m_script_answer = yes; })};
+        }
+        //claude: starter selection done
         return {SceneAction::Push, std::make_unique<DialogueScene>(lines)};
     }
     //claude: dialogue done
+    //claude: naming (a name_pokemon command: open the naming screen for that party member)
+    if (m_pending_naming) {
+        const std::size_t index = *m_pending_naming;
+        m_pending_naming.reset();
+        if (index < m_party.size()) return {SceneAction::Push, std::make_unique<NamingScene>(m_party.get(index))};
+    }
+    //claude: naming done
     refreshNpcs(); // flags may have changed (dialogue, script) //claude: npc conditions
     updateHeldDirections(); // every frame, so presses during a step are tracked in order
     if (m_script) updateScript(dt); //claude: scripts
@@ -281,6 +322,7 @@ SceneTransition Overworld::update(sf::Time dt) {
     //claude: encounters (was one line: only checkForWrap)
     if (was_moving && !m_player.isMoving()) {
         checkForWrap();
+        checkForTrainers(); // after warps/triggers, before wild Pokémon //claude: trainers
         checkForEncounter(); // after warps/triggers, which win
     }
     //claude: encounters done
@@ -336,10 +378,25 @@ void Overworld::draw(sf::RenderTarget& target) const {
         for (const GridActor* actor : actors) {
             if (sortRow(*actor) == row) {
                 target.draw(*actor);
+                if (!actor->isJumping()) m_tilemap.drawGrassOverlay(target, actor->getPixelPosition()); //claude: grass overlay
             }
         }
         m_tilemap.drawAboveRows(target, row, row + 1);
     }
+
+    //claude: trainers (the "!" over a trainer who just spotted the player)
+    if (!m_emote_actor.empty()) {
+        const GridActor* actor = (m_emote_actor == "player") ? &m_player : nullptr;
+        for (const auto& npc : m_npcs) {
+            if (npc.id == m_emote_actor) actor = &npc.actor;
+        }
+        if (actor != nullptr) {
+            sf::Sprite emote(m_emote_texture);
+            emote.setPosition({std::round(actor->getPixelPosition().x), std::round(actor->getPixelPosition().y) - 30.f});
+            target.draw(emote);
+        }
+    }
+    //claude: trainers done
 
     //claude solution for fade to black
     if (m_fade_phase != FadePhase::None) {
@@ -353,6 +410,12 @@ void Overworld::draw(sf::RenderTarget& target) const {
         target.draw(black);
     }
     //claude solution for fade to black done
+    //claude: pokemon preview (on the fixed screen view, under any text box pushed on top)
+    if (m_preview.isShown()) {
+        target.setView(sf::View(sf::FloatRect({0.f, 0.f}, {240.f, 160.f})));
+        m_preview.draw(target);
+    }
+    //claude: pokemon preview done
 }
 
 // the only place actors should start moving from, so collision is never skipped
@@ -448,6 +511,58 @@ void Overworld::checkForWrap() {
     m_fade_timer = 0.f;
     //claude solution for fade to black done
 }
+
+//claude: trainers
+const NpcSpawn* Overworld::findSpawn(const std::string& npc_id) const {
+    for (const auto& spawn : m_tilemap.getNpcSpawns()) {
+        if (spawn.id == npc_id) return &spawn;
+    }
+    return nullptr;
+}
+
+bool Overworld::canChallenge(const NpcSpawn& spawn) const {
+    return !spawn.trainer.empty() && !m_flags.isSet(beatenFlag(spawn.trainer)) && m_party.firstAbleIndex() >= 0;
+}
+
+// a step just ended: an unbeaten trainer who looks straight at the player, with nothing in between
+// and within its sight, stops the player, walks up and starts a battle
+void Overworld::checkForTrainers() {
+    if (m_script || m_fade_phase != FadePhase::None || m_pending_dialogue || m_pending_warp) return; // something else took over this step
+
+    for (const auto& spawn : m_tilemap.getNpcSpawns()) {
+        if (spawn.sight <= 0 || !canChallenge(spawn)) continue;
+        const GridActor* trainer = findActor(spawn.id);
+        if (trainer == nullptr || trainer->isMoving()) continue;
+
+        const sf::Vector2i step = directionToOffset(trainer->getFacing());
+        for (int distance = 1; distance <= spawn.sight; ++distance) {
+            const sf::Vector2i tile = trainer->getPosition() + step * distance;
+            if (tile == m_player.getPosition()) {
+                setRunning(false);
+                startTrainerScript(spawn.id, spawn.trainer, true);
+                return;
+            }
+            if (isBlocked(tile)) break; // a wall or another NPC blocks the view
+        }
+    }
+}
+
+// the trainer's challenge as a script: ["!", walk up,] say its lines, battle
+void Overworld::startTrainerScript(const std::string& npc_id, const std::string& trainer_id, bool spotted) {
+    m_trainer_script.clear();
+    if (spotted) {
+        m_trainer_script.push_back({"emote", {npc_id}});
+        m_trainer_script.push_back({"approach", {npc_id, "player"}});
+        m_trainer_script.push_back({"face", {"player", npc_id}});
+    }
+    if (pickDialogue(m_dialogue, npc_id, m_flags) != nullptr) m_trainer_script.push_back({"say", {npc_id}});
+    m_trainer_script.push_back({"battle", {trainer_id}});
+
+    m_script = &m_trainer_script;
+    m_script_step = 0;
+    m_command_started = false;
+}
+//claude: trainers done
 
 //claude: encounters
 // a step just ended: in tall grass, maybe a wild Pokémon jumps out (the battle starts on the next update)
@@ -557,6 +672,7 @@ void Overworld::endScript() {
     m_face_after_walk.clear();
     m_follower_id.clear();
     m_leader_id.clear();
+    m_preview.hide(); //claude: pokemon preview (a picture never outlives its script)
 
     // the next key press starts fresh
     m_turn_timer = 0.f;
@@ -576,6 +692,18 @@ void Overworld::updateScript(sf::Time dt) {
 
         m_command_started = false;
         m_script_step++;
+
+        //claude: starter selection (an ask command picked the script to go on with)
+        if (!m_branch_script.empty()) {
+            const std::string next = std::exchange(m_branch_script, "");
+            if (m_scripts.count(next)) {
+                startScript(next);
+            } else {
+                std::cerr << "script: no script '" << next << "' to go on with, stopping\n";
+                endScript();
+            }
+        }
+        //claude: starter selection done
     }
 
     updateScriptWalk();
@@ -724,6 +852,86 @@ void Overworld::startCommand(const ScriptCommand& command) {
         m_fade_phase = FadePhase::FadingOut;
         m_fade_timer = 0.f;
     }
+    //claude: give pokemon
+    else if (verb == "give_pokemon") {
+        // give_pokemon <species> <level>: adds a new Pokémon to the party and says so
+        if (!needs(2)) return;
+        std::optional<Pokemon> pokemon = makePokemon(args[0], toInt(args[1]));
+        if (!pokemon) return;
+
+        if (m_party.add(*pokemon)) {
+            m_pending_dialogue = std::vector<std::string>{"Marte fikk " + pokemon->getName() + "!"};
+        } else {
+            m_pending_dialogue = std::vector<std::string>{"Det er ikke plass til flere Pokémon!"};
+        }
+    }
+    //claude: give pokemon done
+    //claude: pokemon preview
+    else if (verb == "show_pokemon") {
+        // show_pokemon <species>: its picture in a box above the text box, until hide_pokemon or the script ends
+        if (needs(1)) m_preview.show(args[0]);
+    }
+    else if (verb == "hide_pokemon") {
+        m_preview.hide();
+    }
+    else if (verb == "name_pokemon") {
+        // name_pokemon: the naming screen for the newest party member (the one give_pokemon just added)
+        if (m_party.isEmpty()) {
+            std::cerr << "script: name_pokemon with an empty party, skipping\n";
+            return;
+        }
+        m_pending_naming = m_party.size() - 1;
+    }
+    //claude: pokemon preview done
+    //claude: starter selection
+    else if (verb == "ask") {
+        // ask <dialogue_id> <yes_script> <no_script>: the dialogue's last page is a JA/NEI question,
+        // then the script goes on with the yes or no script ("-" = just go on with the next command)
+        if (!needs(3)) return;
+        m_script_answer.reset();
+        if (startDialogue(args[0])) {
+            m_pending_question = true;
+        } else {
+            std::cerr << "script: no dialogue '" << args[0] << "' to ask, counting it as NEI\n";
+            m_script_answer = false;
+        }
+    }
+    //claude: starter selection done
+    //claude: trainers
+    else if (verb == "emote") {
+        // emote <actor>: a "!" over the actor's head for a moment
+        if (!needs(1)) return;
+        m_emote_actor = args[0];
+        m_emote_timer = 0.6f;
+    }
+    else if (verb == "battle") {
+        // battle <trainer_id>: a battle against that trainer's team from data/trainers.txt.
+        // Won: the flag beat_<trainer_id> is set and the script goes on. Lost: the party is healed,
+        // Marte is sent home and the script stops.
+        if (!needs(1)) return;
+        m_battle_won.reset();
+        m_battle_skipped = true; // until the battle really starts
+
+        const auto found = m_trainers.find(args[0]);
+        if (found == m_trainers.end()) {
+            std::cerr << "script: no trainer '" << args[0] << "' in data/trainers.txt\n";
+            return;
+        }
+        std::vector<Pokemon> team;
+        for (const TrainerPokemon& member : found->second.team) {
+            if (std::optional<Pokemon> pokemon = makePokemon(member.species, member.level)) team.push_back(*pokemon);
+        }
+        const int lead = m_party.firstAbleIndex();
+        if (team.empty() || lead < 0) {
+            std::cerr << "script: trainer '" << args[0] << "' has no team, or the player has no Pokémon that can fight\n";
+            return;
+        }
+
+        m_battle_skipped = false;
+        m_pending_battle = std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead), std::move(team),
+            found->second.name, [this](bool won) { m_battle_won = won; });
+    }
+    //claude: trainers done
     else {
         std::cerr << "script: unknown command '" << verb << "', skipping\n";
     }
@@ -732,10 +940,20 @@ void Overworld::startCommand(const ScriptCommand& command) {
 bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
     const std::string& verb = command.verb;
 
-    if (verb == "say") {
+    if (verb == "say" || verb == "give_pokemon") { //claude: give pokemon (waits for its text box like say)
         // the dialogue scene was pushed and has closed again (Overworld only updates while it's on top)
         return !m_pending_dialogue;
     }
+    if (verb == "name_pokemon") return !m_pending_naming; //claude: naming (pushed, and closed again once Overworld updates)
+    //claude: starter selection
+    if (verb == "ask") {
+        if (m_pending_dialogue || !m_script_answer) return false; // the question is still open
+        const std::string& branch = *m_script_answer ? command.args[1] : command.args[2];
+        if (branch != "-") m_branch_script = branch; // switched to in updateScript
+        m_script_answer.reset();
+        return true;
+    }
+    //claude: starter selection done
     if (verb == "wait") {
         m_wait_timer -= dt.asSeconds();
         return m_wait_timer <= 0.f;
@@ -761,6 +979,41 @@ bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
         // continue once the new map is loaded, so the next commands run while it fades in
         return m_fade_phase != FadePhase::FadingOut;
     }
+    //claude: trainers
+    if (verb == "emote") {
+        m_emote_timer -= dt.asSeconds();
+        if (m_emote_timer > 0.f) return false;
+        m_emote_actor.clear();
+        return true;
+    }
+    if (verb == "battle") {
+        if (m_battle_skipped) {
+            m_battle_skipped = false;
+            return true;
+        }
+        if (m_pending_battle || !m_battle_won) return false; // not started yet, or still going
+
+        const bool won = *m_battle_won;
+        m_battle_won.reset();
+        if (won) {
+            m_flags.set(beatenFlag(command.args[0]));
+            return true;
+        }
+
+        // lost: like Fire Red, the party is healed and Marte goes home (to mom) once the text closes
+        m_party.healAll();
+        m_pending_dialogue = std::vector<std::string>{
+            "Marte har ingen Pokémon som kan kjempe!",
+            "Marte skyndte seg hjem..."};
+        Warp home;
+        home.target_map = "maps/player_house_1f.tmx";
+        home.target_tile = {8, 5};
+        home.facing = UP;
+        m_warp_after_dialogue = home; // done in onResume
+        m_script_step = m_script->size() - 1; // this is the last command: the script stops here
+        return true;
+    }
+    //claude: trainers done
     return true; // everything else is instant
 }
 

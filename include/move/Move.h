@@ -46,6 +46,8 @@ class Move {
 
         void unUse(); //legger til en PP til move
 
+        void restorePP(); // back to full PP //claude: trainers
+
         //get-funksjoner:
         // basis
         std::string getName() const;

@@ -1,7 +1,6 @@
 //claude: encounters
 #include "world/Encounters.h"
-#include "pokemon/Pokemon_loader.h"
-#include "move/Move_loader.h"
+#include "pokemon/PokemonFactory.h" //claude: give pokemon (replaces the two loader includes)
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -103,27 +102,9 @@ std::optional<Pokemon> rollEncounter(const EncounterTable& table, std::mt19937& 
         roll -= entry.weight;
     }
 
-    static const std::vector<Pokemon> dex = loadPokemon();
-    static const std::vector<Move> movepool = loadMoves();
-
-    for (const Pokemon& species : dex) {
-        if (species.getName() != picked->species) continue;
-
-        const int level = std::uniform_int_distribution<int>(picked->min_level, picked->max_level)(generator);
-        Pokemon wild(species.getName(), species.getType1(), species.getType2(), level, species.getBaseStats(), {});
-        wild.addMove(species.getMoves()[0]); // Struggle, always at index 0
-
-        // no learnsets yet: the same fixed moves as the test battle
-        const std::vector<std::string> preset_moves = {"Tackle", "Flamethrower", "Thunderbolt", "Shadow Ball"};
-        for (const std::string& name : preset_moves) {
-            for (const Move& move : movepool) {
-                if (move.getName() == name) wild.addMove(move);
-            }
-        }
-        return wild;
-    }
-
-    std::cerr << "encounter: species '" << picked->species << "' is not in the Pokémon data file\n";
-    return std::nullopt;
+    //claude: give pokemon (building the Pokémon moved to makePokemon)
+    const int level = std::uniform_int_distribution<int>(picked->min_level, picked->max_level)(generator);
+    return makePokemon(picked->species, level);
+    //claude: give pokemon done
 }
 //claude: encounters done

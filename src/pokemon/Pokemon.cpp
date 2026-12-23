@@ -1,6 +1,7 @@
 #include "pokemon/Pokemon.h"
 #include <stdexcept>
 #include <iostream>
+#include <algorithm> //claude: ivs evs natures
 
 //startverdier
 Pokemon::Pokemon(std::string name,
@@ -11,6 +12,7 @@ Pokemon::Pokemon(std::string name,
             BattleStages battlestages) :
 
     m_name{name},
+    m_species{name}, //claude: nickname
     m_type_1{type_1},
     m_type_2{type_2},
     m_level{level},
@@ -27,15 +29,85 @@ Pokemon::Pokemon(std::string name,
     m_isConfused{false}
 {
     //formler for hvordan stats til pokemon regens ut
-    m_calculatedStats.hp = (2 * m_baseStats.hp * m_level) / 100 + m_level + 10;
-    m_calculatedStats.attack = (2 * m_baseStats.attack * m_level) / 100 + 5;
-    m_calculatedStats.defence = (2 * m_baseStats.defence * m_level) / 100 + 5;
-    m_calculatedStats.spAttack = (2 * m_baseStats.spAttack * m_level) / 100 + 5;
-    m_calculatedStats.spDefence = (2 * m_baseStats.spDefence * m_level) / 100 + 5;
-    m_calculatedStats.speed = (2 * m_baseStats.speed * m_level) / 100 + 5;
+    computeStats(); //claude: ivs evs natures (replaces the six formulas, which now also use IVs, EVs and nature)
 
     m_curr_HP = m_calculatedStats.hp;
 }
+
+//claude: ivs evs natures
+// HP = floor((2*base + IV + floor(EV/4)) * level / 100) + level + 10
+// other = floor((floor((2*base + IV + floor(EV/4)) * level / 100) + 5) * nature)
+void Pokemon::computeStats() {
+    auto core = [this](int base, int iv, int ev) {
+        return (2 * base + iv + ev / 4) * m_level / 100;
+    };
+
+    m_calculatedStats.hp = core(m_baseStats.hp, m_ivs.hp, m_evs.hp) + m_level + 10;
+    m_calculatedStats.attack = applyNature(core(m_baseStats.attack, m_ivs.attack, m_evs.attack) + 5, m_nature, NatureStat::Attack);
+    m_calculatedStats.defence = applyNature(core(m_baseStats.defence, m_ivs.defence, m_evs.defence) + 5, m_nature, NatureStat::Defence);
+    m_calculatedStats.spAttack = applyNature(core(m_baseStats.spAttack, m_ivs.spAttack, m_evs.spAttack) + 5, m_nature, NatureStat::SpAttack);
+    m_calculatedStats.spDefence = applyNature(core(m_baseStats.spDefence, m_ivs.spDefence, m_evs.spDefence) + 5, m_nature, NatureStat::SpDefence);
+    m_calculatedStats.speed = applyNature(core(m_baseStats.speed, m_ivs.speed, m_evs.speed) + 5, m_nature, NatureStat::Speed);
+}
+
+void Pokemon::recalculateStats() {
+    const int hp_lost = m_calculatedStats.hp - m_curr_HP;
+    computeStats();
+    if (m_curr_HP > 0) m_curr_HP = std::max(1, m_calculatedStats.hp - hp_lost);
+}
+
+void Pokemon::setIVs(const IVs& ivs) {
+    auto clampIv = [](int value) { return std::clamp(value, 0, max_iv); };
+    m_ivs = {clampIv(ivs.hp), clampIv(ivs.attack), clampIv(ivs.defence),
+             clampIv(ivs.spAttack), clampIv(ivs.spDefence), clampIv(ivs.speed)};
+    recalculateStats();
+}
+
+void Pokemon::setNature(Nature nature) {
+    m_nature = nature;
+    recalculateStats();
+}
+
+void Pokemon::addEVs(const EVs& gained) {
+    int total = m_evs.hp + m_evs.attack + m_evs.defence + m_evs.spAttack + m_evs.spDefence + m_evs.speed;
+
+    // adds as much as both caps allow, stat by stat in this order
+    auto add = [&total](int& stat, int amount) {
+        amount = std::clamp(amount, 0, std::min(max_ev - stat, max_ev_total - total));
+        stat += amount;
+        total += amount;
+    };
+    add(m_evs.hp, gained.hp);
+    add(m_evs.attack, gained.attack);
+    add(m_evs.defence, gained.defence);
+    add(m_evs.spAttack, gained.spAttack);
+    add(m_evs.spDefence, gained.spDefence);
+    add(m_evs.speed, gained.speed);
+
+    recalculateStats();
+}
+
+IVs Pokemon::getIVs() const { return m_ivs; }
+EVs Pokemon::getEVs() const { return m_evs; }
+Nature Pokemon::getNature() const { return m_nature; }
+//claude: ivs evs natures done
+
+//claude: trainers
+void Pokemon::fullRestore() {
+    m_curr_HP = m_calculatedStats.hp;
+    for (Move& move : m_moves) move.restorePP();
+
+    m_status = Status::None;
+    m_toxicCounter = 0;
+    m_sleepCounter = 0;
+    m_isConfused = false;
+    m_confusionCounter = 0;
+    m_isFlinched = false;
+    m_isProtected = false;
+    m_consecutiveProtect = 0;
+    resetBattleStage();
+}
+//claude: trainers done
 
 //moveset
 void Pokemon::addMove (Move move) {if (m_moves.size() < 5){m_moves.push_back(move);};} //legger til trekk i m_moves-vector
@@ -124,6 +196,10 @@ void Pokemon::resetBattleStage() {m_battleStages={0,0,0,0,0,0,0};}
 //get-funksjoner
 // basis
 std::string Pokemon::getName() const { return m_name; }
+//claude: nickname
+std::string Pokemon::getSpecies() const { return m_species; }
+void Pokemon::setNickname(const std::string& nickname) { m_name = nickname.empty() ? m_species : nickname; }
+//claude: nickname done
 Type Pokemon::getType1() const { return m_type_1; }
 Type Pokemon::getType2() const { return m_type_2; }
 int Pokemon::getCurrHP() const { return m_curr_HP; }

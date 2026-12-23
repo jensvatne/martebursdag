@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream> //claude: party
+#include <cctype> //claude: pokemon sprites
+#include <filesystem> //claude: pokemon sprites
 #include <random>
 #include <string>
 
@@ -78,13 +80,48 @@ namespace {
         rect.setFillColor(color);
         target.draw(rect);
     }
+
+    //claude: pokemon sprites
+    // species name -> sprite file name: lowercase, spaces become '_', ♀/♂ become _f/_m,
+    // other punctuation is dropped ("Mr. Mime" -> mr_mime, "Farfetch'd" -> farfetchd)
+    std::string spriteFileName(const std::string& species) {
+        std::string result;
+        for (std::size_t i = 0; i < species.size(); ++i) {
+            const unsigned char c = static_cast<unsigned char>(species[i]);
+            if (std::isalnum(c)) result += static_cast<char>(std::tolower(c));
+            else if (c == ' ' || c == '-') result += '_';
+            else if (species.compare(i, 3, "\xE2\x99\x80") == 0) { result += "_f"; i += 2; } // ♀
+            else if (species.compare(i, 3, "\xE2\x99\x82") == 0) { result += "_m"; i += 2; } // ♂
+        }
+        return result;
+    }
+
+    // assets/sprites/pokemon/<species>_<side>.png (side = "front" or "back"),
+    // or the placeholder if that species has no sprite yet
+    sf::Texture loadPokemonTexture(const std::string& species, const std::string& side, const std::string& placeholder) {
+        const std::string path = "assets/sprites/pokemon/" + spriteFileName(species) + "_" + side + ".png";
+        if (std::filesystem::exists(path)) return sf::Texture(path);
+
+        std::cerr << "BattleScene: no sprite " << path << ", using the placeholder\n";
+        return sf::Texture(placeholder);
+    }
+    //claude: pokemon sprites done
 }
 
-BattleScene::BattleScene(Party& party, std::size_t player_index, const Pokemon& enemy) : //claude: party
+//claude: trainers
+// a wild battle is a trainer battle with a team of one and no trainer
+BattleScene::BattleScene(Party& party, std::size_t player_index, const Pokemon& enemy) :
+    BattleScene(party, player_index, std::vector<Pokemon>{enemy}, "", nullptr)
+{
+}
+//claude: trainers done
+
+BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pokemon> enemy_team, //claude: trainers (was: const Pokemon& enemy)
+                         std::string trainer_name, std::function<void(bool won)> on_end) : //claude: trainers
     m_party{party}, //claude: party
     m_player_index{player_index}, //claude: party
     m_player{party.get(player_index)}, //claude: party (a copy; written back in saveToParty)
-    m_enemy{enemy},
+    m_enemy{enemy_team.at(0)}, //claude: trainers (the first team member)
     m_simulator{m_player, m_enemy},
     m_font{"assets/fonts/text.ttf"},
     m_shadow_font{"assets/fonts/text_shadow.ttf"},
@@ -94,8 +131,11 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, const Pokemon& 
     m_player_box_texture{"assets/sprites/battle/hp_box_player.png"},
     m_menu_texture{"assets/sprites/battle/move_menu.png"},
     m_text_box_texture{"assets/sprites/battle/text_box.png"},
-    m_pokemon_front_texture{"assets/sprites/intro/pokemon.png"},
-    m_pokemon_back_texture{"assets/sprites/intro/pokemon_back.png"}
+    m_pokemon_front_texture{loadPokemonTexture(m_enemy.getSpecies(), "front", "assets/sprites/intro/pokemon.png")}, //claude: pokemon sprites, nickname (species, not the shown name)
+    m_pokemon_back_texture{loadPokemonTexture(m_player.getSpecies(), "back", "assets/sprites/intro/pokemon_back.png")}, //claude: pokemon sprites, nickname (species, not the shown name)
+    m_enemy_team{std::move(enemy_team)}, //claude: trainers
+    m_trainer_name{std::move(trainer_name)}, //claude: trainers
+    m_on_end{std::move(on_end)} //claude: trainers
 {
     m_font.setSmooth(false);
     m_shadow_font.setSmooth(false);
@@ -115,7 +155,14 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, const Pokemon& 
     m_target_hp_player = m_player.getCurrHP();
     m_target_hp_enemy = m_enemy.getCurrHP();
 
-    queueText("En vill " + m_enemy.getName() + " dukket opp!");
+    //claude: trainers
+    if (!m_trainer_name.empty()) {
+        queueText(m_trainer_name + " vil kjempe!");
+        queueText(m_trainer_name + " sendte ut " + m_enemy.getName() + "!");
+    } else {
+        queueText("En vill " + m_enemy.getName() + " dukket opp!"); //claude: trainers (moved into the else)
+    }
+    //claude: trainers done
     queueText("Kom igjen, " + m_player.getName() + "!");
     showNextMessage();
 }
@@ -153,12 +200,15 @@ void BattleScene::afterMessages() {
         if (!m_end_queued) {
             m_end_queued = true;
             const int winner = m_simulator.getWinner();
-            if (winner == 1) queueText("Du vant kampen!");
+            if (winner == 1 && sendOutNextEnemy()) { m_end_queued = false; return; } //claude: trainers (the trainer has more Pokémon)
+            if (winner == 1 && !m_trainer_name.empty()) queueText("Du beseiret " + m_trainer_name + "!"); //claude: trainers
+            else if (winner == 1) queueText("Du vant kampen!"); //claude: trainers (added 'else')
             else if (winner == 2) queueText("Du tapte kampen...");
             else queueText("Begge Pokémonene besvimte!");
             showNextMessage();
         } else {
             saveToParty(); //claude: party
+            if (m_on_end) m_on_end(m_simulator.getWinner() == 1); //claude: trainers
             m_leave = true;
         }
         return;
@@ -174,6 +224,22 @@ void BattleScene::afterMessages() {
     const int move_count = static_cast<int>(menuMoves().size());
     if (m_cursor >= move_count) m_cursor = 0;
 }
+
+//claude: trainers
+bool BattleScene::sendOutNextEnemy() {
+    if (m_enemy_index + 1 >= m_enemy_team.size()) return false;
+
+    ++m_enemy_index;
+    m_enemy = m_enemy_team[m_enemy_index]; // same object, so the Simulator's reference stays valid
+    m_pokemon_front_texture = loadPokemonTexture(m_enemy.getSpecies(), "front", "assets/sprites/intro/pokemon.png"); //claude: nickname (species, not the shown name)
+    m_shown_hp_enemy = static_cast<float>(m_enemy.getCurrHP());
+    m_target_hp_enemy = m_enemy.getCurrHP();
+
+    queueText(m_trainer_name + " sendte ut " + m_enemy.getName() + "!");
+    showNextMessage();
+    return true;
+}
+//claude: trainers done
 
 std::vector<int> BattleScene::menuMoves() const {
     std::vector<int> indexes;

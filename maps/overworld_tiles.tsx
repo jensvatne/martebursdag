@@ -963,6 +963,7 @@
  <tile id="243">
   <properties>
    <property name="grass" type="bool" value="true"/>
+   <property name="grass_overlay" type="int" value="651"/>
   </properties>
  </tile>
  <tile id="244">
@@ -1353,11 +1354,13 @@
  <tile id="366">
   <properties>
    <property name="grass" type="bool" value="true"/>
+   <property name="grass_overlay" type="int" value="652"/>
   </properties>
  </tile>
  <tile id="367">
   <properties>
    <property name="grass" type="bool" value="true"/>
+   <property name="grass_overlay" type="int" value="653"/>
   </properties>
  </tile>
  <tile id="368">

@@ -9,4 +9,8 @@ struct NpcSpawn{
     std::string sprite_path;   
     direction facing = DOWN;  
     std::string condition;     // flag condition (see GameFlags::check); the NPC is only there while it holds, empty = always //claude: npc conditions
+    //claude: trainers
+    std::string trainer;       // trainer id in data/trainers.txt; empty = not a trainer
+    int sight = 0;             // how many tiles straight ahead the trainer spots the player (0 = only when talked to)
+    //claude: trainers done
 };

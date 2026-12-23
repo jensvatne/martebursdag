@@ -26,6 +26,7 @@ class TileMap {
         //claude solution for above-layer rows
         void drawAboveRows(sf::RenderTarget& target, int firstRow, int lastRow) const; // above-layer rows [firstRow, lastRow)
         //claude solution for above-layer rows done
+        void drawGrassOverlay(sf::RenderTarget& target, sf::Vector2f actorPixelPosition) const; //claude: grass overlay (hides an actor's feet if the tile it is closest to is tall grass)
 
         const Warp* findWarpAt(sf::Vector2i tile) const; // find the warp
 
@@ -44,6 +45,7 @@ class TileMap {
         std::string m_encounterTable;
         //claude: encounters done
         std::vector<std::optional<direction>> m_ledges; //claude: ledges (same layout as m_collision)
+        std::vector<int> m_grassOverlays; //claude: grass overlay (same layout as m_collision; local id of the tile drawn over the feet, -1 = none)
         std::vector<Warp> m_warps;
         std::vector<NpcSpawn> m_npcSpawns;
         std::vector<Trigger> m_triggers; //claude: game flags

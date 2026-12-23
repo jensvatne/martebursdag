@@ -20,6 +20,7 @@ class Party {
         const Pokemon& get(std::size_t index) const;
 
         int firstAbleIndex() const;             // first Pokémon that hasn't fainted; -1 if there is none
+        void healAll();                         // full HP and PP, no status (after a lost battle; later the Pokémon Center) //claude: trainers
 
     private:
         std::vector<Pokemon> m_pokemon;

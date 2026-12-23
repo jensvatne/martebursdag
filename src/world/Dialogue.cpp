@@ -78,7 +78,13 @@ DialogueTable loadDialogue(const std::string& path) {
 
             if ((verb == "set" || verb == "clear") && !flag.empty()) {
                 variants.back().changes.push_back(FlagChange{flag, verb == "set"});
-            } else {
+            }
+            //claude: starter selection
+            else if (verb == "script" && !flag.empty()) {
+                variants.back().script = flag; // the word after "script" is the script id
+            }
+            //claude: starter selection done
+            else {
                 std::cerr << "dialogue: unknown command in [" << current_id << "]: " << line << "\n";
             }
             continue;

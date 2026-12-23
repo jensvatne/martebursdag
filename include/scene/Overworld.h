@@ -14,8 +14,11 @@
 #include "game/GameFlags.h" //claude: game flags
 #include "game/Party.h" //claude: party
 #include "world/Encounters.h" //claude: encounters
+#include "world/Trainers.h" //claude: trainers
+#include <memory> //claude: trainers
 //claude: scripts
 #include "world/Script.h"
+#include "ui/PokemonPreview.h" //claude: pokemon preview
 #include <deque>
 #include <functional>
 //claude: scripts done
@@ -64,6 +67,12 @@ class Overworld : public IScene {
         void updateScriptWalk();                            // starts the next step of a walk command
         void updateFollower();                              // the follower steps into the tile the leader just left
         GridActor* findActor(const std::string& id);        // "player" or an NPC id; nullptr if there is none
+        //claude: trainers
+        void checkForTrainers();                            // a step just ended: does an unbeaten trainer see the player?
+        const NpcSpawn* findSpawn(const std::string& npc_id) const;
+        bool canChallenge(const NpcSpawn& spawn) const;     // an unbeaten trainer, and the player has a Pokémon that can fight
+        void startTrainerScript(const std::string& npc_id, const std::string& trainer_id, bool spotted);
+        //claude: trainers done
         std::vector<direction> findPath(const GridActor& mover, const std::function<bool(sf::Vector2i)>& is_goal) const;
         //claude: scripts done
 
@@ -103,7 +112,26 @@ class Overworld : public IScene {
         std::string m_follower_id;                          // follow: this actor steps after the leader
         std::string m_leader_id;
         //claude: scripts done
+        //claude: starter selection
+        bool m_pending_question = false;                    // the pending dialogue ends in a JA/NEI question (ask command)
+        std::optional<bool> m_script_answer;                // the answer to it, once given (true = JA)
+        std::string m_branch_script;                        // the script an answered ask goes on with
+        //claude: starter selection done
+        //claude: pokemon preview
+        PokemonPreview m_preview;                           // show_pokemon/hide_pokemon: a Pokémon's picture above the text box
+        std::optional<std::size_t> m_pending_naming;        // name_pokemon: party index to open the naming screen for on the next update
+        //claude: pokemon preview done
         bool m_battle_keys_down = false; //claude: battle scene (the 4+5+6 debug keys were held last frame)
+        //claude: trainers
+        TrainerTable m_trainers = loadTrainers("data/trainers.txt");
+        std::vector<ScriptCommand> m_trainer_script;        // built on the fly when a trainer challenges the player
+        std::unique_ptr<IScene> m_pending_battle;           // a trainer battle to push on the next update
+        std::optional<bool> m_battle_won;                   // set by the battle's on_end (true = won)
+        bool m_battle_skipped = false;                      // the battle command couldn't start a battle
+        std::string m_emote_actor;                          // who has a "!" over their head, empty = nobody
+        float m_emote_timer = 0.f;                          // seconds left of the "!"
+        sf::Texture m_emote_texture{"assets/sprites/ui/emote_exclamation.png"};
+        //claude: trainers done
         //claude: encounters
         EncounterTables m_encounters = loadEncounters("data/encounters.txt");
         std::mt19937 m_random{std::random_device{}()};

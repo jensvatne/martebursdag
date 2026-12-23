@@ -18,6 +18,14 @@
 #   follow <follower> <leader>          the follower steps into every tile the leader leaves
 #   unfollow                            stop following
 #   warp <map> <x> <y> <dir>            fade out, load the map, then the next commands run while it fades in
+#   give_pokemon <species> <level>      add a new Pokémon to the party and say so (species as in the Pokémon data file, one word)
+#   show_pokemon <species>              show the Pokémon's picture in a box above the text box (hidden when the script ends)
+#   hide_pokemon
+#   name_pokemon                        open the naming screen for the newest party member, wait until it closes
+#   ask <dialogue_id> <yes> <no>        show a dialogue whose last page is a JA/NEI question, then go on with the
+#                                       script <yes> or <no> ("-" = carry on with this script's next command)
+#
+# A dialogue version in data/dialogue.txt can also start a script with "> script <id>" (e.g. talking to a Pokéball).
 
 [professor_stop]
 # Pallet town: the professor stops Marte on the way to Route 1 and takes her to the lab (story.txt)
@@ -54,3 +62,51 @@ speed jens 1
 say jens_gift_talk
 walk jens up 2
 despawn jens
+
+# ---------- Starter selection (lab) ----------
+# Talking to a Pokéball on the lab table runs starter_N (via "> script" in [lab_ball_N] in data/dialogue.txt).
+# The ball's Pokémon is shown in a box while the professor asks; JA gives it, then he offers a nickname.
+
+[starter_1]
+show_pokemon Bulbasaur
+ask starter_1_ask starter_1_take -
+
+[starter_1_take]
+hide_pokemon
+set has_starter
+set took_ball_1
+say starter_1_chosen
+give_pokemon Bulbasaur 5
+ask starter_1_nickname starter_nickname -
+
+[starter_2]
+show_pokemon Charmander
+ask starter_2_ask starter_2_take -
+
+[starter_2_take]
+hide_pokemon
+set has_starter
+set took_ball_2
+say starter_2_chosen
+give_pokemon Charmander 5
+ask starter_2_nickname starter_nickname -
+
+[starter_3]
+show_pokemon Squirtle
+ask starter_3_ask starter_3_take -
+
+[starter_3_take]
+hide_pokemon
+set has_starter
+set took_ball_3
+say starter_3_chosen
+give_pokemon Squirtle 5
+ask starter_3_nickname starter_nickname -
+
+[starter_nickname]
+name_pokemon
+
+[lab_no_leave]
+# stepping on the lab's exit mat without a starter: the professor calls Marte back
+say lab_no_leave
+walk player up 1

@@ -8,6 +8,9 @@
 #include <cstddef> //claude: party
 #include <deque>
 #include <memory>
+#include <functional> //claude: trainers
+#include <string> //claude: trainers
+#include <vector> //claude: trainers
 
 // Fire Red-style battle screen for one 1v1 battle, pushed on top of the overworld.
 // It shows the intro text, lets the player pick a move, runs the turn in the Simulator
@@ -16,6 +19,12 @@
 class BattleScene : public IScene {
     public:
         BattleScene(Party& party, std::size_t player_index, const Pokemon& enemy); //claude: party (fights with a party member instead of a loose copy)
+        //claude: trainers
+        // a trainer battle: the team is sent out in order, and on_end(won) is called just before the scene pops
+        // (enemy_team must not be empty)
+        BattleScene(Party& party, std::size_t player_index, std::vector<Pokemon> enemy_team,
+                    std::string trainer_name, std::function<void(bool won)> on_end);
+        //claude: trainers done
 
         void handleEvent(const sf::Event& event) override;
         SceneTransition update(sf::Time dt) override;
@@ -35,6 +44,7 @@ class BattleScene : public IScene {
         int pickEnemyMove();
         void saveToParty();                         // writes your Pokémon back, without the battle-only state //claude: party
         std::vector<int> menuMoves() const;         // move indexes shown in the menu (Struggle at 0 is left out)
+        bool sendOutNextEnemy();                    // trainer battles: the next team member comes out; false if there is none //claude: trainers
 
         void drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const;
         void drawMoveMenu(sf::RenderTarget& target) const;
@@ -59,7 +69,7 @@ class BattleScene : public IScene {
         sf::Texture m_player_box_texture;   // player name/HP/EXP box
         sf::Texture m_menu_texture;         // move menu with the PP panel
         sf::Texture m_text_box_texture;     // dark blue battle text box
-        // placeholder Pokémon until real sprites exist: the enemy is seen from the front, yours from behind
+        // the enemy is seen from the front, yours from behind; species without a sprite in assets/sprites/pokemon get the placeholder //claude: pokemon sprites (comment only)
         sf::Texture m_pokemon_front_texture;
         sf::Texture m_pokemon_back_texture;
 
@@ -74,6 +84,13 @@ class BattleScene : public IScene {
         float m_shown_hp_enemy = 0.f;
         int m_target_hp_player = 0;
         int m_target_hp_enemy = 0;
+
+        //claude: trainers
+        std::vector<Pokemon> m_enemy_team;          // the whole enemy team; m_enemy is a copy of member m_enemy_index
+        std::size_t m_enemy_index = 0;
+        std::string m_trainer_name;                 // empty = a wild battle
+        std::function<void(bool)> m_on_end;
+        //claude: trainers done
 };
 
 //claude: party

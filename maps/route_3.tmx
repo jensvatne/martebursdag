@@ -131,6 +131,8 @@
    <properties>
     <property name="facing" value="right"/>
     <property name="id" value="route_3_bug_catcher_1"/>
+    <property name="sight" type="int" value="4"/>
+    <property name="trainer" value="route_3_bug_catcher_1"/>
     <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
   </object>
@@ -138,6 +140,8 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="route_3_youngster_1"/>
+    <property name="sight" type="int" value="4"/>
+    <property name="trainer" value="route_3_youngster_1"/>
     <property name="sprite" value="assets/sprites/npcs/firered/youngster.png"/>
    </properties>
   </object>
@@ -145,6 +149,8 @@
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="route_3_lass_1"/>
+    <property name="sight" type="int" value="4"/>
+    <property name="trainer" value="route_3_lass_1"/>
     <property name="sprite" value="assets/sprites/npcs/firered/lass.png"/>
    </properties>
   </object>
@@ -152,6 +158,8 @@
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="route_3_bug_catcher_2"/>
+    <property name="sight" type="int" value="4"/>
+    <property name="trainer" value="route_3_bug_catcher_2"/>
     <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
   </object>
@@ -159,6 +167,8 @@
    <properties>
     <property name="facing" value="down"/>
     <property name="id" value="route_3_youngster_2"/>
+    <property name="sight" type="int" value="4"/>
+    <property name="trainer" value="route_3_youngster_2"/>
     <property name="sprite" value="assets/sprites/npcs/firered/youngster.png"/>
    </properties>
   </object>
@@ -166,6 +176,8 @@
    <properties>
     <property name="facing" value="left"/>
     <property name="id" value="route_3_lass_2"/>
+    <property name="sight" type="int" value="4"/>
+    <property name="trainer" value="route_3_lass_2"/>
     <property name="sprite" value="assets/sprites/npcs/firered/lass.png"/>
    </properties>
   </object>
@@ -173,6 +185,8 @@
    <properties>
     <property name="facing" value="up"/>
     <property name="id" value="route_3_bug_catcher_3"/>
+    <property name="sight" type="int" value="4"/>
+    <property name="trainer" value="route_3_bug_catcher_3"/>
     <property name="sprite" value="assets/sprites/npcs/firered/bug_catcher.png"/>
    </properties>
   </object>
