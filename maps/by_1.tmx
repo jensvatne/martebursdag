@@ -229,6 +229,7 @@
   </object>
   <object id="24" name="snorlax_left" type="npc" x="320" y="144" width="16" height="16">
    <properties>
+    <property name="condition" value="!snorlax_gone"/>
     <property name="facing" value="down"/>
     <property name="id" value="snorlax_left"/>
     <property name="sprite" value="assets/sprites/npcs/firered/snorlax_left.png"/>
@@ -236,6 +237,7 @@
   </object>
   <object id="25" name="snorlax_right" type="npc" x="336" y="144" width="16" height="16">
    <properties>
+    <property name="condition" value="!snorlax_gone"/>
     <property name="facing" value="down"/>
     <property name="id" value="snorlax_right"/>
     <property name="sprite" value="assets/sprites/npcs/firered/snorlax_right.png"/>

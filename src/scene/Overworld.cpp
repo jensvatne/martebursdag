@@ -107,8 +107,10 @@ void Overworld::updateHeldDirections() {
 
 void Overworld::spawnNpcs() {
     m_npcs.clear();
+    m_hidden_npcs.clear(); //claude: npc conditions
 
     for (const auto& spawn : m_tilemap.getNpcSpawns()) {
+        if (!m_flags.check(spawn.condition)) { m_hidden_npcs.insert(spawn.id); continue; } //claude: npc conditions (not there while the condition fails)
         auto it = m_npc_textures.find(spawn.sprite_path);
 
         if (it == m_npc_textures.end()) {
@@ -122,6 +124,34 @@ void Overworld::spawnNpcs() {
         m_npcs.push_back(Npc{spawn.id, GridActor(spawn.tile, spawn.facing, m_tilemap.getTileSize(), it->second)});
     }
 }
+
+//claude: npc conditions
+void Overworld::refreshNpcs() {
+    // only reacts when a condition flips, so NPCs moved or despawned by a script are left alone
+    for (const auto& spawn : m_tilemap.getNpcSpawns()) {
+        const bool should_be_there = m_flags.check(spawn.condition);
+        const bool hidden = m_hidden_npcs.count(spawn.id) > 0;
+
+        if (!should_be_there && !hidden) {
+            m_hidden_npcs.insert(spawn.id);
+            std::erase_if(m_npcs, [&](const Npc& npc) { return npc.id == spawn.id; });
+        }
+        else if (should_be_there && hidden) {
+            m_hidden_npcs.erase(spawn.id);
+            auto it = m_npc_textures.find(spawn.sprite_path);
+            if (it == m_npc_textures.end()) {
+                sf::Texture texture;
+                if (!texture.loadFromFile(spawn.sprite_path)) {
+                    std::cerr << "Overworld: failed to load npc sprite " << spawn.sprite_path << " for '" << spawn.id << "', skipping\n";
+                    continue;
+                }
+                it = m_npc_textures.emplace(spawn.sprite_path, std::move(texture)).first;
+            }
+            m_npcs.push_back(Npc{spawn.id, GridActor(spawn.tile, spawn.facing, m_tilemap.getTileSize(), it->second)});
+        }
+    }
+}
+//claude: npc conditions done
 
 void Overworld::interact() {
     const sf::Vector2i facing_tile = m_player.getPosition() + directionToOffset(m_player.getFacing());
@@ -186,6 +216,18 @@ SceneTransition Overworld::update(sf::Time dt) {
     }
     //claude: battle scene done
 
+    //claude: encounters (a wild Pokémon jumped out of the grass on the last step)
+    if (m_pending_wild) {
+        Pokemon wild = std::move(*m_pending_wild);
+        m_pending_wild.reset();
+        const int lead = m_party.firstAbleIndex();
+        if (lead >= 0) {
+            setRunning(false);
+            return {SceneAction::Push, std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead), wild)};
+        }
+    }
+    //claude: encounters done
+
     //claude: dialogue (open the text box asked for by interact)
     if (m_pending_dialogue) {
         std::vector<std::string> lines = std::move(*m_pending_dialogue);
@@ -193,6 +235,7 @@ SceneTransition Overworld::update(sf::Time dt) {
         return {SceneAction::Push, std::make_unique<DialogueScene>(lines)};
     }
     //claude: dialogue done
+    refreshNpcs(); // flags may have changed (dialogue, script) //claude: npc conditions
     updateHeldDirections(); // every frame, so presses during a step are tracked in order
     if (m_script) updateScript(dt); //claude: scripts
     if (m_fade_phase != FadePhase::None) updateFade(dt); //claude: fade to black
@@ -235,7 +278,12 @@ SceneTransition Overworld::update(sf::Time dt) {
     for (auto& npc : m_npcs) {
         npc.actor.update(dt);
     }
-    if (was_moving && !m_player.isMoving()) checkForWrap();
+    //claude: encounters (was one line: only checkForWrap)
+    if (was_moving && !m_player.isMoving()) {
+        checkForWrap();
+        checkForEncounter(); // after warps/triggers, which win
+    }
+    //claude: encounters done
     //claude: running
     // a run ends when the step is over and the next frame won't start another run step
     // (Shift or the direction let go, a turn coming, or a warp/trigger/script/outfit change taking over)
@@ -388,6 +436,20 @@ void Overworld::checkForWrap() {
     m_fade_timer = 0.f;
     //claude solution for fade to black done
 }
+
+//claude: encounters
+// a step just ended: in tall grass, maybe a wild Pokémon jumps out (the battle starts on the next update)
+void Overworld::checkForEncounter() {
+    if (m_script || m_fade_phase != FadePhase::None || m_pending_dialogue || m_pending_warp) return; // something else took over this step
+    if (!m_tilemap.isGrass(m_player.getPosition())) return;
+    if (m_party.firstAbleIndex() < 0) return; // nobody who can fight (or no Pokémon yet)
+
+    const auto table = m_encounters.find(m_tilemap.getEncounterTable());
+    if (table == m_encounters.end()) return; // no table: grass without wild Pokémon
+
+    m_pending_wild = rollEncounter(table->second, m_random);
+}
+//claude: encounters done
 
 // the rest of your old checkForWrap moved here; only the marked lines are new
 //claude solution for fade to black

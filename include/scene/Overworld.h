@@ -9,9 +9,11 @@
 #include <vector>
 //claude solution for fade to black done
 #include <map>
+#include <unordered_set> //claude: npc conditions
 #include "world/Dialogue.h" //claude: npc dialogue
 #include "game/GameFlags.h" //claude: game flags
 #include "game/Party.h" //claude: party
+#include "world/Encounters.h" //claude: encounters
 //claude: scripts
 #include "world/Script.h"
 #include <deque>
@@ -38,6 +40,7 @@ class Overworld : public IScene {
         void tryMoveActor(GridActor& actor, direction dir);
         void updateCamera();
         void checkForWrap();
+        void checkForEncounter(); //claude: encounters (rolls for a wild Pokémon when a step ends in tall grass)
         //claude solution for fade to black
         void performWarp();
         void updateFade(sf::Time dt);
@@ -49,6 +52,7 @@ class Overworld : public IScene {
         //claude: running done
         void updateHeldDirections();
         void spawnNpcs();
+        void refreshNpcs(); // adds/removes map NPCs whose condition changed since they were spawned //claude: npc conditions
         void interact(); //interact button
         bool startDialogue(const std::string& id); //claude: game flags (picks the version that fits the flags; false if there is nothing to say)
         //claude: scripts
@@ -75,6 +79,7 @@ class Overworld : public IScene {
         GridActor m_player;
         Camera m_camera;std::map<std::string, sf::Texture> m_npc_textures;
         std::vector<Npc> m_npcs;
+        std::unordered_set<std::string> m_hidden_npcs; // ids of this map's NPCs left out because their condition doesn't hold //claude: npc conditions
 
         float m_turn_timer = 0.f; //claude: seconds the current direction key has been held after a turn
         float m_turn_delay = 0.05f; //claude: how long to hold after turning before walking starts
@@ -99,6 +104,11 @@ class Overworld : public IScene {
         std::string m_leader_id;
         //claude: scripts done
         bool m_battle_keys_down = false; //claude: battle scene (the 4+5+6 debug keys were held last frame)
+        //claude: encounters
+        EncounterTables m_encounters = loadEncounters("data/encounters.txt");
+        std::mt19937 m_random{std::random_device{}()};
+        std::optional<Pokemon> m_pending_wild;          // the wild Pokémon to fight on the next update
+        //claude: encounters done
 
         //claude solution for fade to black
         enum class FadePhase { None, FadingOut, FadingIn };

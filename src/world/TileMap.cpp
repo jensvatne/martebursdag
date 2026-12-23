@@ -45,6 +45,13 @@ bool TileMap::loadFromFile(const std::string& path) {
     m_height = map.getTileCount().y;
 
     m_collision.assign(static_cast<std::size_t>(m_width) * m_height, false);
+    //claude: encounters
+    m_grass.assign(static_cast<std::size_t>(m_width) * m_height, false);
+    m_encounterTable.clear();
+    for (const auto& prop : map.getProperties()) {
+        if (prop.getName() == "encounters") m_encounterTable = prop.getStringValue();
+    }
+    //claude: encounters done
 
     m_belowLayers.clear(); // emtpy below layers
     //claude solution for above-layer rows
@@ -55,6 +62,20 @@ bool TileMap::loadFromFile(const std::string& path) {
     m_triggers.clear(); //claude: game flags
 
     const unsigned int columnCount = tileset.getColumnCount();
+
+    //claude: encounters
+    // one pass over the tileset: which local tile ids are solid / tall grass, so the tile loop only looks them up
+    std::vector<bool> solidIds(tileset.getTileCount(), false);
+    std::vector<bool> grassIds(tileset.getTileCount(), false);
+    for (const auto& tile : tileset.getTiles()) {
+        if (tile.ID >= tileset.getTileCount()) continue;
+        for (const auto& prop : tile.properties) {
+            if (prop.getType() != tmx::Property::Type::Boolean || !prop.getBoolValue()) continue;
+            if (prop.getName() == "solid") solidIds[tile.ID] = true;
+            else if (prop.getName() == "grass") grassIds[tile.ID] = true;
+        }
+    }
+    //claude: encounters done
 
     for (const auto& layer : map.getLayers()) { // going through each layer
         if (layer->getType() == tmx::Layer::Type::Tile) { // checking that the layer is of tiletype
@@ -124,16 +145,13 @@ bool TileMap::loadFromFile(const std::string& path) {
                 v.texCoords = {left, top + m_tileSize};
                 dest.append(v); //claude: above-layer rows (was tileLayersVertices.append)
 
-                const tmx::Tileset::Tile* tileData = tileset.getTile(tiles[i].ID);
-
-                if (!isAboveLayer && tileData != nullptr) {
-                    for (const auto& a : tileData->properties) {
-                        if (a.getName() == "solid" && a.getType() == tmx::Property::Type::Boolean && a.getBoolValue() == true) {
-                            m_collision[y * m_width + x] = true;
-                            break;
-                        }
-                    }
+                //claude: encounters (replaces the per-tile getTile + property search)
+                // only ever sets true, so a solid/grass tile on any below layer marks the cell
+                if (!isAboveLayer && localId < solidIds.size()) {
+                    if (solidIds[localId]) m_collision[y * m_width + x] = true;
+                    if (grassIds[localId]) m_grass[y * m_width + x] = true;
                 }
+                //claude: encounters done
             }
 
             if (!isAboveLayer) { //claude: above-layer rows (was an if/else that also pushed above layers)
@@ -154,6 +172,7 @@ bool TileMap::loadFromFile(const std::string& path) {
                         if (prop.getName() == "id") npc.id = prop.getStringValue();
                         else if (prop.getName() == "sprite") npc.sprite_path = prop.getStringValue();
                         else if (prop.getName() == "facing") npc.facing = stringToDirection(prop.getStringValue());
+                        else if (prop.getName() == "condition") npc.condition = prop.getStringValue(); //claude: npc conditions
                     }
 
                     if (npc.sprite_path.empty()) {
@@ -257,6 +276,19 @@ bool TileMap::isSolid(sf::Vector2i tile) const {
 
     return m_collision[static_cast<std::size_t>(tile.y) * m_width + tile.x]; // check the specific tile
 }
+
+//claude: encounters
+bool TileMap::isGrass(sf::Vector2i tile) const {
+    if (tile.x < 0 || tile.y < 0) return false;
+    if (static_cast<unsigned int>(tile.x) >= m_width || static_cast<unsigned int>(tile.y) >= m_height) return false;
+
+    return m_grass[static_cast<std::size_t>(tile.y) * m_width + tile.x];
+}
+
+const std::string& TileMap::getEncounterTable() const {
+    return m_encounterTable;
+}
+//claude: encounters done
 
 const Warp* TileMap::findWarpAt(sf::Vector2i tile) const {
     for (const auto& warp : m_warps) {

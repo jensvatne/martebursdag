@@ -8,4 +8,5 @@ struct NpcSpawn{
     std::string id;            // unique name, for dialogue/flags later
     std::string sprite_path;   
     direction facing = DOWN;  
+    std::string condition;     // flag condition (see GameFlags::check); the NPC is only there while it holds, empty = always //claude: npc conditions
 };
