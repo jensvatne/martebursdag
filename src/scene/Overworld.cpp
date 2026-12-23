@@ -900,6 +900,12 @@ void Overworld::startCommand(const ScriptCommand& command) {
         m_pending_naming = m_party.size() - 1;
     }
     //claude: pokemon preview done
+    //claude: heal
+    else if (verb == "heal") {
+        // heal: the whole party gets full HP and PP, and status is cleared
+        m_party.healAll();
+    }
+    //claude: heal done
     //claude: starter selection
     else if (verb == "ask") {
         // ask <dialogue_id> <yes_script> <no_script>: the dialogue's last page is a JA/NEI question,

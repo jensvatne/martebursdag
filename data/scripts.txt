@@ -26,6 +26,7 @@
 #   wild_battle <species> <level>       battle one wild Pokémon (lost = sent home, script stops)
 #   ask <dialogue_id> <yes> <no>        show a dialogue whose last page is a JA/NEI question, then go on with the
 #                                       script <yes> or <no> ("-" = carry on with this script's next command)
+#   heal                                heal the whole party: full HP and PP, status cleared
 #
 # A dialogue version in data/dialogue.txt can also start a script with "> script <id>" (e.g. talking to a Pokéball).
 
@@ -131,3 +132,27 @@ say lise_lotte_challenge
 battle gym_by_2_lise_lotte
 say lise_lotte_beaten
 set has_guitar
+
+# ---------- Healing ----------
+# Mom heals once Marte has a starter ("> script mom_heal" in [mom] in data/dialogue.txt).
+
+[mom_heal]
+say mom_heal_rest
+wait 0.5
+heal
+say mom_heal_done
+
+# Every Pokémon Center nurse runs this ("> script nurse_heal" in data/dialogue.txt), Fire Red's flow.
+
+[nurse_heal]
+ask nurse_welcome nurse_heal_yes nurse_heal_no
+
+[nurse_heal_yes]
+say nurse_take
+wait 1
+heal
+say nurse_done
+say nurse_bye
+
+[nurse_heal_no]
+say nurse_bye
