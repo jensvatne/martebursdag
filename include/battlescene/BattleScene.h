@@ -4,15 +4,18 @@
 #include "ui/TextBox.h"
 #include "battle/Simulator.h"
 #include "pokemon/Pokemon.h"
+#include "game/Party.h" //claude: party
+#include <cstddef> //claude: party
 #include <deque>
 #include <memory>
 
 // Fire Red-style battle screen for one 1v1 battle, pushed on top of the overworld.
 // It shows the intro text, lets the player pick a move, runs the turn in the Simulator
 // and shows its messages one by one while the HP bars go down. Pops itself when someone faints.
+// Your Pokémon is a copy of a party member; HP, PP and status are written back when the battle ends. //claude: party
 class BattleScene : public IScene {
     public:
-        BattleScene(const Pokemon& player, const Pokemon& enemy);
+        BattleScene(Party& party, std::size_t player_index, const Pokemon& enemy); //claude: party (fights with a party member instead of a loose copy)
 
         void handleEvent(const sf::Event& event) override;
         SceneTransition update(sf::Time dt) override;
@@ -30,11 +33,16 @@ class BattleScene : public IScene {
         void afterMessages();                       // what comes when the queue is empty
         void playTurn(int player_move);             // runs one turn with the player's move index
         int pickEnemyMove();
+        void saveToParty();                         // writes your Pokémon back, without the battle-only state //claude: party
         std::vector<int> menuMoves() const;         // move indexes shown in the menu (Struggle at 0 is left out)
 
         void drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokemon, float shown_hp, bool is_player) const;
         void drawMoveMenu(sf::RenderTarget& target) const;
 
+        //claude: party
+        Party& m_party;                 // owned by main.cpp
+        std::size_t m_player_index;     // which party member is fighting
+        //claude: party done
         // the Pokémon must be declared before the Simulator, which keeps references to them
         Pokemon m_player;
         Pokemon m_enemy;
@@ -68,6 +76,10 @@ class BattleScene : public IScene {
         int m_target_hp_enemy = 0;
 };
 
-// Debug: a battle between two random Pokémon from the test data, with four fixed moves each.
-std::unique_ptr<BattleScene> makeTestBattle();
+//claude: party
+// Debug: your party's first Pokémon that can fight against a random Pokémon from the test data.
+// If the party is empty, a random test Pokémon (four fixed moves) joins it first.
+// Returns nullptr if nobody in the party can fight.
+std::unique_ptr<BattleScene> makeTestBattle(Party& party);
+//claude: party done
 //claude: battle scene done

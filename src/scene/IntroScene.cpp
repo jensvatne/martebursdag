@@ -32,8 +32,9 @@ namespace {
     }
 }
 
-IntroScene::IntroScene(GameFlags& flags) : //claude: game flags
+IntroScene::IntroScene(GameFlags& flags, Party& party) : //claude: game flags, party (added party)
     m_flags{flags}, //claude: game flags
+    m_party{party}, //claude: party
     m_font{"assets/fonts/text.ttf"},
     m_shadow_font{"assets/fonts/text_shadow.ttf"},
     m_professor_texture{"assets/sprites/intro/professor.png"},
@@ -131,7 +132,7 @@ void IntroScene::handleEvent(const sf::Event& event) {
 
 SceneTransition IntroScene::update(sf::Time dt) {
     if (m_done) {
-        return {SceneAction::Replace, std::make_unique<Overworld>(m_flags, start_map, start_tile, start_facing)}; //claude: game flags (passes the flags on)
+        return {SceneAction::Replace, std::make_unique<Overworld>(m_flags, m_party, start_map, start_tile, start_facing)}; //claude: game flags (passes the flags on), party (passes the party on)
     }
 
     // cap dt so a slow frame doesn't skip an animation

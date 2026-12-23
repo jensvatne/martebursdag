@@ -62,7 +62,7 @@ void Pokemon::healDamage(int healing) {
 }
 
 
-bool Pokemon::hasFainted() {return m_curr_HP < 1;} //sjekker om pokemon har faintet
+bool Pokemon::hasFainted() const {return m_curr_HP < 1;} //sjekker om pokemon har faintet //claude: party (made const)
 
 //status
 void Pokemon::setStatus(Status status) {m_status = status;} //sette status til noe spesifikt (kan være none)

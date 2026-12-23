@@ -11,6 +11,7 @@
 #include <map>
 #include "world/Dialogue.h" //claude: npc dialogue
 #include "game/GameFlags.h" //claude: game flags
+#include "game/Party.h" //claude: party
 //claude: scripts
 #include "world/Script.h"
 #include <deque>
@@ -25,7 +26,7 @@ struct Npc {
 class Overworld : public IScene {
 
     public:
-        Overworld(GameFlags& flags, const std::string& filepath, sf::Vector2i start_tile = {12, 10}, direction start_facing = DOWN); //claude: intro (added start tile and facing), game flags (added flags)
+        Overworld(GameFlags& flags, Party& party, const std::string& filepath, sf::Vector2i start_tile = {12, 10}, direction start_facing = DOWN); //claude: intro (added start tile and facing), game flags (added flags), party (added party)
 
         void handleEvent(const sf::Event&) override;
         SceneTransition update(sf::Time) override;
@@ -42,6 +43,10 @@ class Overworld : public IScene {
         void updateFade(sf::Time dt);
         //claude solution for fade to black done
         void updateOutfitChange(sf::Time dt); //claude to toggle outfits
+        //claude: running
+        void setRunning(bool running);  // speed factor 2 and the run sheet, or 1 and the walk sheet
+        void refreshPlayerTexture();    // picks walk/run x normal/winter
+        //claude: running done
         void updateHeldDirections();
         void spawnNpcs();
         void interact(); //interact button
@@ -59,9 +64,14 @@ class Overworld : public IScene {
         //claude: scripts done
 
         GameFlags& m_flags; //claude: game flags (owned by main.cpp, shared by every scene)
+        Party& m_party; //claude: party (owned by main.cpp, shared by every scene)
         TileMap m_tilemap;
         sf::Texture m_player_texture;
         sf::Texture m_player_winter_texture; //claude to toggle outfits
+        //claude: running
+        sf::Texture m_player_run_texture;
+        sf::Texture m_player_run_winter_texture;
+        //claude: running done
         GridActor m_player;
         Camera m_camera;std::map<std::string, sf::Texture> m_npc_textures;
         std::vector<Npc> m_npcs;
@@ -100,6 +110,7 @@ class Overworld : public IScene {
         //claude solution for fade to black done
 
         bool m_wearing_winter = false; //claude to toggle outfits
+        bool m_running = false; //claude: running (the player is running: run sheet + double speed)
         bool m_changing_outfit = false; //claude to toggle outfits
         bool m_outfit_swapped = false; //claude to toggle outfits
         float m_outfit_timer = 0.f; //claude to toggle outfits

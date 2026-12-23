@@ -11,10 +11,13 @@
 #include <cstdint>
 //claude solution for fade to black done
 
-Overworld::Overworld(GameFlags& flags, const std::string& filepath, sf::Vector2i start_tile, direction start_facing) : //claude: intro (added start tile and facing), game flags (added flags)
+Overworld::Overworld(GameFlags& flags, Party& party, const std::string& filepath, sf::Vector2i start_tile, direction start_facing) : //claude: intro (added start tile and facing), game flags (added flags), party (added party)
     m_flags{flags}, //claude: game flags
+    m_party{party}, //claude: party
     m_player_texture{"assets/sprites/players/marte/walk.png"}, //claude to toggle outfits
     m_player_winter_texture{"assets/sprites/players/marte/walk_winter.png"}, //claude to toggle outfits
+    m_player_run_texture{"assets/sprites/players/marte/run.png"}, //claude: running
+    m_player_run_winter_texture{"assets/sprites/players/marte/run_winter.png"}, //claude: running
     m_player{start_tile, start_facing, 16, m_player_texture} //claude: intro (uses the start tile and facing)
 {
     m_tilemap.loadFromFile(filepath);
@@ -43,6 +46,19 @@ void Overworld::handleEvent(const sf::Event& event) {
 }
 
 // spins the player in place and swaps the outfit halfway through //claude to toggle outfits
+//claude: running
+void Overworld::setRunning(bool running) {
+    m_running = running;
+    m_player.setSpeedFactor(running ? 2.f : 1.f);
+    refreshPlayerTexture();
+}
+
+void Overworld::refreshPlayerTexture() {
+    if (m_running) m_player.setTexture(m_wearing_winter ? m_player_run_winter_texture : m_player_run_texture);
+    else m_player.setTexture(m_wearing_winter ? m_player_winter_texture : m_player_texture);
+}
+//claude: running done
+
 void Overworld::updateOutfitChange(sf::Time dt) { //claude to toggle outfits
     static constexpr direction spin_order[4] = {DOWN, LEFT, UP, RIGHT}; //claude to toggle outfits
     m_outfit_timer += dt.asSeconds(); //claude to toggle outfits
@@ -50,7 +66,7 @@ void Overworld::updateOutfitChange(sf::Time dt) { //claude to toggle outfits
 
     if (!m_outfit_swapped && step >= outfit_spin_steps / 2) { //claude to toggle outfits
         m_wearing_winter = !m_wearing_winter; //claude to toggle outfits
-        m_player.setTexture(m_wearing_winter ? m_player_winter_texture : m_player_texture); //claude to toggle outfits
+        refreshPlayerTexture(); //claude: running (was: setTexture with the walk sheet for the outfit)
         m_outfit_swapped = true; //claude to toggle outfits
     } //claude to toggle outfits
 
@@ -155,7 +171,7 @@ SceneTransition Overworld::update(sf::Time dt) {
     // debug: holding 1, 2 and 3 together plays the intro
     using Key = sf::Keyboard::Key;
     if (sf::Keyboard::isKeyPressed(Key::Num1) && sf::Keyboard::isKeyPressed(Key::Num2) && sf::Keyboard::isKeyPressed(Key::Num3)) {
-        return {SceneAction::Replace, std::make_unique<IntroScene>(m_flags)}; //claude: game flags (passes the flags on)
+        return {SceneAction::Replace, std::make_unique<IntroScene>(m_flags, m_party)}; //claude: game flags (passes the flags on), party (passes the party on)
     }
     //claude: intro done
 
@@ -165,7 +181,8 @@ SceneTransition Overworld::update(sf::Time dt) {
     const bool start_battle = battle_keys && !m_battle_keys_down && !m_script && m_fade_phase == FadePhase::None && !m_player.isMoving();
     m_battle_keys_down = battle_keys;
     if (start_battle) {
-        return {SceneAction::Push, makeTestBattle()};
+        std::unique_ptr<BattleScene> battle = makeTestBattle(m_party); //claude: party
+        if (battle) return {SceneAction::Push, std::move(battle)}; //claude: party (nullptr: nobody can fight)
     }
     //claude: battle scene done
 
@@ -203,9 +220,10 @@ SceneTransition Overworld::update(sf::Time dt) {
                 //claude: running
                 // holding Shift (the B button) runs: each step is taken at twice the walking speed
                 const bool run_held = sf::Keyboard::isKeyPressed(Key::LShift) || sf::Keyboard::isKeyPressed(Key::RShift);
-                m_player.setSpeedFactor(run_held ? 2.f : 1.f);
+                setRunning(run_held);
                 //claude: running done
                 tryMoveActor(m_player, *held); //claude: try to step one tile (collision checked inside)
+                if (m_running && !m_player.isMoving()) setRunning(false); //claude: running (blocked: stand in the walk pose)
                 m_turned_this_press = false; //claude: keep walking without pausing between tiles
             } //claude: end of walk check
         } //claude: end of facing case
@@ -218,6 +236,16 @@ SceneTransition Overworld::update(sf::Time dt) {
         npc.actor.update(dt);
     }
     if (was_moving && !m_player.isMoving()) checkForWrap();
+    //claude: running
+    // a run ends when the step is over and the next frame won't start another run step
+    // (Shift or the direction let go, a turn coming, or a warp/trigger/script/outfit change taking over)
+    if (m_running && !m_player.isMoving()) {
+        const bool run_held = sf::Keyboard::isKeyPressed(Key::LShift) || sf::Keyboard::isKeyPressed(Key::RShift);
+        const bool keeps_going = run_held && !m_script && m_fade_phase == FadePhase::None && !m_changing_outfit
+                              && !m_held_directions.empty() && m_held_directions.back() == m_player.getFacing();
+        if (!keeps_going) setRunning(false);
+    }
+    //claude: running done
 
     updateCamera();
     return {SceneAction::None, nullptr};

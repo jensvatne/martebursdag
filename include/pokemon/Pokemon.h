@@ -23,7 +23,7 @@ class Pokemon {
         // battle
         void tookDamage(int damage);
         void healDamage(int healing);
-        bool hasFainted();
+        bool hasFainted() const; //claude: party (made const so Party can call it)
 
         // status
         void setStatus(Status status);

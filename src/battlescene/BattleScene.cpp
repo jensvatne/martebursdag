@@ -4,6 +4,7 @@
 #include "move/Move_loader.h"
 #include <algorithm>
 #include <cmath>
+#include <iostream> //claude: party
 #include <random>
 #include <string>
 
@@ -79,8 +80,10 @@ namespace {
     }
 }
 
-BattleScene::BattleScene(const Pokemon& player, const Pokemon& enemy) :
-    m_player{player},
+BattleScene::BattleScene(Party& party, std::size_t player_index, const Pokemon& enemy) : //claude: party
+    m_party{party}, //claude: party
+    m_player_index{player_index}, //claude: party
+    m_player{party.get(player_index)}, //claude: party (a copy; written back in saveToParty)
     m_enemy{enemy},
     m_simulator{m_player, m_enemy},
     m_font{"assets/fonts/text.ttf"},
@@ -155,6 +158,7 @@ void BattleScene::afterMessages() {
             else queueText("Begge Pokémonene besvimte!");
             showNextMessage();
         } else {
+            saveToParty(); //claude: party
             m_leave = true;
         }
         return;
@@ -190,6 +194,22 @@ int BattleScene::pickEnemyMove() {
     std::uniform_int_distribution<std::size_t> pick(0, usable.size() - 1);
     return usable[pick(generator)];
 }
+
+//claude: party
+void BattleScene::saveToParty() {
+    // stat stages, confusion, flinch, protect and the toxic count only last for one battle;
+    // HP, PP and status (burn, poison, sleep, ...) stay, like in Fire Red
+    m_player.resetBattleStage();
+    m_player.setIsConfused(false);
+    m_player.setConfuisionCounter(0);
+    m_player.setIsFlinched(false);
+    m_player.setIsProtected(false);
+    m_player.resetConsecutiveProtect();
+    m_player.setToxicCounter(0);
+
+    m_party.get(m_player_index) = m_player;
+}
+//claude: party done
 
 void BattleScene::playTurn(int player_move) {
     m_simulator.runTurn(player_move, pickEnemyMove());
@@ -338,30 +358,39 @@ void BattleScene::drawMoveMenu(sf::RenderTarget& target) const {
     }
 }
 
-std::unique_ptr<BattleScene> makeTestBattle() {
+//claude: party
+std::unique_ptr<BattleScene> makeTestBattle(Party& party) {
     static const std::vector<Pokemon> dex = loadPokemon();
     static const std::vector<Move> movepool = loadMoves();
-
     static std::mt19937 generator{std::random_device{}()};
     std::uniform_int_distribution<std::size_t> pick(0, dex.size() - 1);
-    const std::size_t first = pick(generator);
-    std::size_t second = pick(generator);
-    while (dex.size() > 1 && second == first) second = pick(generator);
-
-    Pokemon player = dex[first];
-    Pokemon enemy = dex[second];
 
     // same fixed moves as the old console harness, so types and effects show up
-    const std::vector<std::string> preset_moves = {"Tackle", "Flamethrower", "Thunderbolt", "Shadow Ball"};
-    for (const std::string& name : preset_moves) {
-        for (const Move& move : movepool) {
-            if (move.getName() == name) {
-                player.addMove(move);
-                enemy.addMove(move);
+    auto withPresetMoves = [&](Pokemon pokemon) {
+        const std::vector<std::string> preset_moves = {"Tackle", "Flamethrower", "Thunderbolt", "Shadow Ball"};
+        for (const std::string& name : preset_moves) {
+            for (const Move& move : movepool) {
+                if (move.getName() == name) pokemon.addMove(move);
             }
         }
-    }
+        return pokemon;
+    };
 
-    return std::make_unique<BattleScene>(player, enemy);
+    // stand-in until the starter can be picked in the lab
+    if (party.isEmpty()) party.add(withPresetMoves(dex[pick(generator)]));
+
+    const int lead = party.firstAbleIndex();
+    if (lead < 0) {
+        std::cerr << "Test battle: nobody in the party can fight\n";
+        return nullptr;
+    }
+    const std::size_t player_index = static_cast<std::size_t>(lead);
+
+    // a different species than yours, if there is one
+    std::size_t enemy_species = pick(generator);
+    while (dex.size() > 1 && dex[enemy_species].getName() == party.get(player_index).getName()) enemy_species = pick(generator);
+
+    return std::make_unique<BattleScene>(party, player_index, withPresetMoves(dex[enemy_species]));
 }
+//claude: party done
 //claude: battle scene done
