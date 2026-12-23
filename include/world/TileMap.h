@@ -15,6 +15,10 @@ class TileMap {
         unsigned int getHeightInTiles() const;
 
         bool isSolid(sf::Vector2i tile) const;
+        //claude: encounters
+        bool isGrass(sf::Vector2i tile) const;                  // tall grass (bool tile property "grass"); false outside the map
+        const std::string& getEncounterTable() const;           // the map's "encounters" property, empty = no wild Pokémon
+        //claude: encounters done
 
         void drawBelow(sf::RenderTarget& target) const; //layer beneath player
         //claude solution for above-layer rows
@@ -33,6 +37,10 @@ class TileMap {
         std::vector<sf::VertexArray> m_aboveRows; // above-layer tiles, one array per map row
         //claude solution for above-layer rows done
         std::vector<bool> m_collision;
+        //claude: encounters
+        std::vector<bool> m_grass;          // same layout as m_collision
+        std::string m_encounterTable;
+        //claude: encounters done
         std::vector<Warp> m_warps;
         std::vector<NpcSpawn> m_npcSpawns;
         std::vector<Trigger> m_triggers; //claude: game flags

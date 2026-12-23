@@ -36,6 +36,7 @@ add_executable(martebursdag
     src/game/GameFlags.cpp # claude: game flags
     src/game/Party.cpp # claude: party
     src/world/Script.cpp # claude: scripts
+    src/world/Encounters.cpp # claude: encounters
     src/battlescene/BattleScene.cpp # claude: battle scene
 )
 
