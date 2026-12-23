@@ -21,6 +21,8 @@ Overworld::Overworld(GameFlags& flags, Party& party, const std::string& filepath
     m_player_winter_texture{"assets/sprites/players/marte/walk_winter.png"}, //claude to toggle outfits
     m_player_run_texture{"assets/sprites/players/marte/run.png"}, //claude: running
     m_player_run_winter_texture{"assets/sprites/players/marte/run_winter.png"}, //claude: running
+    m_player_bike_texture{"assets/sprites/players/marte/bike.png"}, //claude: bike
+    m_player_bike_winter_texture{"assets/sprites/players/marte/bike_winter.png"}, //claude: bike
     m_player{start_tile, start_facing, 16, m_player_texture} //claude: intro (uses the start tile and facing)
 {
     m_tilemap.loadFromFile(filepath);
@@ -42,6 +44,16 @@ void Overworld::handleEvent(const sf::Event& event) {
         return;
     }
 
+    //claude: bike
+    // C (placeholder for a registered bike): get on or off, once Marte has a bike; not indoors
+    if (key->code == sf::Keyboard::Key::C && m_flags.isSet("has_bike")) {
+        if (m_biking) setBike(false);
+        else if (m_tilemap.isIndoor()) m_pending_dialogue = std::vector<std::string>{"Du kan ikke sykle innendørs!"};
+        else setBike(true);
+        return;
+    }
+    //claude: bike done
+
     // A button: spacebar, with Enter and Space as extras  
     if (key->code == sf::Keyboard::Key::Space || key->code == sf::Keyboard::Key::Enter) {
         interact();
@@ -51,12 +63,20 @@ void Overworld::handleEvent(const sf::Event& event) {
 // spins the player in place and swaps the outfit halfway through //claude to toggle outfits
 //claude: running
 void Overworld::setRunning(bool running) {
-    m_running = running;
-    m_player.setSpeedFactor(running ? 2.f : 1.f);
+    m_running = running && !m_biking; //claude: bike (no running on the bike)
+    m_player.setSpeedFactor(m_biking ? bike_speed_factor : (m_running ? 2.f : 1.f)); //claude: bike (the bike keeps its own speed)
     refreshPlayerTexture();
 }
 
+//claude: bike
+void Overworld::setBike(bool on) {
+    m_biking = on;
+    setRunning(false); // sets the speed factor and the sheet
+}
+//claude: bike done
+
 void Overworld::refreshPlayerTexture() {
+    if (m_biking) { m_player.setTexture(m_wearing_winter ? m_player_bike_winter_texture : m_player_bike_texture); return; } //claude: bike
     if (m_running) m_player.setTexture(m_wearing_winter ? m_player_run_winter_texture : m_player_run_texture);
     else m_player.setTexture(m_wearing_winter ? m_player_winter_texture : m_player_texture);
 }
@@ -237,6 +257,16 @@ SceneTransition Overworld::update(sf::Time dt) {
         if (battle) return {SceneAction::Push, std::move(battle)}; //claude: party (nullptr: nobody can fight)
     }
     //claude: battle scene done
+
+    //claude: bike
+    // debug: holding 7, 8 and 9 together gives Marte the bike (has_bike), once per press
+    const bool bike_keys = sf::Keyboard::isKeyPressed(Key::Num7) && sf::Keyboard::isKeyPressed(Key::Num8) && sf::Keyboard::isKeyPressed(Key::Num9);
+    if (bike_keys && !m_bike_keys_down) {
+        m_flags.set("has_bike");
+        std::cerr << "Debug: has_bike satt (C = sykkel)\n";
+    }
+    m_bike_keys_down = bike_keys;
+    //claude: bike done
 
     //claude: encounters (a wild Pokémon jumped out of the grass on the last step)
     if (m_pending_wild) {
@@ -602,6 +632,7 @@ void Overworld::performWarp() {
     }
     m_tilemap = std::move(new_map);
     spawnNpcs();
+    if (m_biking && m_tilemap.isIndoor()) setBike(false); //claude: bike (no biking indoors)
 
     m_player.setTilePosition(warp.target_tile);
     m_player.setFacing(warp.facing);
