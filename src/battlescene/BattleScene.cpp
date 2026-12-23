@@ -174,6 +174,11 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
     m_target_hp_player = m_player.getCurrHP();
     m_target_hp_enemy = m_enemy.getCurrHP();
     m_shown_exp = expProgress(m_player); //claude: exp
+    //claude: level-up display
+    m_exp_target = m_shown_exp;
+    m_shown_level = m_player.getLevel();
+    m_shown_max_hp = m_player.getCalculatedStats().hp;
+    //claude: level-up display done
 
     //claude: trainers
     if (!m_trainer_name.empty()) {
@@ -189,10 +194,12 @@ BattleScene::BattleScene(Party& party, std::size_t player_index, std::vector<Pok
 
 void BattleScene::queueMessages(const std::vector<BattleMessage>& messages) {
     for (const BattleMessage& message : messages) m_queue.push_back(message);
+    m_queue_display.resize(m_queue.size()); //claude: level-up display (no display change for these)
 }
 
 void BattleScene::queueText(const std::string& text) {
     m_queue.push_back(BattleMessage{text, m_player.getCurrHP(), m_enemy.getCurrHP()});
+    m_queue_display.resize(m_queue.size()); //claude: level-up display (no display change unless awardExp sets one)
 }
 
 void BattleScene::showNextMessage() {
@@ -200,6 +207,21 @@ void BattleScene::showNextMessage() {
 
     const BattleMessage message = m_queue.front();
     m_queue.pop_front();
+    //claude: level-up display
+    if (!m_queue_display.empty()) {
+        const std::optional<PlayerDisplay> display = m_queue_display.front();
+        m_queue_display.pop_front();
+        if (display) {
+            m_shown_level = display->level;
+            m_shown_max_hp = display->max_hp;
+            m_exp_target = display->exp_target;
+            if (display->level_up) {
+                m_shown_exp = 0.f;
+                m_shown_hp_player = static_cast<float>(display->hp);
+            }
+        }
+    }
+    //claude: level-up display done
 
     //claude: forget move
     // the marker for a move that didn't fit: the forget-a-move flow opens on top, then the queue goes on
@@ -370,11 +392,30 @@ bool BattleScene::awardExp() {
     if (m_player.getLevel() >= max_level) return false;
 
     const int exp = expReward(m_enemy, !m_trainer_name.empty());
+    //claude: level-up display
+    // the EXP is given one level at a time, so every "steg til nivå" message carries the box values for its level:
+    // the bar fills up to full, then the level and HP change and it starts again from empty
+    gainExp(m_player, 0); // only lifts EXP made without it to the bottom of the level
+    const GrowthRate rate = growthRateOf(m_player);
     queueText(m_player.getName() + " fikk " + std::to_string(exp) + " EXP.-poeng!");
+    m_queue_display.back() = PlayerDisplay{m_player.getLevel(), m_player.getCalculatedStats().hp, m_player.getCurrHP(), 0.f, false};
+    std::size_t last_display = m_queue_display.size() - 1; // gets its bar target once we know if another level-up follows
 
-    for (int level : gainExp(m_player, exp)) {
+    int remaining = exp;
+    while (remaining > 0 && m_player.getLevel() < max_level) {
+        const int hp_before = m_player.getCurrHP();
+        const int chunk = std::min(remaining, expForLevel(rate, m_player.getLevel() + 1) - m_player.getExp());
+        remaining -= chunk;
+        const std::vector<int> levels = gainExp(m_player, chunk);
+        if (levels.empty()) break;
+
+        const int level = levels.back();
         m_leveled_up = true;
+        m_queue_display[last_display]->exp_target = 1.f; // fill up before the level-up
         queueText(m_player.getName() + " steg til nivå " + std::to_string(level) + "!");
+        m_queue.back().hp1 = hp_before; // the HP jumps when this is shown instead of sliding up during the EXP message
+        m_queue_display.back() = PlayerDisplay{level, m_player.getCalculatedStats().hp, m_player.getCurrHP(), 0.f, true};
+        last_display = m_queue_display.size() - 1;
         std::vector<std::string> waiting; //claude: forget move
         for (const std::string& line : learnLevelUpMoves(m_player, level, &waiting)) queueText(line); //claude: forget move (moves that don't fit go to waiting)
         //claude: forget move
@@ -384,7 +425,9 @@ bool BattleScene::awardExp() {
         }
         //claude: forget move done
     }
+    m_queue_display[last_display]->exp_target = expProgress(m_player);
     return true;
+    //claude: level-up display done
 }
 //claude: exp done
 
@@ -494,15 +537,14 @@ SceneTransition BattleScene::update(sf::Time dt) {
     slide(m_shown_hp_enemy, m_target_hp_enemy, static_cast<float>(m_enemy.getCalculatedStats().hp), step);
     //claude: exp
     // the EXP bar fills up over about a second; after a level-up it starts again from empty
-    const float exp_target = expProgress(m_player);
-    if (exp_target < m_shown_exp) m_shown_exp = 0.f;
-    m_shown_exp = std::min(m_shown_exp + step, exp_target);
+    m_shown_exp = std::min(m_shown_exp + step, m_exp_target); //claude: level-up display (target comes from the shown message)
     //claude: exp done
     m_textbox.update(dt);
 
     // next message once this one is dismissed and the bars have stopped
     const bool bars_still = m_shown_hp_player == static_cast<float>(m_target_hp_player)
-                         && m_shown_hp_enemy == static_cast<float>(m_target_hp_enemy);
+                         && m_shown_hp_enemy == static_cast<float>(m_target_hp_enemy)
+                         && m_shown_exp >= m_exp_target; //claude: level-up display (wait for the EXP bar too)
     if (m_phase == Phase::Messages && m_textbox.isFinished() && bars_still) {
         if (!m_queue.empty()) showNextMessage();
         else afterMessages();
@@ -571,10 +613,10 @@ void BattleScene::drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokem
     const float name_x = is_player ? 16.f : 7.f;
     const float level_x = is_player ? 90.f : 81.f;
     drawGameText(target, m_font, m_shadow_font, utf8(pokemon.getName()), box + sf::Vector2f{name_x, 0.f}, info_text, info_shadow);
-    drawGameText(target, m_font, m_shadow_font, utf8(std::to_string(pokemon.getLevel())), box + sf::Vector2f{level_x, 2.f}, info_text, info_shadow);
+    drawGameText(target, m_font, m_shadow_font, utf8(std::to_string(is_player ? m_shown_level : pokemon.getLevel())), box + sf::Vector2f{level_x, 2.f}, info_text, info_shadow); //claude: level-up display
 
     // HP bar: coloured part for the HP left, the rest dark
-    const float max_hp = static_cast<float>(std::max(pokemon.getCalculatedStats().hp, 1));
+    const float max_hp = static_cast<float>(std::max(is_player ? m_shown_max_hp : pokemon.getCalculatedStats().hp, 1)); //claude: level-up display
     const float ratio = std::clamp(shown_hp / max_hp, 0.f, 1.f);
     float filled = std::round(bar_width * ratio);
     if (shown_hp > 0.f && filled < 1.f) filled = 1.f; // never look empty while there is HP left
@@ -588,7 +630,7 @@ void BattleScene::drawPokemonInfo(sf::RenderTarget& target, const Pokemon& pokem
     // your own Pokémon also shows the numbers, right-aligned under the bar
     if (is_player) {
         const int hp = static_cast<int>(std::ceil(shown_hp));
-        const sf::String numbers = utf8(std::to_string(hp) + "/" + std::to_string(pokemon.getCalculatedStats().hp));
+        const sf::String numbers = utf8(std::to_string(hp) + "/" + std::to_string(m_shown_max_hp)); //claude: level-up display
         const float right_edge = box.x + 96.f;
         drawGameText(target, m_font, m_shadow_font, numbers, {right_edge - textWidth(m_font, numbers), box.y + 20.f}, info_text, info_shadow);
 

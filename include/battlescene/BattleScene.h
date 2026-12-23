@@ -11,6 +11,7 @@
 #include <functional> //claude: trainers
 #include <string> //claude: trainers
 #include <vector> //claude: trainers
+#include <optional> //claude: level-up display
 
 // Fire Red-style battle screen for one 1v1 battle, pushed on top of the overworld.
 // It shows the intro text, lets the player pick a move, runs the turn in the Simulator
@@ -122,6 +123,22 @@ class BattleScene : public IScene {
         std::deque<std::string> m_learn_moves;      // moves that didn't fit, in order
         std::unique_ptr<IScene> m_learn_scene;      // MoveLearnScene to push on the next update
         //claude: forget move done
+
+        //claude: level-up display
+        // What the player's box shows. The real Pokémon gets all its EXP and levels at once, but the box
+        // only changes when the message carrying the new values is shown (like the HP snapshots in BattleMessage).
+        struct PlayerDisplay {
+            int level;
+            int max_hp;
+            int hp;             // only used for a level-up: the HP numbers jump to it
+            float exp_target;   // the EXP bar fills up to this (0-1)
+            bool level_up;      // the bar starts again from empty and the HP jumps
+        };
+        std::deque<std::optional<PlayerDisplay>> m_queue_display; // one per message in m_queue; nullopt = no change
+        int m_shown_level = 0;
+        int m_shown_max_hp = 1;
+        float m_exp_target = 0.f;
+        //claude: level-up display done
 };
 
 //claude: party
