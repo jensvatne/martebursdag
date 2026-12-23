@@ -4,6 +4,7 @@
 #include "scene/NamingScene.h" //claude: naming
 #include "battlescene/BattleScene.h" //claude: battle scene
 #include "pokemon/PokemonFactory.h" //claude: give pokemon
+#include "scene/StartMenuScene.h" //claude: start menu
 #include <utility>
 #include <iostream>
 #include <optional> //claude: for std::optional, used to hold 'no direction pressed'
@@ -53,6 +54,14 @@ void Overworld::handleEvent(const sf::Event& event) {
         return;
     }
     //claude: bike done
+
+
+    //claude: start menu
+    if (key->code == sf::Keyboard::Key::Escape || key->code == sf::Keyboard::Key::X) {
+        m_open_start_menu = true;
+        return;
+    }
+    //claude: start menu done
 
     // A button: spacebar, with Enter and Space as extras  
     if (key->code == sf::Keyboard::Key::Space || key->code == sf::Keyboard::Key::Enter) {
@@ -305,6 +314,16 @@ SceneTransition Overworld::update(sf::Time dt) {
         return {SceneAction::Push, std::move(m_pending_battle)};
     }
     //claude: trainers done
+
+    //claude: start menu
+    if (m_open_start_menu) {
+        m_open_start_menu = false;
+        if (!m_script && !m_pending_dialogue && m_fade_phase == FadePhase::None && !m_player.isMoving()) {
+            setRunning(false);
+            return {SceneAction::Push, std::make_unique<StartMenuScene>(m_party)};
+        }
+    }
+    //claude: start menu done
 
     //claude: dialogue (open the text box asked for by interact)
     if (m_pending_dialogue) {

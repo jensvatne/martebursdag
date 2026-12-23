@@ -128,6 +128,7 @@ class Overworld : public IScene {
         std::optional<std::size_t> m_pending_naming;        // name_pokemon: party index to open the naming screen for on the next update
         //claude: pokemon preview done
         bool m_battle_keys_down = false; //claude: battle scene (the 4+5+6 debug keys were held last frame)
+        bool m_open_start_menu = false; //claude: start menu (Escape/X was pressed; the menu is pushed on the next update)
         //claude: trainers
         TrainerTable m_trainers = loadTrainers("data/trainers.txt");
         std::vector<ScriptCommand> m_trainer_script;        // built on the fly when a trainer challenges the player

@@ -48,6 +48,9 @@ add_executable(martebursdag
     src/pokemon/Evolution.cpp # claude: evolutions
     src/pokemon/Leveling.cpp # claude: exp
     src/scene/EvolutionScene.cpp # claude: evolutions
+    src/ui/MenuBox.cpp # claude: party screen
+    src/scene/PartyScene.cpp # claude: party screen
+    src/scene/StartMenuScene.cpp # claude: start menu
 )
 
 target_include_directories(martebursdag PRIVATE include)
