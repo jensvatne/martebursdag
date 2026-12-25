@@ -68,7 +68,7 @@ give_item Pokéball 10
 walk player down 2
 say jens_gift_shout
 face player up
-spawn jens assets/sprites/npcs/firered/gym_leader_1.png 20 4 down
+spawn jens assets/sprites/npcs/jens.png 20 4 down
 speed jens 2
 approach jens player
 speed jens 1
