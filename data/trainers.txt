@@ -92,6 +92,16 @@ name = Klatrer Johannes
 Geodude, 7
 Machop, 7
 
+# ---------- Route 2 (Jonas and Vilma: two battles in a row, script jonas_vilma) ----------
+
+[route_2_jonas]
+name = Jonas
+Growlithe, 9
+
+[route_2_vilma]
+name = Vilma
+Clefairy, 9
+
 # ---------- Gymmen i By 2 (ranerne) ----------
 
 [gym_by_2_sigrid]

@@ -78,6 +78,7 @@ Ok, jeg tar Pokémonene dine et øyeblikk.
 Takk for at du ventet! Pokémonene dine er helt friske nå.
 
 [nurse_bye]
+Forresten: PC-en i hjørnet kan du bruke når du har fanget mange Pokémon. Der kan du legge inn og ta ut Pokémon.
 Vi håper å se deg igjen!
 
 [test_npc]
@@ -426,6 +427,42 @@ Skogen her i nærheten er full av insekt-Pokémon!
 
 [route_2_girl]
 Jeg gikk meg nesten vill i skogen. Pass på at du ikke gjør det samme!
+
+[jonas_vilma]
+# trigger on Route 2, row 74, between Jonas and Vilma (also used by talking to them)
+? !beat_route_2_jonas
+> script jonas_vilma
+? !beat_route_2_vilma
+> script vilma_only
+
+[jonas]
+? !beat_route_2_jonas
+> script jonas_vilma
+? !beat_route_2_vilma
+> script vilma_only
+?
+Jonas: Lua? Den tar jeg aldri av. Ikke engang om sommeren.
+Jonas: Godt kjempet, Marte! Vilma er fortsatt sur for at hun tapte, så ikke snakk om det.
+
+[vilma]
+? !beat_route_2_jonas
+> script jonas_vilma
+? !beat_route_2_vilma
+> script vilma_only
+?
+Vilma: Uff, nå ble håret mitt helt rufsete av den kampen...
+Vilma: Neste gang vinner jeg. Og jeg skal se bra ut mens jeg gjør det!
+
+[jonas_challenge]
+Jonas: Hei, Marte! Vilma og jeg har ventet på noen å kjempe mot hele dagen.
+Jonas: Først meg, så henne. Ingen slipper forbi uten å ta oss begge!
+
+[jonas_beaten]
+Jonas: Oi, du er god! Vilma, din tur!
+
+[vilma_challenge]
+Vilma: Endelig! Jeg har stått her SÅ lenge. Har du sett neglene mine? Nylakkert i dag!
+Vilma: Jonas er sikkert god for å være så gammel, men nå skal du få se en ordentlig trener!
 
 # ---------- Skogen ----------
 

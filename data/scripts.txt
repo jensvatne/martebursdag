@@ -144,6 +144,32 @@ battle gym_by_2_lise_lotte
 say lise_lotte_beaten
 set has_guitar
 
+# ---------- Route 2: Jonas and Vilma ----------
+# Walking between them (trigger dialogue [jonas_vilma] on row 74) or talking to either one: first Jonas, then
+# Vilma, two battles in a row. If Jonas is already beaten (Marte lost to Vilma), only Vilma.
+
+[jonas_vilma]
+music battle
+emote jonas
+approach jonas player
+face player jonas
+say jonas_challenge
+battle route_2_jonas
+say jonas_beaten
+emote vilma
+approach vilma player
+face player vilma
+say vilma_challenge
+battle route_2_vilma
+
+[vilma_only]
+music battle
+emote vilma
+approach vilma player
+face player vilma
+say vilma_challenge
+battle route_2_vilma
+
 # ---------- Healing ----------
 # Mom heals once Marte has a starter ("> script mom_heal" in [mom] in data/dialogue.txt).
 
