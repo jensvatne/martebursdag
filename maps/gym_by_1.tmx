@@ -27,11 +27,11 @@
   </object>
  </objectgroup>
  <objectgroup id="3" name="NPCs">
-  <object id="6" name="gym_by_1_guide" type="npc" x="80" y="48" width="16" height="16">
+  <object id="6" name="sebastian" type="npc" x="80" y="48" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
-    <property name="id" value="gym_by_1_guide"/>
-    <property name="sprite" value="assets/sprites/npcs/firered/gym_guide.png"/>
+    <property name="id" value="sebastian"/>
+    <property name="sprite" value="assets/sprites/npcs/sebastian.png"/>
    </properties>
   </object>
  </objectgroup>

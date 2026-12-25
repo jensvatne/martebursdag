@@ -78,12 +78,12 @@ Metapod, 11
 # ---------- Venstre by 1 ----------
 
 [venstre_by_1_camper]
-name = Speider Petter
+name = Mathilda
 Rattata, 6
 Pidgey, 7
 
 [venstre_by_1_picnicker]
-name = Turjente Ingrid
+name = Lida
 Oddish, 7
 Pidgey, 7
 

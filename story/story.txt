@@ -121,7 +121,8 @@ BY 1
 ===============================================================================
 
 Når Marte kommer til By 1, kan hun ikke gå nordover. Der ligger en stor Snorlax
-og sover midt i veien, og ved siden av står noen NPC-er.
+og sover midt i veien, og ved siden av står Vittorio og Andreas (20 år, sjakkinteresserte
+venner som skulle på sjakkturnering og spiller sjakk mens de venter).
 Når man snakker med dem, sier de at det ligger en stor Pokémon i veien og sover!
 De har ingen anelse om hvordan man vekker den, og de kommer seg ikke forbi.
 De sier også at den som klarer å vekke den, kanskje kan fange den.
@@ -134,16 +135,26 @@ treneren gjennom spillet (som i vanlig Pokémon). De kan si det samme hver gang.
 Pokémon-senteret og Pokémarten fungerer som i de vanlige spillene.
 Pokémarten selger Potion, Antidote og Pokéballer.
 
-Gymmen i byen er bare ett rom, med en person som forteller at gymlederen Jens
-har dratt hjem, fordi gymmen ble ranet. Personen sier at Marte gjerne må dra og
-hjelpe ham, og at han bor til venstre for byen.
+I et hus i byen bor Agnes, Minda, Ina og Gina (de bor sammen med Marte i
+virkeligheten). De sitter rundt kjøkkenbordet i kollektivet sitt.
+
+På skolen står Lars og Peter og prater med hverandre ("Peter, ..." / "Lars, ...").
+De savner Jens, og synes det er forferdelig hva som skjedde.
+
+Gymmen i byen er bare ett rom, med Sebastian (ung gutt med brunt hår) som forteller
+at gymlederen Jens har dratt hjem, fordi gymmen ble ranet. Han sier at Marte gjerne
+må dra og hjelpe ham, og at han bor til venstre for byen.
+Sebastian: Kanskje jeg kunne latet som at jeg var han? Folk sier vi ligner...
 
 
 ===============================================================================
 VENSTRE BY 1
 ===============================================================================
 
-På veien bort til Jens står det et par trenere som utfordrer Marte til kamp.
+På veien bort til Jens står vennene til Marte, Mathilda og Lida, ved siden av
+hverandre og utfordrer henne til kamp. Lenger bort står klatreren Johannes ved
+fjellet, og utenfor huset til Jens tegner arkitektvennene Maria og Anders huset.
+Alle er rundt 20 år.
 
 Når Marte kommer fram til huset til Jens og snakker med ham, sier han:
 Jens: Hæ?! Hvem der?! Å... puh. Det er bare deg. Du skremte vettet av meg!
@@ -226,21 +237,24 @@ GYMMEN I BY 2: RANERNE
 Marte låser opp døra med nøkkelen og går inn.
 
 Inne i gymmen må hun slåss mot alle ranerne før hun kan slåss mot lederen:
-- Raner Sigrid
-- Raner Marie
-- Lederen: Lise Lotte (ranersjefen)
+- Raner Sigrid (nær venninne av Marte: et svik)
+- Raner Marie (nær venninne av Marte: et svik)
+- Lederen: Lise Lotte (ranersjefen, søsteren til Marte)
+Replikkene står i data/dialogue.txt ([gym_by_2_sigrid], [gym_by_2_marie],
+[lise_lotte], [lise_lotte_challenge], [lise_lotte_beaten]).
 
 Gymguiden forteller at Lise Lotte bare kjemper når Sigrid og Marie er slått.
 Snakker Marte med Lise Lotte før det:
-Lise Lotte: Hvordan kom du deg inn hit?!
-Lise Lotte: Hvis du vil snakke med sjefen, får du slå Sigrid og Marie først!
+Lise Lotte: Marte?! Hvordan kom du deg inn hit?!
+Lise Lotte: Vil du snakke med meg, får du slå Sigrid og Marie først. Ja, vennene dine jobber for meg nå!
 
 Når begge er slått:
-Lise Lotte: Så du slo både Sigrid og Marie? Imponerende...
-Lise Lotte: Men gitaren til Jens får du aldri! Jeg er sjefen her!
+Lise Lotte: Så du slo både Sigrid og Marie... Vennene dine var visst ikke så lojale likevel. Verken mot deg eller mot meg.
+Lise Lotte: Ikke se sånn på meg, Marte. Du har alltid fått all oppmerksomheten. Nå er det min tur å ha noe som er mitt!
+Lise Lotte: Gitaren til Jens får du aldri! Søster eller ikke, nå skal du få se hvem som er sjefen!
 (kamp)
-Lise Lotte: Nei! Hvordan er det mulig?
-Lise Lotte: Ta den dumme gitaren, da!
+Lise Lotte: Nei! Slått av min egen søster...
+Lise Lotte: Ta den dumme gitaren, da. Og si unnskyld til Sigrid og Marie fra meg. Det var jeg som lokket dem med.
 Marte fikk tilbake gitaren til Jens!
 
 Når Marte går tilbake til Jens med gitaren, sier han:

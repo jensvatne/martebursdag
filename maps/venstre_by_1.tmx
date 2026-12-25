@@ -68,43 +68,43 @@
   </object>
  </objectgroup>
  <objectgroup id="3" name="NPCs">
-  <object id="6" name="venstre_by_1_hiker" type="npc" x="256" y="96" width="16" height="16">
-   <properties>
-    <property name="facing" value="down"/>
-    <property name="id" value="venstre_by_1_hiker"/>
-    <property name="sprite" value="assets/sprites/npcs/firered/hiker.png"/>
-   </properties>
-  </object>
-  <object id="7" name="venstre_by_1_lass" type="npc" x="416" y="128" width="16" height="16">
+  <object id="6" name="johannes" type="npc" x="976" y="64" width="16" height="16">
    <properties>
     <property name="facing" value="up"/>
-    <property name="id" value="venstre_by_1_lass"/>
-    <property name="sprite" value="assets/sprites/npcs/firered/lass.png"/>
+    <property name="id" value="johannes"/>
+    <property name="sprite" value="assets/sprites/npcs/johannes.png"/>
    </properties>
   </object>
-  <object id="8" name="venstre_by_1_youngster" type="npc" x="544" y="96" width="16" height="16">
+  <object id="7" name="maria" type="npc" x="256" y="96" width="16" height="16">
    <properties>
-    <property name="facing" value="down"/>
-    <property name="id" value="venstre_by_1_youngster"/>
-    <property name="sprite" value="assets/sprites/npcs/firered/youngster.png"/>
+    <property name="facing" value="right"/>
+    <property name="id" value="maria"/>
+    <property name="sprite" value="assets/sprites/npcs/maria.png"/>
    </properties>
   </object>
-  <object id="9" name="venstre_by_1_camper" type="npc" x="704" y="112" width="16" height="16">
+  <object id="8" name="anders" type="npc" x="272" y="96" width="16" height="16">
+   <properties>
+    <property name="facing" value="left"/>
+    <property name="id" value="anders"/>
+    <property name="sprite" value="assets/sprites/npcs/anders.png"/>
+   </properties>
+  </object>
+  <object id="9" name="mathilda" type="npc" x="704" y="112" width="16" height="16">
    <properties>
     <property name="facing" value="down"/>
-    <property name="id" value="venstre_by_1_camper"/>
+    <property name="id" value="mathilda"/>
     <property name="sight" type="int" value="2"/>
+    <property name="sprite" value="assets/sprites/npcs/mathilda.png"/>
     <property name="trainer" value="venstre_by_1_camper"/>
-    <property name="sprite" value="assets/sprites/npcs/firered/camper.png"/>
    </properties>
   </object>
-  <object id="10" name="venstre_by_1_picnicker" type="npc" x="960" y="128" width="16" height="16">
+  <object id="10" name="lida" type="npc" x="720" y="112" width="16" height="16">
    <properties>
-    <property name="facing" value="up"/>
-    <property name="id" value="venstre_by_1_picnicker"/>
+    <property name="facing" value="down"/>
+    <property name="id" value="lida"/>
     <property name="sight" type="int" value="5"/>
+    <property name="sprite" value="assets/sprites/npcs/lida.png"/>
     <property name="trainer" value="venstre_by_1_picnicker"/>
-    <property name="sprite" value="assets/sprites/npcs/firered/picnicker.png"/>
    </properties>
   </object>
  </objectgroup>

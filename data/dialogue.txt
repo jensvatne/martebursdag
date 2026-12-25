@@ -218,30 +218,30 @@ Du kan hoppe ned fra en avsats, men du kommer deg ikke opp igjen samme vei. Det 
 
 # ---------- By 1 ----------
 
-[by_1_old_man]
+[vittorio]
 ? snorlax_gone
-Du klarte å vekke Snorlax! Nå kan vi endelig gå nordover igjen.
-Men pass deg i skogen der oppe. Den er visst skummel...
+Vittorio: Du klarte det, Marte! Veien nordover er åpen igjen.
+Vittorio: Nå rekker Andreas og jeg sjakkturneringen likevel. Men pass deg i skogen der oppe, den er visst skummel...
 ? has_pokeflute
-Er det en Pokéfløyte du har der? Den lager visstnok en lyd som vekker selv den søvnigste Pokémon!
-Kanskje du kan vekke Snorlax med den. Og når den først er våken, kan du jo prøve å fange den...
+Vittorio: Er det en Pokéfløyte du har der? Den lager visstnok en lyd som vekker selv den søvnigste Pokémon!
+Vittorio: Det er som et perfekt trekk i sjakk. Spill på den, og når Snorlax først er våken, kan du jo prøve å fange den...
 ?
-Hører du den snorkingen? En diger Snorlax ligger og sover midt i veien!
-Vi har ingen anelse om hvordan man skal flytte den, eller hvordan man skal vekke den.
-Den som klarer å vekke den, kan kanskje fange den også...
+Vittorio: Hei, Marte! Andreas og jeg skulle på sjakkturnering i neste by, men denne Snorlaxen sperrer veien!
+Vittorio: Den står som en bonde ingen kan flytte. Vi har ingen anelse om hvordan vi skal vekke den.
+Vittorio: Den som klarer å vekke den, kan kanskje fange den også...
 
-[by_1_girl]
+[andreas]
 ? snorlax_gone
-Wow, du klarte å vekke den! Nå er veien til skogen åpen.
-Jeg tør ikke gå dit selv, men lykke til!
+Andreas: Wow, du klarte å vekke den! Nå er veien til skogen åpen.
+Andreas: Vittorio påstår at han lot meg vinne alle partiene mens vi ventet. Det tror jeg ikke noe på.
 ? has_pokeflute
-Har du fått en Pokéfløyte? Da kan du kanskje vekke Snorlax!
-Men pass deg, den blir nok ikke glad for å bli vekket.
+Andreas: Har du fått en Pokéfløyte? Da kan du kanskje vekke Snorlax!
+Andreas: Men tenk deg om før du gjør trekket ditt. Den blir nok ikke glad for å bli vekket.
 ?
-Vi kommer oss ikke forbi! Snorlaxen har sovet midt i veien i mange dager.
-Vi har prøvd å dytte den, rope til den og kile den. Ingenting hjelper!
-Hvis noen klarte å vekke den, kunne de kanskje fange den.
-Hvis du skal videre, får du nok ta veien til venstre i stedet.
+Andreas: Vi kommer oss ikke forbi! Snorlaxen har sovet midt i veien i mange dager.
+Andreas: Vittorio og jeg spiller sjakk mens vi venter. Jeg har vunnet tolv partier på rad!
+Andreas: Hvis noen klarte å vekke den, kunne de kanskje fange den.
+Andreas: Hvis du skal videre, får du nok ta veien til venstre i stedet.
 
 [snorlax_left]
 ? has_pokeflute
@@ -254,12 +254,6 @@ Snorlax sover tungt. Den rører seg ikke en millimeter.
 > script snorlax_wake
 ?
 Snorlax sover tungt. Den rører seg ikke en millimeter.
-
-[by_1_youngster]
-Visste du at et angrep gjør ekstra mye skade når det har samme type som Pokémonen som bruker det?
-
-[by_1_man]
-Vann-angrep er supereffektive mot ild-Pokémon. Lær deg typene, så vinner du flere kamper!
 
 [by_1_boy]
 En forgiftet Pokémon mister liv hver runde i kamp. Kjøp Motgift i Pokémarten, eller hvil deg på Pokémon-senteret!
@@ -276,45 +270,78 @@ Pokémon-senteret er det hvite huset med rødt tak. Det finnes ett i nesten hver
 [mart_by_1_customer]
 Jeg kjøper alltid noen ekstra Potions. Man vet aldri hva som venter i det høye gresset!
 
-[npc_house_by_1_man]
-Vil du fange en Pokémon, bør du svekke den først. Da er den mye lettere å fange!
+[agnes]
+Agnes: Marte! Hva gjør du her? Vi trodde du var ute på eventyr!
+Agnes: Sett deg ned, da! Det er taco i kveld, og vi har laget altfor mye som vanlig.
 
-[npc_house_by_1_girl]
-Pappa sier at Pokémon som sover er lettere å fange. Tror du det stemmer?
+[minda]
+Minda: Kollektivet føles så tomt uten deg, Marte.
+Minda: Hvem skal nå synge i dusjen så hele huset våkner?
 
-[academy_by_1_student]
-Her på skolen lærer vi alt om Pokémon!
-Akkurat nå pugger vi typetabellen... Den er lang.
+[ina]
+Ina: Hei, Marte! Vi lagde en ny vaskeliste mens du var borte.
+Ina: Du står på den hver uke, altså. Eventyr er ingen unnskyldning!
 
-[academy_by_1_girl]
-Søvn, lammelse og gift kan avgjøre en hel kamp. Ikke undervurder statusplager!
+[gina]
+Gina: Har du fanget noen Pokémon ennå? Bare lov at du ikke tar dem med hit.
+Gina: Vi har knapt plass til oss fire og alle plantene til Agnes!
 
-[gym_by_1_guide]
-Hei! Gymlederen Jens er ikke her. Han har dratt hjem, fordi gymmen ble ranet!
-Du må gjerne dra og hjelpe ham. Han bor til venstre for byen du er i nå.
+[lars]
+? has_guitar
+Lars: Peter, har du hørt det? Jens er tilbake, og han har fått gitaren sin igjen!
+Lars: Nå kan han endelig komme og spille for klassen igjen. Jeg har savnet det.
+?
+Lars: Peter, har du gjort leksene i typelære? Jeg skjønner fortsatt ikke hvorfor gress slår vann.
+Lars: ...Og så savner jeg Jens. Han kom alltid hit og spilte gitar for klassen etter skoletid.
+Lars: Det er helt forferdelig hva som skjedde med gymmen hans.
+
+[peter]
+? has_guitar
+Peter: Lars, hørte du at det var Marte som fant gitaren til Jens? Hun er jo helt rå!
+Peter: Kanskje vi kan få henne til å holde et foredrag for klassen.
+?
+Peter: Lars, du må slutte å skrive av leksene mine! Vi har prøve i statusplager på fredag.
+Peter: Men du har rett i én ting. Det er ikke det samme her uten at Jens stikker innom.
+Peter: Det er forferdelig hva som skjedde. Tenk at noen ville rane gymmen hans!
+
+[sebastian]
+? has_guitar
+Sebastian: Fant du gitaren til Jens? Så bra, Marte!
+Sebastian: Da slipper jeg å late som at jeg er han. Selv om jeg hadde begynt å øve på gitar...
+?
+Sebastian: Hei! Jeg heter Sebastian. Gymlederen Jens er ikke her. Han har dratt hjem, fordi gymmen ble ranet!
+Sebastian: Du må gjerne dra og hjelpe ham. Han bor til venstre for byen du er i nå.
+Sebastian: Kanskje jeg kunne latet som at jeg var han? Folk sier vi ligner...
 
 # ---------- Venstre by 1 ----------
 
-[venstre_by_1_hiker]
-Fjellene her er fulle av Pokémon som elsker stein og grus!
+[johannes]
+Johannes: Hei, Marte! Jeg ser etter en ny klatrerute opp den fjellveggen der.
+Johannes: Det er de små grepene øverst som er vanskeligst. Men når du står på toppen, er utsikten verdt hver eneste blemme!
 
-[venstre_by_1_lass]
-Jeg går tur her hver dag. Utsikten over vannet er nydelig!
+[maria]
+Maria: Marte! Se på huset til Jens. Det grønne taket og de små vinduene... Klassisk byggeskikk!
+Maria: Anders og jeg tegner det til et arkitekturprosjekt. Han mener taket er for bratt, men jeg synes det er perfekt.
 
-[venstre_by_1_youngster]
-Jeg har trent hele dagen! Pokémonen min er nesten klar for gymmen.
+[anders]
+Anders: Hei, Marte! Maria og jeg måler opp huset til Jens til et arkitekturprosjekt.
+Anders: Takvinkelen er minst førti grader. Altfor bratt, spør du meg! Men ikke si det til Maria.
 
-[venstre_by_1_camper]
+[mathilda]
 ? !beat_venstre_by_1_camper
-Stopp der! Ingen går forbi leiren min uten å kjempe!
+Mathilda: Marte! Så gøy å se deg her! Lida og jeg har ventet på deg.
+Mathilda: Men venner eller ikke, du slipper ikke forbi uten en kamp!
 ?
-Jeg har bodd i telt her i en uke. Det er overraskende koselig!
+Mathilda: Du har blitt så flink, Marte! Jeg er stolt av deg.
+Mathilda: Vi må ta en kaffe når dette eventyret er over. Du spanderer!
 
-[venstre_by_1_picnicker]
+[lida]
 ? !beat_venstre_by_1_picnicker
-Skal du til Jens? Da må du forbi meg først!
+Lida: Marte! Skal du til Jens? Da må du forbi meg først!
+Lida: Ikke tro at jeg tar det rolig med deg bare fordi vi er venner!
 ?
-Vil du ha en matpakke? Nei? Da spiser jeg den selv.
+Lida: Haha, du vant! Jeg visste du kom til å klare det.
+Lida: Hils Jens fra oss, og kom innom med en gang du er ferdig med eventyret ditt!
 
 [jens]
 ? has_guitar, !seen_credits
@@ -502,41 +529,48 @@ Se på den steinen! Den skal visstnok ha falt ned fra himmelen.
 [lise_lotte]
 ? beat_gym_by_2_lise_lotte
 Lise Lotte: Greit, greit! Du vant. Gitaren er tilbake hos deg.
-Lise Lotte: Hils Jens fra meg. Han spiller uansett altfor høyt.
+Lise Lotte: Ikke si noe til mamma om dette, ok? ...Og hils Jens. Han spiller uansett altfor høyt.
 ? beat_gym_by_2_sigrid, beat_gym_by_2_marie
 > script lise_lotte_battle
 ?
-Lise Lotte: Hvordan kom du deg inn hit?!
-Lise Lotte: Hvis du vil snakke med sjefen, får du slå Sigrid og Marie først!
+Lise Lotte: Marte?! Hvordan kom du deg inn hit?!
+Lise Lotte: Vil du snakke med meg, får du slå Sigrid og Marie først. Ja, vennene dine jobber for meg nå!
 
 [lise_lotte_challenge]
 # used by the lise_lotte_battle script in data/scripts.txt
-Lise Lotte: Så du slo både Sigrid og Marie? Imponerende...
-Lise Lotte: Men gitaren til Jens får du aldri! Jeg er sjefen her!
+Lise Lotte: Så du slo både Sigrid og Marie... Vennene dine var visst ikke så lojale likevel. Verken mot deg eller mot meg.
+Lise Lotte: Ikke se sånn på meg, Marte. Du har alltid fått all oppmerksomheten. Nå er det min tur å ha noe som er mitt!
+Lise Lotte: Gitaren til Jens får du aldri! Søster eller ikke, nå skal du få se hvem som er sjefen!
 
 [lise_lotte_beaten]
-Lise Lotte: Nei! Hvordan er det mulig?
-Lise Lotte: Ta den dumme gitaren, da!
+Lise Lotte: Nei! Slått av min egen søster...
+Lise Lotte: Ta den dumme gitaren, da. Og si unnskyld til Sigrid og Marie fra meg. Det var jeg som lokket dem med.
 Marte fikk tilbake gitaren til Jens!
 
 [gym_by_2_sigrid]
 ? !beat_gym_by_2_sigrid
-Raner Sigrid: Hei, hvem slapp deg inn? Du skal ikke forstyrre sjefen!
+Raner Sigrid: M-Marte?! Hva gjør du her?
+Raner Sigrid: ...Ja, det er meg. Jeg vet hva du tenker. Men søsteren din lovte oss halvparten av alt!
+Raner Sigrid: Beklager, Marte. Du kommer ikke forbi meg!
 ?
-Raner Sigrid: Lise Lotte kommer til å bli sur på meg nå...
+Raner Sigrid: Du har alltid vært en bedre venn enn meg, Marte...
+Raner Sigrid: Jeg skulle aldri ha blitt med på dette. Kan du tilgi meg en dag?
 
 [gym_by_2_marie]
 ? !beat_gym_by_2_marie
-Raner Marie: Du kommer ikke forbi meg! Lise Lotte har bedt oss passe på!
+Raner Marie: Marte... Jeg håpet du aldri skulle finne ut av det.
+Raner Marie: Vi har vært bestevenner i mange år. Men Lise Lotte har bedt oss passe på, og hun er sjefen!
 ?
-Raner Marie: Greit, du vant. Men sjefen er mye sterkere enn meg!
+Raner Marie: Greit, du vant. Først sviktet jeg deg, og nå tapte jeg også...
+Raner Marie: Søsteren din er mye sterkere enn meg. Vær forsiktig, Marte.
 
 [gym_by_2_guide]
 ? beat_gym_by_2_lise_lotte
 Du klarte det! Ranerne er slått, og gitaren er funnet. Jens blir så glad!
 ?
 Psst! Jeg er Jens' gymguide. Ranerne har tatt over gymmen!
-Lederen deres heter Lise Lotte. Du må slå Sigrid og Marie før hun vil kjempe mot deg.
+Lederen deres heter Lise Lotte... Er ikke det søsteren din? Og de to andre er visst vennene dine!
+Du må slå Sigrid og Marie før hun vil kjempe mot deg.
 
 # ---------- Route 3 ----------
 

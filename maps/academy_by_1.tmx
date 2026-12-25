@@ -26,18 +26,18 @@
   </object>
  </objectgroup>
  <objectgroup id="3" name="NPCs">
-  <object id="2" name="academy_by_1_student" type="npc" x="64" y="80" width="16" height="16">
+  <object id="2" name="lars" type="npc" x="64" y="80" width="16" height="16">
    <properties>
-    <property name="facing" value="up"/>
-    <property name="id" value="academy_by_1_student"/>
-    <property name="sprite" value="assets/sprites/npcs/firered/student.png"/>
+    <property name="facing" value="right"/>
+    <property name="id" value="lars"/>
+    <property name="sprite" value="assets/sprites/npcs/lars.png"/>
    </properties>
   </object>
-  <object id="3" name="academy_by_1_girl" type="npc" x="128" y="48" width="16" height="16">
+  <object id="3" name="peter" type="npc" x="80" y="80" width="16" height="16">
    <properties>
-    <property name="facing" value="down"/>
-    <property name="id" value="academy_by_1_girl"/>
-    <property name="sprite" value="assets/sprites/npcs/firered/lass.png"/>
+    <property name="facing" value="left"/>
+    <property name="id" value="peter"/>
+    <property name="sprite" value="assets/sprites/npcs/peter.png"/>
    </properties>
   </object>
  </objectgroup>

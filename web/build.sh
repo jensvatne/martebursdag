@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 site="${1:-../marteerkul-site/spill}"
 
 emcmake cmake -S . -B build-web -G Ninja -DCMAKE_BUILD_TYPE=Release
+rm -f build-web/index.html #claude: force a relink, so changed data/maps/sprites are always packed into index.data
 cmake --build build-web
 
 mkdir -p "$site"
