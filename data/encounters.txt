@@ -4,103 +4,114 @@
 # rate = N                     percent chance of a battle per step in tall grass (default 10)
 # Species, min, max, weight    one Pokémon: name as in data/test_pokemonv1.txt, level range, relative chance
 #
-# Lines starting with '#' are comments. Species, levels and rates are Fire Red's (FireRed version)
-# for the place each map was made from; weights are the summed slot chances (out of 100).
+# Lines starting with '#' are comments. Weights are relative chances (each table sums to about 100).
 
-# Tables rewritten 2026-12-23 for more variety: each map has mostly its own species and one or two rare ones.
+# Tables rewritten 2026-12-25 (user's wish): every map has its own species, so no two routes are alike;
+# only well-known ones (Pikachu, Eevee) show up in more than one place. Early maps have only first-stage
+# Pokémon; later maps add a few middle-stage ones, never a final evolution. Levels follow the story order.
 
-# Fire Red's Route 1 plus some
+# Route 1: the very first grass, levels 2-4
 [route_1]
 rate = 12
-Pidgey, 2, 5, 25
-Rattata, 2, 5, 25
-Nidoran♀, 3, 5, 12
-Nidoran♂, 3, 5, 12
-Meowth, 3, 5, 10
-Oddish, 3, 5, 10
-Eevee, 4, 5, 3
+Pidgey, 2, 4, 24
+Rattata, 2, 4, 24
+Nidoran♀, 2, 4, 13
+Nidoran♂, 2, 4, 13
+Meowth, 3, 4, 12
+Pikachu, 3, 4, 10
+Eevee, 4, 4, 4
 
+# Route 2: north of By 1, levels 3-6
 [route_2]
 rate = 12
-Spearow, 3, 6, 25
-Ekans, 3, 6, 20
-Caterpie, 3, 5, 15
-Weedle, 3, 5, 15
-Bellsprout, 4, 6, 12
-Sandshrew, 4, 6, 8
-Vulpix, 5, 6, 3
+Spearow, 3, 6, 22
+Ekans, 3, 6, 18
+Sandshrew, 3, 6, 18
+Bellsprout, 4, 6, 16
+Psyduck, 4, 6, 12
+Vulpix, 5, 6, 8
+Clefairy, 5, 6, 6
 
+# Skogen: the first forest, levels 4-8 (fewer bugs, more variety)
 [skogen]
 rate = 8
-Caterpie, 3, 6, 20
-Weedle, 3, 6, 20
-Metapod, 5, 7, 10
-Kakuna, 5, 7, 10
-Paras, 5, 8, 12
-Venonat, 5, 8, 10
-Pikachu, 4, 7, 5
-Butterfree, 10, 10, 2
-Beedrill, 10, 10, 2
+Pikachu, 4, 8, 18
+Oddish, 4, 7, 15
+Paras, 4, 7, 14
+Caterpie, 4, 6, 10
+Weedle, 4, 6, 10
+Venonat, 5, 8, 13
+Exeggcute, 6, 8, 8
+Bulbasaur, 6, 8, 2
+Abra, 6, 8, 5
+Farfetch'd, 7, 8, 5
 
+# Route 3: on the way to the mountain, levels 7-11
 [route_3]
 rate = 12
-Mankey, 7, 10, 20
-Jigglypuff, 7, 10, 15
-Doduo, 7, 10, 15
-Machop, 7, 10, 15
-Zubat, 7, 9, 10
-Growlithe, 8, 10, 7
-Clefairy, 8, 10, 5
-Farfetch'd, 9, 10, 3
+Mankey, 7, 11, 18
+Jigglypuff, 7, 10, 16
+Doduo, 7, 11, 15
+Machop, 8, 11, 14
+Zubat, 7, 10, 14
+Growlithe, 9, 11, 9
+Poliwag, 8, 11, 10
+Pinsir, 10, 11, 4
 
-[utgang_gruve]
-rate = 12
-Voltorb, 18, 21, 20
-Magnemite, 18, 21, 20
-Ponyta, 18, 21, 15
-Ekans, 17, 20, 12
-Spearow, 17, 19, 10
-Raticate, 20, 21, 10
-Electabuzz, 20, 21, 3
-
-# cave: every step, lower rate; only Ground and Rock Pokémon
+# Gruve: the cave (every step), only Ground and Rock Pokémon, levels 14-18
 [gruve]
 rate = 6
-Diglett, 15, 19, 35
-Geodude, 15, 19, 30
-Sandshrew, 16, 19, 12
-Onix, 17, 19, 10
-Cubone, 16, 19, 8
-Rhyhorn, 17, 20, 5
-Dugtrio, 20, 20, 3
+Diglett, 14, 18, 30
+Geodude, 14, 18, 28
+Cubone, 15, 18, 13
+Onix, 15, 18, 11
+Rhyhorn, 16, 18, 9
+Kabuto, 16, 18, 4
+Omanyte, 16, 18, 4
 
+# Utgang gruve: out of the cave by the power plant, levels 17-21
+[utgang_gruve]
+rate = 12
+Voltorb, 17, 21, 18
+Magnemite, 17, 21, 18
+Pikachu, 17, 20, 14
+Ponyta, 17, 21, 14
+Koffing, 17, 21, 12
+Grimer, 17, 21, 10
+Electabuzz, 20, 21, 4
+Magmar, 20, 21, 3
+Golbat, 21, 21, 5
+
+# Route 4: the long bridge over the water, levels 22-27
 [route_4]
 rate = 12
-Psyduck, 23, 27, 15
-Poliwag, 23, 26, 12
-Tentacool, 23, 27, 12
-Meowth, 23, 26, 10
-Krabby, 23, 27, 10
-Slowpoke, 24, 27, 8
-Seel, 24, 27, 6
-Horsea, 24, 27, 6
-Staryu, 25, 28, 5
-Poliwhirl, 26, 29, 5
-Lapras, 29, 29, 1
+Tentacool, 22, 26, 15
+Goldeen, 22, 26, 14
+Krabby, 22, 26, 12
+Horsea, 22, 26, 11
+Slowpoke, 23, 27, 10
+Seel, 23, 27, 9
+Shellder, 23, 26, 8
+Staryu, 24, 27, 8
+Poliwhirl, 25, 27, 5
+Squirtle, 24, 26, 2
+Lapras, 27, 27, 1
 
+# Gullskogen: the last forest, levels 26-32
 [gullskogen]
 rate = 12
-Gloom, 27, 31, 15
-Exeggcute, 27, 31, 12
-Parasect, 27, 31, 10
-Venonat, 27, 30, 10
-Drowzee, 27, 31, 10
-Weepinbell, 27, 31, 10
-Tangela, 28, 31, 8
-Pidgeotto, 28, 31, 5
-Nidorino, 28, 31, 5
-Nidorina, 28, 31, 5
-Venomoth, 31, 33, 5
-Hypno, 31, 33, 3
-Scyther, 30, 33, 3
-Pinsir, 30, 33, 3
+Gloom, 26, 31, 13
+Weepinbell, 26, 31, 13
+Drowzee, 26, 30, 12
+Tangela, 26, 31, 10
+Pidgeotto, 27, 31, 10
+Nidorino, 27, 31, 7
+Nidorina, 27, 31, 7
+Parasect, 27, 31, 8
+Scyther, 28, 31, 4
+Kangaskhan, 28, 31, 4
+Tauros, 28, 31, 4
+Chansey, 29, 31, 2
+Charmander, 27, 29, 2
+Eevee, 28, 30, 2
+Dratini, 28, 30, 2
