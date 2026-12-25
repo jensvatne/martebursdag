@@ -71,3 +71,9 @@ Testing/
 
 # save file (claude: save game)
 save/
+
+# local Claude Code settings and worktrees
+.claude/
+
+# the original soundtrack MP3s (the game uses the smaller copies in assets/audio/music/)
+assets/music/
