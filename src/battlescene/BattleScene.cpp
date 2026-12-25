@@ -411,6 +411,7 @@ namespace {
     int rollShakes(const Pokemon& pokemon, double ball_bonus) {
         const SpeciesData* species = findSpecies(pokemon.getSpecies());
         const double catch_rate = species ? species->catch_rate : 45.0;
+        const double eased_rate = std::max(60.0, 60.0 + (catch_rate - 45.0) * 0.6); //claude: catch balance (only Pokéballs exist: common ones a bit harder, rare ones possible; 255 -> 186, 45 -> 60)
         const double max_hp = std::max(pokemon.getCalculatedStats().hp, 1);
         const double hp = pokemon.getCurrHP();
 
@@ -421,7 +422,7 @@ namespace {
             default: break;
         }
 
-        const double a = std::floor(std::floor((3.0 * max_hp - 2.0 * hp) * catch_rate * ball_bonus / (3.0 * max_hp)) * status_bonus);
+        const double a = std::floor(std::floor((3.0 * max_hp - 2.0 * hp) * eased_rate * ball_bonus / (3.0 * max_hp)) * status_bonus); //claude: catch balance (eased_rate instead of catch_rate)
         if (a >= 255.0) return 4;
 
         const double b = std::floor(1048560.0 / std::sqrt(std::sqrt(16711680.0 / std::max(a, 1.0))));

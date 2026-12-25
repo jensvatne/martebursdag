@@ -42,7 +42,6 @@ Caterpie, 4, 6, 10
 Weedle, 4, 6, 10
 Venonat, 5, 8, 13
 Exeggcute, 6, 8, 8
-Bulbasaur, 6, 8, 2
 Abra, 6, 8, 5
 Farfetch'd, 7, 8, 5
 
@@ -94,7 +93,6 @@ Seel, 23, 27, 9
 Shellder, 23, 26, 8
 Staryu, 24, 27, 8
 Poliwhirl, 25, 27, 5
-Squirtle, 24, 26, 2
 Lapras, 27, 27, 1
 
 # Gullskogen: the last forest, levels 26-32
@@ -112,6 +110,5 @@ Scyther, 28, 31, 4
 Kangaskhan, 28, 31, 4
 Tauros, 28, 31, 4
 Chansey, 29, 31, 2
-Charmander, 27, 29, 2
 Eevee, 28, 30, 2
 Dratini, 28, 30, 2
