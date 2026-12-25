@@ -357,6 +357,42 @@ Lida: Ikke tro at jeg tar det rolig med deg bare fordi vi er venner!
 Lida: Haha, du vant! Jeg visste du kom til å klare det.
 Lida: Hils Jens fra oss, og kom innom med en gang du er ferdig med eventyret ditt!
 
+[jonas_vilma]
+# trigger in Venstre by 1, column 34 rows 3-8, between Jonas and Vilma (also used by talking to them)
+? !beat_venstre_by_1_jonas
+> script jonas_vilma
+? !beat_venstre_by_1_vilma
+> script vilma_only
+
+[jonas]
+? !beat_venstre_by_1_jonas
+> script jonas_vilma
+? !beat_venstre_by_1_vilma
+> script vilma_only
+?
+Jonas: Lua? Den tar jeg aldri av. Ikke engang om sommeren.
+Jonas: Godt kjempet, Marte! Vilma er fortsatt sur for at hun tapte, så ikke snakk om det. Lykke til hos Jens!
+
+[vilma]
+? !beat_venstre_by_1_jonas
+> script jonas_vilma
+? !beat_venstre_by_1_vilma
+> script vilma_only
+?
+Vilma: Uff, nå ble håret mitt helt rufsete av den kampen...
+Vilma: Neste gang vinner jeg. Og jeg skal se bra ut mens jeg gjør det!
+
+[jonas_challenge]
+Jonas: Hei, Marte! Vilma og jeg har ventet på noen å kjempe mot hele dagen.
+Jonas: Først meg, så henne. Ingen slipper forbi uten å ta oss begge!
+
+[jonas_beaten]
+Jonas: Oi, du er god! Vilma, din tur!
+
+[vilma_challenge]
+Vilma: Endelig! Jeg har stått her SÅ lenge. Har du sett neglene mine? Nylakkert i dag!
+Vilma: Jonas er sikkert god for å være så gammel, men nå skal du få se en ordentlig trener!
+
 [jens]
 ? has_guitar, !seen_credits
 > set seen_credits
@@ -427,42 +463,6 @@ Skogen her i nærheten er full av insekt-Pokémon!
 
 [route_2_girl]
 Jeg gikk meg nesten vill i skogen. Pass på at du ikke gjør det samme!
-
-[jonas_vilma]
-# trigger on Route 2, row 74, between Jonas and Vilma (also used by talking to them)
-? !beat_route_2_jonas
-> script jonas_vilma
-? !beat_route_2_vilma
-> script vilma_only
-
-[jonas]
-? !beat_route_2_jonas
-> script jonas_vilma
-? !beat_route_2_vilma
-> script vilma_only
-?
-Jonas: Lua? Den tar jeg aldri av. Ikke engang om sommeren.
-Jonas: Godt kjempet, Marte! Vilma er fortsatt sur for at hun tapte, så ikke snakk om det.
-
-[vilma]
-? !beat_route_2_jonas
-> script jonas_vilma
-? !beat_route_2_vilma
-> script vilma_only
-?
-Vilma: Uff, nå ble håret mitt helt rufsete av den kampen...
-Vilma: Neste gang vinner jeg. Og jeg skal se bra ut mens jeg gjør det!
-
-[jonas_challenge]
-Jonas: Hei, Marte! Vilma og jeg har ventet på noen å kjempe mot hele dagen.
-Jonas: Først meg, så henne. Ingen slipper forbi uten å ta oss begge!
-
-[jonas_beaten]
-Jonas: Oi, du er god! Vilma, din tur!
-
-[vilma_challenge]
-Vilma: Endelig! Jeg har stått her SÅ lenge. Har du sett neglene mine? Nylakkert i dag!
-Vilma: Jonas er sikkert god for å være så gammel, men nå skal du få se en ordentlig trener!
 
 # ---------- Skogen ----------
 

@@ -10,8 +10,19 @@
 #if defined(__EMSCRIPTEN__)
 #include <emscripten.h>
 
+//claude: hidden tab (the music pauses while the tab is hidden, so two open tabs never play over each other)
 EM_JS(void, js_music_start, (int slot, const char* url, int loop, double volume), {
-    var m = Module.marteMusic || (Module.marteMusic = { slots: [null, null] });
+    var m = Module.marteMusic;
+    if (!m) {
+        m = Module.marteMusic = { slots: [null, null] };
+        document.addEventListener('visibilitychange', function () {
+            m.slots.forEach(function (a) {
+                if (!a) return;
+                if (document.hidden) { if (!a.paused) { a.marteHidden = true; a.pause(); } }
+                else if (a.marteHidden) { a.marteHidden = false; if (!a.marteHeld) a.play().catch(function () {}); }
+            });
+        });
+    }
     var old = m.slots[slot];
     if (old) { old.marteHeld = true; old.pause(); old.removeAttribute('src'); old.load(); }
     var a = new Audio(UTF8ToString(url));
@@ -34,6 +45,7 @@ EM_JS(void, js_music_start, (int slot, const char* url, int loop, double volume)
     };
     start();
 });
+//claude: hidden tab done
 EM_JS(void, js_music_stop, (int slot), {
     var m = Module.marteMusic; var a = m && m.slots[slot];
     if (a) { a.marteHeld = true; a.pause(); a.removeAttribute('src'); a.load(); m.slots[slot] = null; }
