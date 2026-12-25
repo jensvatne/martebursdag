@@ -69,7 +69,7 @@ void Overworld::handleEvent(const sf::Event& event) {
 
 
     //claude: debug menu
-    if (key->code == sf::Keyboard::Key::F1 && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M)) { //claude: debug menu (M + F1)
+    if ((key->code == sf::Keyboard::Key::F1 || key->code == sf::Keyboard::Key::Num1) && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M)) { //claude: debug menu (M + F1, or M + 1: F1 doesn't reach the game in most browsers / on Macs)
         m_debug_menu_to_open = 0;
         return;
     }
@@ -1478,7 +1478,7 @@ std::unique_ptr<IScene> Overworld::makeDebugMenu(int menu) {
         title = "REIS TIL KART";
         for (const DebugPlace& place : debug_places) options.push_back(place.label);
     } else {
-        title = "DEBUG (M + F1)";
+        title = "DEBUG (M + 1)"; //claude: debug menu (M + 1 works everywhere)
         options = {
             "Hopp til historiesteg...",
             "Reis til kart...",

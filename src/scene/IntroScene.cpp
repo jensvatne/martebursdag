@@ -119,7 +119,7 @@ void IntroScene::handleEvent(const sf::Event& event) {
     const auto* key = event.getIf<sf::Event::KeyPressed>();
     if (!key || m_done) return;
     //claude: intro on launch (M + F2 skips the intro: straight to the game start)
-    if (key->code == sf::Keyboard::Key::F2 && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M)) {
+    if ((key->code == sf::Keyboard::Key::F2 || key->code == sf::Keyboard::Key::Num2) && sf::Keyboard::isKeyPressed(sf::Keyboard::Key::M)) { //claude: M + 2 skips too (F2 doesn't reach the game in most browsers / on Macs)
         m_done = true;
         return;
     }
