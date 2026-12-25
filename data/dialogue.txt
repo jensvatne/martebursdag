@@ -293,7 +293,7 @@ Lars: Nå kan han endelig komme og spille for klassen igjen. Jeg har savnet det.
 ?
 Lars: Peter, har du gjort leksene i typelære? Jeg skjønner fortsatt ikke hvorfor gress slår vann.
 Lars: ...Og så savner jeg Jens. Han kom alltid hit og spilte gitar for klassen etter skoletid.
-Lars: Det er helt forferdelig hva som skjedde med gymmen hans.
+Lars: Det som skjedde med gymmen hans er TERRIBLE.
 
 [peter]
 ? has_guitar
@@ -302,7 +302,7 @@ Peter: Kanskje vi kan få henne til å holde et foredrag for klassen.
 ?
 Peter: Lars, du må slutte å skrive av leksene mine! Vi har prøve i statusplager på fredag.
 Peter: Men du har rett i én ting. Det er ikke det samme her uten at Jens stikker innom.
-Peter: Det er forferdelig hva som skjedde. Tenk at noen ville rane gymmen hans!
+Peter: Det som skjedde er HORRIBLE. Tenk at noen ville rane gymmen hans!
 
 [sebastian]
 ? has_guitar
