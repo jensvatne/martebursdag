@@ -179,6 +179,7 @@ class Overworld : public IScene {
         //claude: respawn point done
         std::string m_music_override; //claude: music (plays instead of the map's song: a challenging trainer's, or a script's "music"; "" = the map's)
         bool m_wild_lost = false; //claude: wild whiteout (set by a grass battle's on_end; handled on the next update)
+        bool m_mom_after_whiteout = false; //claude: whiteout at home (run script whiteout_home when the fade into the house ends)
         //claude: encounters done
 
         //claude solution for fade to black

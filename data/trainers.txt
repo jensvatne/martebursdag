@@ -87,6 +87,11 @@ name = Lida
 Oddish, 7
 Pidgey, 7
 
+[venstre_by_1_johannes]
+name = Klatrer Johannes
+Geodude, 7
+Machop, 7
+
 # ---------- Gymmen i By 2 (ranerne) ----------
 
 [gym_by_2_sigrid]

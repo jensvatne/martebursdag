@@ -49,6 +49,15 @@ Mamma: Marte! Du ser sliten ut. Hvil deg litt.
 Mamma: Sånn! Pokémonene dine ser friske ut!
 Mamma: Pass godt på deg selv der ute, og husk å komme hjem innimellom!
 
+[mom_whiteout]
+# used by the whiteout_home script in data/scripts.txt (Marte lost a battle and came home)
+Mamma: Marte! Der er du jo! Du ser helt utslitt ut.
+Mamma: Sett deg ned og hvil deg litt, så skal jeg ta meg av Pokémonene dine.
+
+[mom_whiteout_done]
+Mamma: Sånn! Nå er Pokémonene dine friske igjen.
+Mamma: Ikke gi opp, Marte. Jeg har troen på deg!
+
 [nurse_welcome]
 # used by the nurse_heal script in data/scripts.txt (the last page gets the JA/NEI box)
 Velkommen til Pokémon-senteret!
@@ -316,7 +325,11 @@ Sebastian: Kanskje jeg kunne latet som at jeg var han? Folk sier vi ligner...
 # ---------- Venstre by 1 ----------
 
 [johannes]
-Johannes: Hei, Marte! Jeg ser etter en ny klatrerute opp den fjellveggen der.
+? !beat_venstre_by_1_johannes
+Johannes: Hei, Marte! Jeg skal prøve en ny klatrerute opp den fjellveggen der.
+Johannes: Men først må jeg varme opp. En kamp er perfekt oppvarming!
+?
+Johannes: Godt jobbet, Marte! Nå er jeg varm i fingrene.
 Johannes: Det er de små grepene øverst som er vanskeligst. Men når du står på toppen, er utsikten verdt hver eneste blemme!
 
 [maria]

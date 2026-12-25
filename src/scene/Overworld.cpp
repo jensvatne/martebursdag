@@ -833,6 +833,12 @@ void Overworld::updateFade(sf::Time dt) {
         m_step_out_after_fade = false;
         tryMoveActor(m_player, m_player.getFacing());
     }
+    //claude: whiteout at home (arrived home after losing: Mom talks to Marte straight away and heals the party)
+    if (m_mom_after_whiteout) {
+        m_mom_after_whiteout = false;
+        if (!m_script) startScript("whiteout_home");
+    }
+    //claude: whiteout at home done
 }
 //claude solution for fade to black done
 //claude: scripts
@@ -1311,16 +1317,11 @@ bool Overworld::isCommandDone(const ScriptCommand& command, sf::Time dt) {
 //claude: wild whiteout
 // a battle was lost: like Fire Red, the party is healed and Marte goes home (to mom) once the text closes
 void Overworld::whiteOut() {
-    m_party.healAll();
-    //claude: respawn point (the last Pokémon Center if Marte has healed at one, else home)
-    if (m_respawn) {
-        m_pending_dialogue = std::vector<std::string>{
-            "Marte har ingen Pokémon som kan kjempe!",
-            "Marte skyndte seg til Pokémon-senteret..."};
-        m_warp_after_dialogue = *m_respawn;
-        return;
-    }
-    //claude: respawn point done
+    m_party.healAll(); // healed already, so an autosave on the way home never keeps a fainted party
+    //claude: whiteout at home (always home, never the Pokémon Center: Mom talks and heals once the fade-in ends)
+    m_respawn.reset();
+    m_mom_after_whiteout = true;
+    //claude: whiteout at home done
     m_pending_dialogue = std::vector<std::string>{
         "Marte har ingen Pokémon som kan kjempe!",
         "Marte skyndte seg hjem..."};

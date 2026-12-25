@@ -68,11 +68,14 @@
   </object>
  </objectgroup>
  <objectgroup id="3" name="NPCs">
-  <object id="6" name="johannes" type="npc" x="976" y="64" width="16" height="16">
+  <object id="6" name="johannes" type="npc" x="1040" y="80" width="16" height="16">
    <properties>
-    <property name="facing" value="up"/>
+    <property name="facing" value="down"/>
     <property name="id" value="johannes"/>
+    <property name="sight" type="int" value="4"/>
     <property name="sprite" value="assets/sprites/npcs/johannes.png"/>
+    <property name="stationary" type="bool" value="true"/>
+    <property name="trainer" value="venstre_by_1_johannes"/>
    </properties>
   </object>
   <object id="7" name="maria" type="npc" x="256" y="96" width="16" height="16">
@@ -95,6 +98,7 @@
     <property name="id" value="mathilda"/>
     <property name="sight" type="int" value="2"/>
     <property name="sprite" value="assets/sprites/npcs/mathilda.png"/>
+    <property name="stationary" type="bool" value="true"/>
     <property name="trainer" value="venstre_by_1_camper"/>
    </properties>
   </object>
@@ -104,6 +108,7 @@
     <property name="id" value="lida"/>
     <property name="sight" type="int" value="5"/>
     <property name="sprite" value="assets/sprites/npcs/lida.png"/>
+    <property name="stationary" type="bool" value="true"/>
     <property name="trainer" value="venstre_by_1_picnicker"/>
    </properties>
   </object>

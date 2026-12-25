@@ -28,7 +28,7 @@
 #   ask <dialogue_id> <yes> <no>        show a dialogue whose last page is a JA/NEI question, then go on with the
 #                                       script <yes> or <no> ("-" = carry on with this script's next command)
 #   heal                                heal the whole party: full HP and PP, status cleared
-#   set_respawn                         losing a battle from now on brings Marte back to where she stands (nurses)
+#   set_respawn                         (no longer used: losing always sends Marte home to Mom, script whiteout_home)
 #   credits                             show the end credits (data/credits.txt); waits until they are over
 #   mart                                open the Pokémart's buy screen (Pokéballs and Potions); waits until it closes
 #   clear_respawn                       losing a battle sends Marte home again (mom)
@@ -153,6 +153,16 @@ heal
 clear_respawn
 say mom_heal_done
 
+# Losing a battle always sends Marte home (Overworld::whiteOut); when the fade into the house ends, Mom talks to her
+# straight away and heals the party (started from code, not from a trigger).
+
+[whiteout_home]
+face mom player
+say mom_whiteout
+wait 0.5
+heal
+say mom_whiteout_done
+
 # Every Pokémon Center nurse runs this ("> script nurse_heal" in data/dialogue.txt), Fire Red's flow.
 
 [nurse_heal]
@@ -162,7 +172,6 @@ ask nurse_welcome nurse_heal_yes nurse_heal_no
 say nurse_take
 wait 1
 heal
-set_respawn
 say nurse_done
 say nurse_bye
 
