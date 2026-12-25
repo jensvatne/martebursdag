@@ -8,6 +8,7 @@
 #include "ui/TextBox.h"
 #include <filesystem>
 #include <iostream>
+#include "audio/Music.h" //claude: music
 
 namespace {
     const sf::Color background{56, 80, 136};
@@ -35,6 +36,7 @@ ContinueScene::ContinueScene(GameFlags& flags, Party& party, Inventory& inventor
     m_shadow_font.setSmooth(false);
     m_location = readSaveGame(m_saved_flags, m_saved_party, m_saved_inventory, m_saved_storage); //claude: pc (and the PC boxes)
     if (!m_location) std::cerr << "ContinueScene: the save couldn't be read, starting a new game\n";
+    music::play("tutorial"); //claude: music
 }
 
 void ContinueScene::handleEvent(const sf::Event& event) {

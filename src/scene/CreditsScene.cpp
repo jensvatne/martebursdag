@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include "audio/Music.h" //claude: music
 
 namespace {
     constexpr float page_time = 4.5f;
@@ -36,6 +37,7 @@ CreditsScene::CreditsScene(const Party& party) :
     m_run_texture{"assets/sprites/players/marte/run.png"},
     m_platform_texture{"assets/sprites/credits/platform.png"}
 {
+    music::play("credits"); //claude: music
     m_font.setSmooth(false);
     m_shadow_font.setSmooth(false);
 

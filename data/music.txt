@@ -1,0 +1,59 @@
+# Which song each map plays.  map name = song id
+# map name = the file name in maps/ without ".tmx". song id = a file in assets/audio/music/ without ".mp3".
+# A map that isn't listed keeps whatever is playing. Lines starting with '#' are comments.
+#
+# Songs: pallet_town, lab, route, vermilion_city, pewter_city, forest, mt_moon, pokemon_center,
+#        ss_anne, cinnabar_island, lavender_town, tutorial, welcome, credits, evolution,
+#        battle, final_battle, victory
+# Jingles (play once, set in code/scripts): obtained_pokemon, obtained_item, healed, evolved, caught, poke_flute
+# Battle music: "battle" for wild Pokémon and trainers; a trainer can have its own with "music = ..." in data/trainers.txt.
+
+# Pallet town and its houses
+pallet_town = pallet_town
+player_house_1f = pallet_town
+player_house_2f = pallet_town
+neighbor_house = pallet_town
+lab = lab
+
+# Routes 1 and 2
+route_1 = route
+route_2 = route
+
+# By 1
+by_1 = vermilion_city
+npc_house_by_1 = vermilion_city
+academy_by_1 = vermilion_city
+gym_by_1 = vermilion_city
+
+# Venstre by 1 and Jens's house
+venstre_by_1 = cinnabar_island
+bill_house = cinnabar_island
+
+# Skogen
+skogen = forest
+
+# By 2
+by_2 = pewter_city
+npc_house_by_2_a = pewter_city
+npc_house_by_2_b = pewter_city
+museum_1f = pewter_city
+museum_2f = pewter_city
+gym_by_2 = lavender_town
+
+# Route 3 to the mine
+route_3 = ss_anne
+inngang_gruve = ss_anne
+gruve = mt_moon
+utgang_gruve = cinnabar_island
+
+# Route 4 and the last forest
+route_4 = cinnabar_island
+gullskogen = lavender_town
+
+# Pokémon Centers and Marts
+pokemon_center_by_1 = pokemon_center
+pokemon_center_by_2 = pokemon_center
+pokemon_center_inngang_gruve = pokemon_center
+pokemon_center_utgang_gruve = pokemon_center
+mart_by_1 = pokemon_center
+mart_by_2 = pokemon_center

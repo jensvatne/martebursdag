@@ -12,5 +12,9 @@ cmake --build build-web
 
 mkdir -p "$site"
 cp build-web/index.html build-web/index.js build-web/index.wasm build-web/index.data "$site/"
+#claude: music (not packed into index.data: the browser fetches each song when it is played)
+mkdir -p "$site/music"
+cp assets/audio/music/*.mp3 "$site/music/"
+#claude: music done
 echo "Copied the game to $site"
 #claude: web port done

@@ -51,6 +51,13 @@ TrainerTable loadTrainers(const std::string& path) {
             continue;
         }
 
+        //claude: music
+        if (line.rfind("music", 0) == 0 && line.find('=') != std::string::npos) {
+            trainers[current].music = trim(line.substr(line.find('=') + 1));
+            continue;
+        }
+        //claude: music done
+
         try {
             const std::size_t comma = line.find(',');
             if (comma == std::string::npos) throw std::invalid_argument("expected 'Species, level'");

@@ -45,6 +45,10 @@ class BattleScene : public IScene {
         // called just before on_end(true) when the wild Pokémon was caught
         void setOnCaught(std::function<void()> on_caught) { m_on_caught = std::move(on_caught); }
         //claude: snorlax caught done
+        //claude: music
+        void setMusic(std::string id) { m_music = std::move(id); }  // the battle song; BattleTransitionScene starts it
+        const std::string& music() const { return m_music; }
+        //claude: music done
         //claude: catching done
 
     private:
@@ -147,6 +151,7 @@ class BattleScene : public IScene {
         std::function<void(bool)> m_on_end;
         std::function<void()> m_on_run; //claude: run from script battles
         std::function<void()> m_on_caught; //claude: snorlax caught
+        std::string m_music = "battle"; //claude: music
         //claude: trainers done
 
         //claude: run away

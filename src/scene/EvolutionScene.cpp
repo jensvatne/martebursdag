@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <iostream>
 #include <vector>
+#include "audio/Music.h" //claude: music
 
 namespace {
     constexpr float morph_duration = 3.f;           // seconds of flicker before it evolves
@@ -46,6 +47,7 @@ EvolutionScene::EvolutionScene(Party& party, std::size_t index, std::string into
     m_textbox.setStyle(style);
 
     m_textbox.setText({"Hva? " + m_party.get(m_index).getName() + " utvikler seg!"});
+    music::play("evolution"); //claude: music
 }
 
 void EvolutionScene::finish(bool cancelled) {
@@ -60,6 +62,7 @@ void EvolutionScene::finish(bool cancelled) {
     } else {
         pokemon.evolveInto(species->name, species->type1, species->type2, species->base);
         m_evolved = true;
+        music::jingle("evolved"); //claude: music
         lines.push_back("Gratulerer! " + old_name + " utviklet seg til " + species->name + "!");
         // like Fire Red, the new species learns its moves for the level it is at now
         for (const std::string& line : learnLevelUpMoves(pokemon, pokemon.getLevel(), &m_waiting_moves)) lines.push_back(line); //claude: forget move (moves that don't fit wait for MoveLearnScene)

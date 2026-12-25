@@ -3,6 +3,7 @@
 # [trainer_id]            starts a trainer; an NPC uses it through its string property "trainer"
 #                         (the NPC's int property "sight" = how many tiles ahead it spots the player)
 # name = ...              the name shown in battle ("<name> vil kjempe!")
+# music = ...             optional battle song (a song id from data/music.txt); default "battle"
 # Species, level          one Pokémon on the team, sent out in this order (names as in data/test_pokemonv1.txt)
 #
 # Beating a trainer sets the flag beat_<trainer_id>; use "? !beat_<id>" / "?" versions in data/dialogue.txt
@@ -102,6 +103,7 @@ Grimer, 33
 
 [gym_by_2_lise_lotte]
 name = Ranersjef Lise Lotte
+music = final_battle
 Persian, 37
 Golbat, 37
 Nidoking, 38

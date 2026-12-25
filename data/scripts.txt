@@ -32,6 +32,9 @@
 #   credits                             show the end credits (data/credits.txt); waits until they are over
 #   mart                                open the Pokémart's buy screen (Pokéballs and Potions); waits until it closes
 #   clear_respawn                       losing a battle sends Marte home again (mom)
+#   music <song>                        play this song instead of the map's until the script ends ("-" = the map's again)
+#   jingle <song>                       pause the music, play this once, then the music goes on (e.g. poke_flute)
+#                                       (give_pokemon, give_item and heal play their jingles by themselves; songs: data/music.txt)
 #
 # A dialogue version in data/dialogue.txt can also start a script with "> script <id>" (e.g. talking to a Pokéball).
 
@@ -125,6 +128,7 @@ walk player up 1
 # Won: Snorlax walks off and the road north to Route 2 opens. Lost: Marte is sent home and Snorlax stays.
 
 [snorlax_wake]
+jingle poke_flute
 say snorlax_flute
 wild_battle Snorlax 10
 set snorlax_gone

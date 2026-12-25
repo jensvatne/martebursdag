@@ -20,6 +20,7 @@
 #include "scene/PartyScene.h" //claude: switching
 #include <random>
 #include <string>
+#include "audio/Music.h" //claude: music
 
 namespace {
     // layout in the 240x160 view, measured from Fire Red's battle screen
@@ -302,6 +303,7 @@ void BattleScene::afterMessages() {
             m_end_queued = true;
             const int winner = m_simulator.getWinner();
             if (winner == 1 && sendOutNextEnemy()) { m_end_queued = false; return; } //claude: trainers (the trainer has more Pokémon)
+            if (winner == 1) music::playNow("victory"); //claude: music
             if (winner == 1 && !m_trainer_name.empty()) queueText("Du beseiret " + m_trainer_name + "!"); //claude: trainers
             //claude: money (prize for beating a trainer: 40 kr per level of their last Pokémon)
             if (winner == 1 && !m_trainer_name.empty() && m_inventory) {
@@ -571,6 +573,10 @@ void BattleScene::finishThrow() {
     m_ball_phase = BallPhase::Caught;
     m_caught = true;
     queueText("Topp! " + m_enemy.getName() + " ble fanget!");
+    //claude: music (the catch fanfare, then the victory song)
+    music::jingle("caught");
+    music::play("victory");
+    //claude: music done
 
     // it joins the party as it is (HP and status stay), without the battle-only state
     Pokemon caught = m_enemy;

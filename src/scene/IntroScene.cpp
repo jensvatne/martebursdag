@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include "audio/Music.h" //claude: music
 
 namespace {
     // lecture layout in the 240x160 view
@@ -163,10 +164,12 @@ SceneTransition IntroScene::update(sf::Time dt) {
 
         case BeatKind::Basics:
             finished = false; // waits for A in handleEvent
+            music::play("tutorial"); //claude: music
             break;
 
         case BeatKind::StartLecture:
             m_lecture = true;
+            music::play("welcome"); //claude: music
             m_professor_alpha = 1.f;
             break;
 

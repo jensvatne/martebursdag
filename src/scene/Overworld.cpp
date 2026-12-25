@@ -4,6 +4,7 @@
 #include "scene/NamingScene.h" //claude: naming
 #include "battlescene/BattleScene.h" //claude: battle scene
 #include "battlescene/BattleTransition.h" //claude: battle transition
+#include "audio/Music.h" //claude: music
 #include "pokemon/PokemonFactory.h" //claude: give pokemon
 #include "scene/StartMenuScene.h" //claude: start menu
 #include "game/Items.h" //claude: medicine
@@ -282,6 +283,10 @@ void Overworld::onResume() {
 
 // claude løsning under -----------------------------------------------------------------------
 SceneTransition Overworld::update(sf::Time dt) {
+    //claude: music (the map's song, or a challenging trainer's battle song / a script's "music" song)
+    const std::string song = m_music_override.empty() ? music::songForMap(m_map_path) : m_music_override;
+    if (!song.empty()) music::play(song);
+    //claude: music done
     //claude: intro
     // debug: the debug menu's "Spill introen" plays the intro (was: holding 1, 2 and 3) //claude: debug menu
     using Key = sf::Keyboard::Key;
@@ -332,6 +337,7 @@ SceneTransition Overworld::update(sf::Time dt) {
     //claude: trainers (the battle command of a running script started a trainer battle)
     if (m_pending_battle) {
         setRunning(false);
+        m_music_override.clear(); //claude: music (the battle plays its own song; the map's comes back after it)
         if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get())) { battle->setInventory(&m_inventory); battle->setStorage(&m_storage); } //claude: catching //claude: pc (and the storage)
         return {SceneAction::Push, std::make_unique<BattleTransitionScene>(std::move(m_pending_battle))}; //claude: battle transition
     }
@@ -399,7 +405,8 @@ SceneTransition Overworld::update(sf::Time dt) {
         m_pending_mart = false;
         m_mart_open = true;
         //claude: medicine (Pokéball + every medicine)
-        std::vector<std::string> wares{pokeball_item};
+        std::vector<std::string> wares;
+        if (m_flags.isSet("has_pokeballs")) wares.push_back(pokeball_item); //claude: Pokéballs only for sale once Jens has given Marte some
         wares.insert(wares.end(), medicineItems().begin(), medicineItems().end());
         return {SceneAction::Push, std::make_unique<MartScene>(m_inventory, std::move(wares))};
         //claude: medicine done
@@ -731,6 +738,11 @@ void Overworld::updateTrainerLooks(sf::Time dt) {
 // the trainer's challenge as a script: ["!", walk up,] say its lines, battle
 void Overworld::startTrainerScript(const std::string& npc_id, const std::string& trainer_id, bool spotted) {
     m_trainer_script.clear();
+    //claude: music (cut to the battle song the moment the trainer challenges Marte)
+    const auto trainer = m_trainers.find(trainer_id);
+    m_music_override = trainer != m_trainers.end() ? trainer->second.music : "battle";
+    music::playNow(m_music_override);
+    //claude: music done
     if (spotted) {
         m_trainer_script.push_back({"emote", {npc_id}});
         m_trainer_script.push_back({"approach", {npc_id, "player"}});
@@ -870,6 +882,7 @@ void Overworld::endScript() {
     m_follower_id.clear();
     m_leader_id.clear();
     m_preview.hide(); //claude: pokemon preview (a picture never outlives its script)
+    m_music_override.clear(); //claude: music (a script's song never outlives its script)
 
     // the next key press starts fresh
     m_turn_timer = 0.f;
@@ -1058,6 +1071,7 @@ void Overworld::startCommand(const ScriptCommand& command) {
 
         if (m_party.add(*pokemon)) {
             m_pending_dialogue = std::vector<std::string>{"Marte fikk " + pokemon->getName() + "!"};
+            music::jingle("obtained_pokemon"); //claude: music
         } else {
             m_pending_dialogue = std::vector<std::string>{"Det er ikke plass til flere Pokémon!"};
         }
@@ -1068,6 +1082,7 @@ void Overworld::startCommand(const ScriptCommand& command) {
         // give_item <item> <count>: puts items in Marte's inventory, without any text (the script's dialogue says it)
         if (!needs(2)) return;
         m_inventory.add(args[0], toInt(args[1]));
+        music::jingle("obtained_item"); //claude: music
     }
     //claude: inventory done
     //claude: pokemon preview
@@ -1091,8 +1106,19 @@ void Overworld::startCommand(const ScriptCommand& command) {
     else if (verb == "heal") {
         // heal: the whole party gets full HP and PP, and status is cleared
         m_party.healAll();
+        music::jingle("healed"); //claude: music
     }
     //claude: heal done
+    //claude: music
+    else if (verb == "music") {
+        // music <song>: play this song instead of the map's until the script ends ("-" = the map's song again)
+        if (needs(1)) m_music_override = args[0] == "-" ? "" : args[0];
+    }
+    else if (verb == "jingle") {
+        // jingle <song>: pause the music, play this once, then the music goes on
+        if (needs(1)) music::jingle(args[0]);
+    }
+    //claude: music done
     //claude: respawn point
     else if (verb == "set_respawn") {
         // set_respawn: losing a battle from now on brings Marte back here (where she stands, facing the way she faces)
@@ -1163,6 +1189,7 @@ void Overworld::startCommand(const ScriptCommand& command) {
         m_battle_skipped = false;
         m_pending_battle = std::make_unique<BattleScene>(m_party, static_cast<std::size_t>(lead), std::move(team),
             found->second.name, [this](bool won) { m_battle_won = won; });
+        if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get())) battle->setMusic(found->second.music); //claude: music
     }
     //claude: trainers done
     //claude: wild battle command

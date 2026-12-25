@@ -13,6 +13,7 @@ struct TrainerPokemon {
 struct TrainerData {
     std::string name;                   // shown in battle: "<name> vil kjempe!"
     std::vector<TrainerPokemon> team;   // sent out in this order
+    std::string music = "battle";       // battle song (data/music.txt ids), from an optional "music = ..." line //claude: music
 };
 
 // trainer id (an NPC's "trainer" property, or the argument of the battle script command) -> its data

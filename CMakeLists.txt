@@ -73,6 +73,7 @@ add_executable(martebursdag
     src/scene/CreditsScene.cpp # claude: credits
     src/scene/StartMenuScene.cpp # claude: start menu
     src/scene/MoveLearnScene.cpp # claude: forget move
+    src/audio/Music.cpp # claude: music
 )
 
 target_include_directories(martebursdag PRIVATE include)
@@ -100,6 +101,7 @@ else()
     FetchContent_MakeAvailable(tmxlite)
 
     target_sources(martebursdag PRIVATE web/sfml/src/Shim.cpp)
+    target_compile_definitions(martebursdag PRIVATE MARTE_SFML_SHIM) # claude: music (the stand-in has no sf::Music)
     target_include_directories(martebursdag BEFORE PRIVATE web/sfml/include web/third_party)
     target_link_libraries(martebursdag PRIVATE tmxlite)
 

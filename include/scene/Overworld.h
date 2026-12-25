@@ -177,6 +177,7 @@ class Overworld : public IScene {
         std::string m_map_path;             // the map the player is on now
         std::optional<Warp> m_respawn;      // where a lost battle sends Marte (set by "set_respawn" at a nurse); none = home
         //claude: respawn point done
+        std::string m_music_override; //claude: music (plays instead of the map's song: a challenging trainer's, or a script's "music"; "" = the map's)
         bool m_wild_lost = false; //claude: wild whiteout (set by a grass battle's on_end; handled on the next update)
         //claude: encounters done
 

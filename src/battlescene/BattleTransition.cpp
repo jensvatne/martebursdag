@@ -1,6 +1,8 @@
 //claude: battle transition
 #include "battlescene/BattleTransition.h"
 #include <algorithm>
+#include "battlescene/BattleScene.h" //claude: music
+#include "audio/Music.h" //claude: music
 
 namespace {
     constexpr float flash_time = 0.1f;   // one half of a flash (on or off)
@@ -14,7 +16,11 @@ namespace {
 }
 
 BattleTransitionScene::BattleTransitionScene(std::unique_ptr<IScene> battle)
-    : m_battle(std::move(battle)) {}
+    : m_battle(std::move(battle)) {
+    //claude: music (the battle song starts with the flashes, like Fire Red)
+    if (auto* scene = dynamic_cast<BattleScene*>(m_battle.get())) music::playNow(scene->music());
+    //claude: music done
+}
 
 SceneTransition BattleTransitionScene::update(sf::Time dt) {
     m_timer += std::min(dt.asSeconds(), 1.f / 30.f);

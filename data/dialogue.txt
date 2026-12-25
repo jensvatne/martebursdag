@@ -371,6 +371,9 @@ Jens: Ta denne Pokéfløyta. Når du spiller på den, våkner selv den søvnigst
 Marte fikk en Pokéfløyte!
 Jens: Og ta med deg noen Pokéballer også.
 Marte fikk 10 Pokéballer!
+Jens: Vil du fange en vill Pokémon, må du først svekke den i kamp. Men pass på at du ikke slår den helt ut!
+Jens: Når den har lite liv igjen, velger du SEKK og kaster en Pokéball. Sover den eller er den lammet, er den enda lettere å fange!
+Jens: Går du tom, kan du kjøpe flere i Pokémarten.
 Jens: De kan komme godt med. Lykke til, Marte! Jeg... jeg venter her inne.
 
 # ---------- Route 2 ----------

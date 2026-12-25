@@ -11,6 +11,7 @@
 #include "game/SaveGame.h" //claude: save game
 #include "scene/ContinueScene.h" //claude: save game
 #include <utility>
+#include "audio/Music.h" //claude: music
 #include <SFML/Graphics.hpp>
 #ifdef __EMSCRIPTEN__ //claude: web port
 #include <emscripten.h>
@@ -56,6 +57,7 @@ int main() {
         }
 
         sceneStack.frameTick(frameTime);
+        music::update(frameTime); //claude: music
 
         window.clear();
         sceneStack.draw(window);
