@@ -27,7 +27,7 @@ namespace {
     const sf::Vector2f enemy_box_position{13.f, 16.f};
     const sf::Vector2f player_box_position{126.f, 74.f};
     const sf::Vector2f enemy_sprite_position{144.f, 8.f};
-    const sf::Vector2f player_sprite_position{40.f, 48.f};
+    const sf::Vector2f player_sprite_position{40.f, 56.f}; //claude: back sprites lower (was 48; the sheets are bottom-aligned, so every Pokémon peeks 8 px over the menu)
     const sf::Vector2f bottom_box_position{0.f, 112.f};
 
     // HP bar inside each box: 48x3 pixels, top row darker
@@ -528,7 +528,7 @@ void BattleScene::throwBall() {
     }
 
     m_inventory->remove(pokeball_item);
-    m_ball_shakes = rollShakes(m_enemy, 1.0);
+    m_ball_shakes = rollShakes(m_enemy, m_catch_bonus); //claude: catch bonus (was 1.0; set by a script's wild_battle)
     m_ball_phase = BallPhase::Thrown;
     m_ball_timer = 0.f;
     queueText("Marte kastet en Pokéball!");

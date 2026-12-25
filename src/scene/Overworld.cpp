@@ -1226,6 +1226,10 @@ void Overworld::startCommand(const ScriptCommand& command) {
         if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get()))
             battle->setOnCaught([this, caught_flag] { m_flags.set(caught_flag); });
         //claude: snorlax caught done
+        //claude: catch bonus (optional 3rd argument: every Pokéball counts this many times, e.g. "wild_battle Snorlax 10 3")
+        if (args.size() >= 3)
+            if (auto* battle = dynamic_cast<BattleScene*>(m_pending_battle.get())) battle->setCatchBonus(std::stod(args[2]));
+        //claude: catch bonus done
     }
     //claude: wild battle command done
     else {

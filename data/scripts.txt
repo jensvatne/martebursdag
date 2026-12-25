@@ -25,6 +25,7 @@
 #   name_pokemon                        open the naming screen for the newest party member, wait until it closes
 #   battle <trainer_id>                 battle that trainer from data/trainers.txt (lost = sent home, script stops)
 #   wild_battle <species> <level>       battle one wild Pokémon (lost = sent home, script stops)
+#   wild_battle <species> <level> <n>   ...where every Pokéball counts n times (easier to catch; Snorlax uses 3)
 #   ask <dialogue_id> <yes> <no>        show a dialogue whose last page is a JA/NEI question, then go on with the
 #                                       script <yes> or <no> ("-" = carry on with this script's next command)
 #   heal                                heal the whole party: full HP and PP, status cleared
@@ -130,7 +131,7 @@ walk player up 1
 [snorlax_wake]
 jingle poke_flute
 say snorlax_flute
-wild_battle Snorlax 10
+wild_battle Snorlax 10 3
 set snorlax_gone
 say snorlax_leaves
 

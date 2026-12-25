@@ -6,7 +6,7 @@
 1,1,2,3,4,1,1,5,6,7,8,7,8,7,8,7,8,9,10,11,12,11,12,13,14,15,16,15,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,
 1,1,1,1,2,4,1,5,14,15,16,15,16,15,16,15,16,17,10,18,19,18,19,20,6,7,8,7,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,16,15,
 21,3,3,4,1,22,1,5,6,7,8,7,8,7,8,7,8,9,10,12,23,24,25,18,14,15,16,15,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,8,7,
-26,1,1,2,4,2,4,5,27,28,29,28,29,28,29,28,29,30,10,19,31,32,33,12,6,7,8,7,29,28,29,28,29,28,29,28,29,28,29,28,29,28,16,15,16,15,16,15,
+26,1,1,2,4,2,4,5,27,28,29,28,29,28,29,28,29,30,10,19,31,32,33,49,6,7,8,7,29,28,29,28,29,28,29,28,29,28,29,28,29,28,16,15,16,15,16,15,
 26,1,1,1,22,1,22,5,34,34,34,34,34,34,34,34,34,34,35,11,31,32,33,19,27,28,29,30,13,23,24,24,24,24,24,24,24,24,24,24,24,25,6,7,8,7,8,7,
 26,1,1,1,22,1,22,5,11,13,36,37,36,37,36,37,36,37,13,18,31,32,33,18,11,12,11,12,11,31,32,32,32,32,32,32,32,32,32,32,32,33,14,15,16,15,16,15,
 26,1,1,1,22,1,22,5,13,38,6,9,6,9,6,9,6,9,39,12,31,32,40,24,24,24,24,24,24,41,32,42,43,44,45,45,45,45,46,47,32,33,6,7,8,7,8,7,
@@ -192,16 +192,16 @@
   </object>
  </objectgroup>
  <objectgroup id="3" name="NPCs">
-  <object id="19" name="vittorio" type="npc" x="352" y="144" width="16" height="16">
+  <object id="19" name="vittorio" type="npc" x="352" y="48" width="16" height="16">
    <properties>
-    <property name="facing" value="down"/>
+    <property name="facing" value="left"/>
     <property name="id" value="vittorio"/>
     <property name="sprite" value="assets/sprites/npcs/vittorio.png"/>
    </properties>
   </object>
-  <object id="20" name="andreas" type="npc" x="320" y="160" width="16" height="16">
+  <object id="20" name="andreas" type="npc" x="304" y="48" width="16" height="16">
    <properties>
-    <property name="facing" value="up"/>
+    <property name="facing" value="right"/>
     <property name="id" value="andreas"/>
     <property name="sprite" value="assets/sprites/npcs/andreas.png"/>
    </properties>
@@ -213,7 +213,7 @@
     <property name="sprite" value="assets/sprites/npcs/firered/boy.png"/>
    </properties>
   </object>
-  <object id="24" name="snorlax_left" type="npc" x="320" y="144" width="16" height="16">
+  <object id="24" name="snorlax_left" type="npc" x="320" y="48" width="16" height="16">
    <properties>
     <property name="condition" value="!snorlax_gone"/>
     <property name="facing" value="down"/>
@@ -221,7 +221,7 @@
     <property name="sprite" value="assets/sprites/npcs/firered/snorlax_left.png"/>
    </properties>
   </object>
-  <object id="25" name="snorlax_right" type="npc" x="336" y="144" width="16" height="16">
+  <object id="25" name="snorlax_right" type="npc" x="336" y="48" width="16" height="16">
    <properties>
     <property name="condition" value="!snorlax_gone"/>
     <property name="facing" value="down"/>
